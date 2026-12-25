@@ -112,3 +112,9 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Fichier local opaque genere par le Package Manager
+/ProjectSettings/PackageManager.policy
+
+# Rapports de tests et de build
+/TestResults/

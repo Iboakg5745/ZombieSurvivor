@@ -28,5 +28,9 @@ Mis à jour le 2026-12-25. **Phase 0 terminée côté développement, en attente
 - Le modèle Unity a laissé `Assets/Scenes/SampleScene.unity`, `Assets/TutorialInfo` et `Assets/Readme.asset`.
   Ils ne sont pas dans le build ; suppression possible avec l'accord de l'utilisateur.
 
+## Bloqué
+- Le premier push sur `origin` est refusé : quota Git LFS du compte GitHub dépassé. Rien n'est en ligne.
+  Un seul fichier est en cause, l'icône `URP.png` du modèle Unity. Le même blocage reviendra avec les vrais assets.
+
 ## Prochaine action
-Attendre le retour sur `docs/TESTS_MANUELS.md`, corriger si besoin, puis phase 1 (hébergement et connexion).
+Débloquer le push selon le choix de l'utilisateur. Attendre le retour sur `docs/TESTS_MANUELS.md`, corriger si besoin, puis phase 1 (hébergement et connexion).

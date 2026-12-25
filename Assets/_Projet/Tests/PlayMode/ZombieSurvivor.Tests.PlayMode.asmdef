@@ -1,7 +1,11 @@
 {
     "name": "ZombieSurvivor.Tests.PlayMode",
     "rootNamespace": "ZombieSurvivor.Tests.PlayMode",
-    "references": ["ZombieSurvivor.Coeur", "ZombieSurvivor.VR", "ZombieSurvivor.Interface", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": [
+        "ZombieSurvivor.Coeur", "ZombieSurvivor.VR", "ZombieSurvivor.Interface",
+        "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Unity.InputSystem",
+        "Unity.XR.Management", "Unity.XR.OpenXR", "Unity.XR.OpenXR.Features.MockRuntime"
+    ],
     "includePlatforms": [],
     "autoReferenced": true,
     "overrideReferences": true,

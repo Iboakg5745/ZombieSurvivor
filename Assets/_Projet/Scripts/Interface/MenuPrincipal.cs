@@ -1,3 +1,4 @@
+using System.IO;
 using UnityEngine;
 using UnityEngine.InputSystem.XR;
 using UnityEngine.UIElements;
@@ -17,10 +18,24 @@ namespace ZombieSurvivor.Interface
         Label m_Etat;
         Vector3 m_PositionEcranPlat;
         Quaternion m_RotationEcranPlat;
+        float m_ChampEcranPlat;
 
         public SessionVr Session { get; private set; }
 
-        void Awake() => UtiliserSession(new SessionVr(new MoteurOpenXr()));
+        /// <summary>
+        /// L'éditeur a sa propre identité : il peut jouer avec un build sur le même PC,
+        /// et les tests ne touchent pas à celle du joueur.
+        /// </summary>
+        static string DossierIdentite => Application.isEditor
+            ? Path.Combine(Application.persistentDataPath, "Editeur")
+            : Application.persistentDataPath;
+
+        void Awake()
+        {
+            m_SuiviTete.transform.GetLocalPositionAndRotation(out m_PositionEcranPlat, out m_RotationEcranPlat);
+            m_ChampEcranPlat = m_SuiviTete.GetComponent<Camera>().fieldOfView;
+            UtiliserSession(new SessionVr(new MoteurOpenXr()));
+        }
 
         void OnEnable()
         {
@@ -29,17 +44,18 @@ namespace ZombieSurvivor.Interface
             m_BoutonQuitter = racine.Q<Button>("boutonQuitter");
             m_Etat = racine.Q<Label>("etat");
 
-            var arguments = ArgumentsLancement.DuProcessus();
-            var identite = IdentiteJoueur.Charger(Application.persistentDataPath, arguments);
-            racine.Q<Label>("version").text = $"Version {Application.version}";
-            racine.Q<Label>("identite").text =
-                $"Joueur {identite.Id.ToString("N")[..8]}{(identite.EstForce ? " (forcé)" : "")}";
-
+            // Les boutons d'abord : si la suite échoue, on peut encore jouer et quitter.
             m_BoutonVr.clicked += BasculerVr;
             m_BoutonQuitter.clicked += Quitter;
             Afficher(Session.Etat);
             m_BoutonVr.schedule.Execute(() => m_BoutonVr.Focus()); // clavier et manette
+
+            racine.Q<Label>("version").text = $"Version {Application.version}";
+            racine.Q<Label>("identite").text =
+                Decrire(IdentiteJoueur.Charger(DossierIdentite, ArgumentsLancement.DuProcessus()));
         }
+
+        void Update() => Session.Surveiller();
 
         void OnDisable()
         {
@@ -85,6 +101,17 @@ namespace ZombieSurvivor.Interface
 #endif
         }
 
+        static string Decrire(IdentiteJoueur identite)
+        {
+            var origine = identite.Origine switch
+            {
+                OrigineIdentite.Forcee => " (forcé)",
+                OrigineIdentite.Temporaire => " (temporaire)",
+                _ => string.Empty
+            };
+            return $"Joueur {identite.Id.ToString("N")[..8]}{origine}";
+        }
+
         void Afficher(EtatVr etat)
         {
             SuivreLaTete(etat == EtatVr.Active);
@@ -99,24 +126,21 @@ namespace ZombieSurvivor.Interface
             m_Etat.EnableInClassList("etat--erreur", etat == EtatVr.Echec);
             m_Etat.text = etat switch
             {
-                EtatVr.Demarrage => "Recherche du casque…",
+                EtatVr.Demarrage or EtatVr.Echec => Session.Message,
                 EtatVr.Active => "VR active. Pour l'instant, ce menu reste sur l'écran du PC.",
-                EtatVr.Echec => SessionVr.MessageAucunCasque,
                 _ => "Mode écran plat"
             };
         }
 
         void SuivreLaTete(bool actif)
         {
-            if (m_SuiviTete == null || m_SuiviTete.enabled == actif)
+            m_SuiviTete.enabled = actif;
+            if (actif)
                 return;
 
-            var camera = m_SuiviTete.transform;
-            if (actif)
-                camera.GetLocalPositionAndRotation(out m_PositionEcranPlat, out m_RotationEcranPlat);
-            m_SuiviTete.enabled = actif;
-            if (!actif)
-                camera.SetLocalPositionAndRotation(m_PositionEcranPlat, m_RotationEcranPlat);
+            // En VR, URP remplace aussi le champ de vision par celui du casque et ne le remet pas.
+            m_SuiviTete.transform.SetLocalPositionAndRotation(m_PositionEcranPlat, m_RotationEcranPlat);
+            m_SuiviTete.GetComponent<Camera>().fieldOfView = m_ChampEcranPlat;
         }
     }
 }

@@ -11,11 +11,20 @@ namespace ZombieSurvivor.Tests.EditMode
 {
     public sealed class TestsSessionVr
     {
+        public enum Panne
+        {
+            Aucune,
+            Initialisation,
+            Affichage,
+            Arret
+        }
+
         sealed class FauxMoteur : IMoteurXr
         {
             public bool RuntimePresent = true;
             public bool CasquePresent = true;
-            public bool Exception;
+            public Panne Panne;
+            public int Initialisations;
             public int Arrets;
 
             public bool EstInitialise { get; private set; }
@@ -23,18 +32,31 @@ namespace ZombieSurvivor.Tests.EditMode
 
             public IEnumerator Initialiser()
             {
+                Initialisations++;
                 yield return null;
-                if (Exception)
-                    throw new InvalidOperationException("panne simulée");
+                Casser(Panne.Initialisation);
                 EstInitialise = RuntimePresent;
             }
 
-            public void DemarrerAffichage() => AffichageActif = CasquePresent;
+            public void DemarrerAffichage()
+            {
+                Casser(Panne.Affichage);
+                AffichageActif = CasquePresent;
+            }
 
             public void Arreter()
             {
                 Arrets++;
-                EstInitialise = AffichageActif = false;
+                FermerDepuisLeCasque();
+                Casser(Panne.Arret);
+            }
+
+            public void FermerDepuisLeCasque() => EstInitialise = AffichageActif = false;
+
+            void Casser(Panne etape)
+            {
+                if (Panne == etape)
+                    throw new InvalidOperationException("panne simulée");
             }
         }
 
@@ -65,15 +87,16 @@ namespace ZombieSurvivor.Tests.EditMode
             session.EtatChange += etats.Add;
 
             Derouler(session.Demarrer());
+            session.Surveiller();
             session.Arreter();
 
             CollectionAssert.AreEqual(new[] { EtatVr.Demarrage, EtatVr.Active, EtatVr.Arretee }, etats);
             Assert.AreEqual(1, moteur.Arrets);
         }
 
-        [TestCase(false, false, TestName = "Échec sans runtime VR")]
-        [TestCase(true, false, TestName = "Échec avec runtime mais sans casque")]
-        public void EchecRevientSurEcranPlat(bool runtime, bool casque)
+        [TestCase(false, false, SessionVr.MessageAucunCasque, TestName = "Échec sans runtime VR")]
+        [TestCase(true, false, SessionVr.MessageAffichageAbsent, TestName = "Échec avec runtime mais sans affichage")]
+        public void EchecRevientSurEcranPlat(bool runtime, bool casque, string message)
         {
             var moteur = new FauxMoteur { RuntimePresent = runtime, CasquePresent = casque };
             var session = Creer(moteur);
@@ -81,19 +104,59 @@ namespace ZombieSurvivor.Tests.EditMode
             Derouler(session.Demarrer());
 
             Assert.AreEqual(EtatVr.Echec, session.Etat);
+            Assert.AreEqual(message, session.Message);
             Assert.AreEqual(1, moteur.Arrets);
             Assert.IsFalse(moteur.EstInitialise);
         }
 
         [Test]
-        public void UnePanneDuRuntimeNeBloquePasLeJeu()
+        public void AttendQueLeCasqueSoitPorte()
         {
-            LogAssert.Expect(LogType.Warning, new Regex("panne simulée"));
-            var session = Creer(new FauxMoteur { Exception = true });
+            var moteur = new FauxMoteur { CasquePresent = false };
+            var session = Creer(moteur);
+            var etapes = session.Demarrer();
+            etapes.MoveNext();
+            Assert.AreEqual(SessionVr.MessageRecherche, session.Message);
+            while (session.Message == SessionVr.MessageRecherche && etapes.MoveNext()) { }
 
-            Derouler(session.Demarrer());
+            Assert.AreEqual(EtatVr.Demarrage, session.Etat);
+            Assert.AreEqual(SessionVr.MessageAttente, session.Message);
+
+            moteur.CasquePresent = true;
+            moteur.DemarrerAffichage();
+            Derouler(etapes);
+            Assert.AreEqual(EtatVr.Active, session.Etat);
+            Assert.IsEmpty(session.Message);
+        }
+
+        [Test]
+        public void DebrancherPendantLAttenteEstUneCoupure()
+        {
+            var moteur = new FauxMoteur { CasquePresent = false };
+            var session = Creer(moteur);
+            var etapes = session.Demarrer();
+            while (session.Message != SessionVr.MessageAttente)
+                Assert.IsTrue(etapes.MoveNext());
+
+            moteur.FermerDepuisLeCasque();
+            Derouler(etapes);
 
             Assert.AreEqual(EtatVr.Echec, session.Etat);
+            Assert.AreEqual(SessionVr.MessageCoupure, session.Message);
+        }
+
+        [TestCase(Panne.Initialisation, EtatVr.Echec)]
+        [TestCase(Panne.Affichage, EtatVr.Echec)]
+        [TestCase(Panne.Arret, EtatVr.Arretee)]
+        public void UnePanneDuRuntimeNeBloquePasLeJeu(Panne panne, EtatVr etatFinal)
+        {
+            LogAssert.Expect(LogType.Warning, new Regex("panne simulée"));
+            var session = Creer(new FauxMoteur { Panne = panne });
+
+            Derouler(session.Demarrer());
+            session.Arreter();
+
+            Assert.AreEqual(etatFinal, session.Etat);
         }
 
         [Test]
@@ -110,16 +173,54 @@ namespace ZombieSurvivor.Tests.EditMode
         }
 
         [Test]
-        public void ArreterPendantLeDemarrageAnnule()
+        public void FermerLaVrDepuisLeCasqueRevientSurEcranPlat()
+        {
+            var moteur = new FauxMoteur();
+            var session = Creer(moteur);
+            Derouler(session.Demarrer());
+
+            moteur.FermerDepuisLeCasque();
+            session.Surveiller();
+
+            Assert.AreEqual(EtatVr.Echec, session.Etat);
+            Assert.AreEqual(SessionVr.MessageCoupure, session.Message);
+
+            Derouler(session.Demarrer());
+            Assert.AreEqual(EtatVr.Active, session.Etat, "On doit pouvoir relancer la VR.");
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        public void ArreterPendantLeDemarrageAnnule(int images)
         {
             var session = Creer(new FauxMoteur());
             var etapes = session.Demarrer();
-            etapes.MoveNext();
+            for (var i = 0; i < images; i++)
+                etapes.MoveNext();
 
             session.Arreter();
             Derouler(etapes);
 
             Assert.AreEqual(EtatVr.Arretee, session.Etat);
+        }
+
+        [Test]
+        public void UnDemarrageAnnuleNeReprendPasAvecLeSuivant()
+        {
+            var moteur = new FauxMoteur();
+            var session = Creer(moteur);
+            var annule = session.Demarrer();
+            annule.MoveNext();
+            session.Arreter();
+
+            var suivant = session.Demarrer();
+            suivant.MoveNext();
+            Derouler(annule);
+            Assert.AreEqual(EtatVr.Demarrage, session.Etat);
+            Derouler(suivant);
+
+            Assert.AreEqual(EtatVr.Active, session.Etat);
+            Assert.AreEqual(1, moteur.Initialisations);
         }
     }
 }

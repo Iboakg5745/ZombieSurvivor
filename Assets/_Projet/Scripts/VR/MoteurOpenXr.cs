@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR;
 using UnityEngine.XR.Management;
+using UnityEngine.XR.OpenXR;
 
 namespace ZombieSurvivor.VR
 {
@@ -38,10 +39,27 @@ namespace ZombieSurvivor.VR
                 yield break;
             }
 
+            RefuserLesDecisionsDuPackage();
             var etapes = Gestionnaire.InitializeLoader();
             while (etapes.MoveNext())
                 yield return etapes.Current;
         }
+
+        /// <summary>
+        /// Quand le casque ferme la VR, le package OpenXR quitte le jeu ou relance la VR tout seul.
+        /// Un hôte couperait alors la partie de tout le monde. On refuse les deux :
+        /// <see cref="SessionVr.Surveiller"/> ramène le joueur sur écran plat.
+        /// </summary>
+        static void RefuserLesDecisionsDuPackage()
+        {
+            // Évènements statiques : « -= » évite les doublons, car ils survivent d'une partie à l'autre dans l'éditeur.
+            OpenXRRuntime.wantsToQuit -= Refuser;
+            OpenXRRuntime.wantsToQuit += Refuser;
+            OpenXRRuntime.wantsToRestart -= Refuser;
+            OpenXRRuntime.wantsToRestart += Refuser;
+        }
+
+        static bool Refuser() => false;
 
         public void DemarrerAffichage() => Gestionnaire.StartSubsystems();
 

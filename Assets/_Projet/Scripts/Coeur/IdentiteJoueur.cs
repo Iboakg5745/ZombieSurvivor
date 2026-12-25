@@ -6,6 +6,18 @@ using UnityEngine;
 
 namespace ZombieSurvivor.Coeur
 {
+    public enum OrigineIdentite
+    {
+        /// <summary>Lue dans le fichier de cette installation, ou créée au premier lancement.</summary>
+        Enregistree,
+
+        /// <summary>Donnée par -playerId. Jamais enregistrée.</summary>
+        Forcee,
+
+        /// <summary>Le fichier est inaccessible : cette identité est perdue à la fermeture du jeu.</summary>
+        Temporaire
+    }
+
     /// <summary>
     /// Identifiant stable de cette installation. Il servira à retrouver un joueur qui se reconnecte.
     /// </summary>
@@ -21,36 +33,31 @@ namespace ZombieSurvivor.Coeur
         }
 
         public Guid Id { get; }
+        public OrigineIdentite Origine { get; }
 
-        /// <summary>Vrai si l'identifiant vient de la ligne de commande (il n'est jamais enregistré).</summary>
-        public bool EstForce { get; }
-
-        IdentiteJoueur(Guid id, bool estForce)
+        IdentiteJoueur(Guid id, OrigineIdentite origine)
         {
             Id = id;
-            EstForce = estForce;
+            Origine = origine;
         }
 
         public static IdentiteJoueur Charger(string dossier, ArgumentsLancement arguments)
         {
             if (arguments.TryValeur(ArgumentsLancement.IdJoueur, out var force))
-                return new IdentiteJoueur(DepuisTexte(force), true);
+                return new IdentiteJoueur(DepuisTexte(force), OrigineIdentite.Forcee);
+            if (arguments.Contient(ArgumentsLancement.IdJoueur))
+                Debug.LogWarning($"-{ArgumentsLancement.IdJoueur} sans valeur : argument ignoré.");
 
-            var chemin = Path.Combine(dossier, NomFichier);
-            if (File.Exists(chemin))
+            try
             {
-                if (TryLire(chemin, out var existant))
-                    return new IdentiteJoueur(existant, false);
-
-                // On garde le fichier illisible à côté au lieu de le perdre.
-                File.Copy(chemin, chemin + ".illisible", true);
-                Debug.LogWarning($"Identité illisible, une nouvelle est créée. Ancien fichier : {chemin}.illisible");
+                return new IdentiteJoueur(LireOuCreer(Path.Combine(dossier, NomFichier)), OrigineIdentite.Enregistree);
             }
-
-            var nouveau = Guid.NewGuid();
-            Directory.CreateDirectory(dossier);
-            File.WriteAllText(chemin, JsonUtility.ToJson(new Donnees { id = nouveau.ToString() }, true));
-            return new IdentiteJoueur(nouveau, false);
+            catch (Exception erreur) when (erreur is IOException or UnauthorizedAccessException)
+            {
+                // Fichier verrouillé ou protégé, disque plein : on joue quand même, sans toucher à la vraie identité.
+                Debug.LogWarning($"Identité inaccessible, une identité temporaire la remplace : {erreur.Message}");
+                return new IdentiteJoueur(Guid.NewGuid(), OrigineIdentite.Temporaire);
+            }
         }
 
         /// <summary>Accepte un GUID, ou un texte simple (« joueur2 ») qui donne toujours le même GUID.</summary>
@@ -62,6 +69,27 @@ namespace ZombieSurvivor.Coeur
 
             using var md5 = MD5.Create();
             return new Guid(md5.ComputeHash(Encoding.UTF8.GetBytes(texte)));
+        }
+
+        static Guid LireOuCreer(string chemin)
+        {
+            if (File.Exists(chemin))
+            {
+                if (TryLire(chemin, out var existant))
+                    return existant;
+
+                // On garde le fichier illisible à côté au lieu de le perdre.
+                File.Copy(chemin, chemin + ".illisible", true);
+                File.Delete(chemin);
+                Debug.LogWarning($"Identité illisible, une nouvelle est créée. Ancien fichier : {chemin}.illisible");
+            }
+
+            var nouveau = Guid.NewGuid();
+            Directory.CreateDirectory(Path.GetDirectoryName(chemin));
+            // CreateNew échoue si une autre instance vient de créer le fichier, au lieu d'écraser son identité.
+            using var fichier = new StreamWriter(new FileStream(chemin, FileMode.CreateNew, FileAccess.Write));
+            fichier.Write(JsonUtility.ToJson(new Donnees { id = nouveau.ToString() }, true));
+            return nouveau;
         }
 
         static bool TryLire(string chemin, out Guid id)

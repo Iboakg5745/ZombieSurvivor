@@ -17,6 +17,18 @@ namespace ZombieSurvivor.Tests.EditMode
             Assert.IsFalse(arguments.Contient("absent"));
         }
 
+        [TestCase("-playerId=joueur2", "joueur2")]
+        [TestCase("-playerId=", "")]
+        [TestCase("-playerId=a=b", "a=b")]
+        public void AccepteLeSigneEgal(string argument, string attendu)
+        {
+            var arguments = new ArgumentsLancement(new[] { "jeu.exe", argument, "suite" });
+
+            arguments.TryValeur(ArgumentsLancement.IdJoueur, out var id);
+            Assert.IsTrue(arguments.Contient(ArgumentsLancement.IdJoueur));
+            Assert.AreEqual(attendu, id);
+        }
+
         [Test]
         public void AccepteUneValeurNegative()
         {

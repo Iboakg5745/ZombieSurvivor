@@ -1,0 +1,7 @@
+{
+    "name": "ZombieSurvivor.Coeur",
+    "rootNamespace": "ZombieSurvivor.Coeur",
+    "references": [],
+    "includePlatforms": [],
+    "autoReferenced": true
+}

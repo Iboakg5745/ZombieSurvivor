@@ -1,0 +1,7 @@
+{
+    "name": "ZombieSurvivor.Interface",
+    "rootNamespace": "ZombieSurvivor.Interface",
+    "references": ["ZombieSurvivor.Coeur", "ZombieSurvivor.VR", "Unity.InputSystem"],
+    "includePlatforms": [],
+    "autoReferenced": true
+}

@@ -1,0 +1,7 @@
+{
+    "name": "ZombieSurvivor.VR",
+    "rootNamespace": "ZombieSurvivor.VR",
+    "references": ["ZombieSurvivor.Coeur", "Unity.XR.Management"],
+    "includePlatforms": [],
+    "autoReferenced": true
+}

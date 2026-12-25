@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="MenuPrincipal.uss" />
+    <ui:VisualElement name="racine" class="racine">
+        <ui:VisualElement class="colonne">
+            <ui:Label text="ZOMBIE SURVIVOR" class="titre" />
+            <ui:Label text="Çanakkale, 1915" class="sous-titre" />
+            <ui:Button name="boutonVr" text="Passer en VR" class="bouton" />
+            <ui:Button name="boutonQuitter" text="Quitter" class="bouton" />
+            <ui:Label name="etat" text="Mode écran plat" class="etat" />
+        </ui:VisualElement>
+        <ui:VisualElement class="pied">
+            <ui:Label name="version" class="detail" />
+            <ui:Label name="identite" class="detail" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

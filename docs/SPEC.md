@@ -1,3 +1,7 @@
+> Demande d'origine, copiée telle quelle, avec deux changements décidés le 2026-12-25 :
+> Unity 6.7 LTS remplace 6.3 LTS ; chaque version jouable est poussée sur GitHub (`origin`)
+> sans redemander. Tout autre envoi en ligne reste soumis à accord.
+
 Projet : FPS zombie coopératif VR + écran plat (Unity)
 
 Tu es le développeur principal de ce jeu. Je suis seul sur le projet, à l'aise en développement, et je teste moi-même sur mon PC et avec mes casques. Réponds-moi en français.
@@ -16,7 +20,7 @@ V1 : le jeu complet, sans éditeur de maps.
 V2 : l'éditeur de maps intégré au jeu. Ne le développe pas avant mon accord, mais l'architecture de la V1 doit le rendre possible (section 11).
 
 2. Façon de travailler
-Commence par inspecter le projet : version d'Unity, packages, système, chemin de l'exécutable Unity. Le projet vise Unity 6.3 LTS. Si la version est différente, dis-le-moi avant de continuer.
+Commence par inspecter le projet : version d'Unity, packages, système, chemin de l'exécutable Unity. Le projet vise Unity 6.7 LTS. Si la version est différente, dis-le-moi avant de continuer.
 Crée ces fichiers et tiens-les à jour :
 CLAUDE.md : règles du projet, architecture, commandes utiles. Court, car il est relu à chaque session.
 docs/PLAN.md : phases, tâches et critères de validation.
@@ -38,7 +42,7 @@ N'invente pas de numéros de version ni d'API de mémoire. Installe les packages
 Conserve les fichiers .meta.
 Découpe le code en Assembly Definitions pour séparer cœur, réseau, joueur, armes, ennemis, maps, UI, éditeur et tests.
 3. Base technique
-Unity 6.3 LTS, C#, URP. Cible : Windows 64 bits.
+Unity 6.7 LTS, C#, URP. Cible : Windows 64 bits.
 Netcode for GameObjects + Unity Transport en UDP. Connexion directe, sans Relay, Lobby ni compte Unity en ligne.
 OpenXR + XR Interaction Toolkit pour la VR.
 Input System : clavier/souris, manette et contrôleurs VR.

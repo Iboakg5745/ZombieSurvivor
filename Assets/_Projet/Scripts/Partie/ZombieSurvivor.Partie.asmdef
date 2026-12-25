@@ -1,0 +1,7 @@
+{
+    "name": "ZombieSurvivor.Partie",
+    "rootNamespace": "ZombieSurvivor.Partie",
+    "references": ["ZombieSurvivor.Coeur", "ZombieSurvivor.Maps", "ZombieSurvivor.Armes", "ZombieSurvivor.Ennemis"],
+    "includePlatforms": [],
+    "autoReferenced": true
+}

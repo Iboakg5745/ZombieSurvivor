@@ -1,7 +1,18 @@
 {
     "name": "ZombieSurvivor.Interface",
     "rootNamespace": "ZombieSurvivor.Interface",
-    "references": ["ZombieSurvivor.Coeur", "ZombieSurvivor.VR", "Unity.InputSystem"],
+    "references": [
+        "ZombieSurvivor.Coeur",
+        "ZombieSurvivor.VR",
+        "ZombieSurvivor.Reseau",
+        "ZombieSurvivor.Maps",
+        "ZombieSurvivor.Armes",
+        "ZombieSurvivor.Ennemis",
+        "ZombieSurvivor.Partie",
+        "ZombieSurvivor.Joueur",
+        "ZombieSurvivor.Jeu",
+        "Unity.InputSystem"
+    ],
     "includePlatforms": [],
     "autoReferenced": true
 }

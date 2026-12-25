@@ -1,0 +1,12 @@
+{
+    "name": "ZombieSurvivor.Reseau",
+    "rootNamespace": "ZombieSurvivor.Reseau",
+    "references": [
+        "ZombieSurvivor.Coeur",
+        "Unity.Netcode.Runtime",
+        "Unity.Networking.Transport",
+        "Unity.Collections"
+    ],
+    "includePlatforms": [],
+    "autoReferenced": true
+}

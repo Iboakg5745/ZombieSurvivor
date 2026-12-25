@@ -1,0 +1,17 @@
+{
+    "name": "ZombieSurvivor.Jeu",
+    "rootNamespace": "ZombieSurvivor.Jeu",
+    "references": [
+        "ZombieSurvivor.Coeur",
+        "ZombieSurvivor.VR",
+        "ZombieSurvivor.Reseau",
+        "ZombieSurvivor.Maps",
+        "ZombieSurvivor.Armes",
+        "ZombieSurvivor.Ennemis",
+        "ZombieSurvivor.Partie",
+        "ZombieSurvivor.Joueur",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "autoReferenced": true
+}

@@ -170,5 +170,15 @@ Packages/packages-lock.json linguist-generated
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
 
+# Fichiers du jeu lui-même : petits, donc directement dans Git. LFS reste réservé aux gros packs importés.
+Assets/_Projet/**/*.png     !filter binary
+Assets/_Projet/**/*.jpg     !filter binary
+Assets/_Projet/**/*.tga     !filter binary
+Assets/_Projet/**/*.fbx     !filter binary
+Assets/_Projet/**/*.wav     !filter binary
+Assets/_Projet/**/*.ogg     !filter binary
+Assets/_Projet/**/*.ttf     !filter binary
+Assets/_Projet/**/*.otf     !filter binary
+
 # Icône du modèle Unity : directement dans Git, car le quota LFS du compte GitHub est dépassé.
 Assets/TutorialInfo/**/*.png     !filter binary

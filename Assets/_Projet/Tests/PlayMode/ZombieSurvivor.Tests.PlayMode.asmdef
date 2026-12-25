@@ -2,13 +2,33 @@
     "name": "ZombieSurvivor.Tests.PlayMode",
     "rootNamespace": "ZombieSurvivor.Tests.PlayMode",
     "references": [
-        "ZombieSurvivor.Coeur", "ZombieSurvivor.VR", "ZombieSurvivor.Interface",
-        "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Unity.InputSystem",
-        "Unity.XR.Management", "Unity.XR.OpenXR", "Unity.XR.OpenXR.Features.MockRuntime"
+        "ZombieSurvivor.Coeur",
+        "ZombieSurvivor.VR",
+        "ZombieSurvivor.Reseau",
+        "ZombieSurvivor.Maps",
+        "ZombieSurvivor.Armes",
+        "ZombieSurvivor.Ennemis",
+        "ZombieSurvivor.Partie",
+        "ZombieSurvivor.Joueur",
+        "ZombieSurvivor.Jeu",
+        "ZombieSurvivor.Interface",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "Unity.InputSystem",
+        "Unity.AI.Navigation",
+        "Unity.XR.Management",
+        "Unity.XR.OpenXR",
+        "Unity.XR.OpenXR.Features.MockRuntime",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [],
     "autoReferenced": true,
     "overrideReferences": true,
-    "precompiledReferences": ["nunit.framework.dll"],
-    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
 }

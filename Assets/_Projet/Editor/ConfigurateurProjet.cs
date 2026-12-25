@@ -11,6 +11,7 @@ using UnityEngine.XR.Management;
 using UnityEngine.XR.OpenXR;
 using UnityEngine.XR.OpenXR.Features.Interactions;
 using UnityEngine.XR.OpenXR.Features.Mock;
+using ZombieSurvivor.Coeur;
 
 namespace ZombieSurvivor.Editeur
 {
@@ -57,6 +58,8 @@ namespace ZombieSurvivor.Editeur
             // Sans elle, un simple menu occupe toute la carte graphique. La VR l'ignore : le casque impose son rythme.
             new("Synchronisation verticale sur PC",
                 () => VSyncPc() == 1, () => VSyncPc(1)),
+            new("Couches Map et Joueur", () => Couches.Toutes.All(c => LayerMask.LayerToName(c.Numero) == c.Nom), NommerLesCouches),
+            new("Gabarit des zombies pour la navigation", () => Gabarit(false), () => Gabarit(true)),
             // L'ordre compte : les réglages suivants modifient ce que celui-ci crée.
             new("OpenXR installé pour Windows, démarré seulement depuis le menu du jeu", OpenXrEstInstalle, InstallerOpenXr),
             new("Rendu VR en Single Pass Instanced",
@@ -118,6 +121,34 @@ namespace ZombieSurvivor.Editeur
             var resultat = QualitySettings.vSyncCount;
             QualitySettings.SetQualityLevel(actuel, false);
             return resultat;
+        }
+
+        static void NommerLesCouches()
+        {
+            var reglages = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
+            var couches = reglages.FindProperty("layers");
+            foreach (var (numero, nom) in Couches.Toutes)
+                couches.GetArrayElementAtIndex(numero).stringValue = nom;
+            reglages.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>
+        /// Taille du seul type de marcheur. Avec la marche d'origine, 0,75 m, les zombies monteraient sur les caisses.
+        /// </summary>
+        static bool Gabarit(bool appliquer)
+        {
+            var reglages = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/NavMeshAreas.asset")[0]);
+            var type = reglages.FindProperty("m_Settings").GetArrayElementAtIndex(0);
+            var correct = true;
+            foreach (var (nom, valeur) in new[] { ("agentRadius", 0.35f), ("agentHeight", 1.8f), ("agentClimb", 0.35f), ("agentSlope", 45f) })
+            {
+                var champ = type.FindPropertyRelative(nom);
+                correct &= Mathf.Approximately(champ.floatValue, valeur);
+                if (appliquer)
+                    champ.floatValue = valeur;
+            }
+            reglages.ApplyModifiedPropertiesWithoutUndo();
+            return correct;
         }
 
         static bool OpenXrEstInstalle()

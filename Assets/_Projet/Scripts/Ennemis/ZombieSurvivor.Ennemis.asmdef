@@ -1,0 +1,7 @@
+{
+    "name": "ZombieSurvivor.Ennemis",
+    "rootNamespace": "ZombieSurvivor.Ennemis",
+    "references": ["ZombieSurvivor.Coeur", "ZombieSurvivor.Maps"],
+    "includePlatforms": [],
+    "autoReferenced": true
+}

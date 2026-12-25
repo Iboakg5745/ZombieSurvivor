@@ -1,10 +1,35 @@
 {
     "name": "ZombieSurvivor.Tests.EditMode",
     "rootNamespace": "ZombieSurvivor.Tests.EditMode",
-    "references": ["ZombieSurvivor.Coeur", "ZombieSurvivor.VR", "ZombieSurvivor.Editeur", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Unity.XR.Management", "Unity.XR.Management.Editor", "Unity.XR.OpenXR"],
-    "includePlatforms": ["Editor"],
+    "references": [
+        "ZombieSurvivor.Coeur",
+        "ZombieSurvivor.VR",
+        "ZombieSurvivor.Reseau",
+        "ZombieSurvivor.Maps",
+        "ZombieSurvivor.Armes",
+        "ZombieSurvivor.Ennemis",
+        "ZombieSurvivor.Partie",
+        "ZombieSurvivor.Joueur",
+        "ZombieSurvivor.Jeu",
+        "ZombieSurvivor.Interface",
+        "ZombieSurvivor.Editeur",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "Unity.InputSystem",
+        "Unity.AI.Navigation",
+        "Unity.XR.Management",
+        "Unity.XR.Management.Editor",
+        "Unity.XR.OpenXR"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
     "autoReferenced": true,
     "overrideReferences": true,
-    "precompiledReferences": ["nunit.framework.dll"],
-    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
 }

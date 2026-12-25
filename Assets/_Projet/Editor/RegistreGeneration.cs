@@ -34,9 +34,23 @@ namespace ZombieSurvivor.Editeur
         public RegistreGeneration(string cheminRegistre = CheminParDefaut)
         {
             m_CheminRegistre = cheminRegistre;
-            m_Donnees = File.Exists(cheminRegistre)
-                ? JsonUtility.FromJson<Donnees>(File.ReadAllText(cheminRegistre))
-                : new Donnees();
+            m_Donnees = Lire(cheminRegistre);
+        }
+
+        static Donnees Lire(string chemin)
+        {
+            if (!File.Exists(chemin))
+                return new Donnees();
+            try
+            {
+                return JsonUtility.FromJson<Donnees>(File.ReadAllText(chemin)) ?? new Donnees();
+            }
+            catch (ArgumentException)
+            {
+                // Sans registre, tout fichier passe pour modifié à la main : rien n'est écrasé sans accord.
+                Debug.LogWarning($"Registre de génération illisible : {chemin}");
+                return new Donnees();
+            }
         }
 
         /// <summary>Vrai si le fichier existe et ne correspond pas à la dernière génération connue.</summary>

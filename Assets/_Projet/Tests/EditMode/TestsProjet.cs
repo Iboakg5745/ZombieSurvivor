@@ -1,10 +1,12 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.XR.Management;
 using UnityEngine;
+using UnityEngine.TestTools;
 using UnityEngine.XR.OpenXR;
 using ZombieSurvivor.Editeur;
 
@@ -35,6 +37,45 @@ namespace ZombieSurvivor.Tests.EditMode
         [Test]
         public void LeMenuEstLaPremiereSceneDuBuild() =>
             Assert.AreEqual(GenerateurMenu.CheminScene, EditorBuildSettings.scenes.First(s => s.enabled).path);
+
+        [Test]
+        public void TousLesReglagesDuProjetSontEnPlace() =>
+            CollectionAssert.IsEmpty(ConfigurateurProjet.Differences(), "Lance Tools/Projet/Configurer le projet.");
+
+        [Test]
+        public void RegenererLeMenuGardeLesAutresScenesDuBuild()
+        {
+            var scenes = GenerateurMenu.MenuEnPremier(new[]
+            {
+                new EditorBuildSettingsScene("Assets/A.unity", true),
+                new EditorBuildSettingsScene(GenerateurMenu.CheminScene, false),
+                new EditorBuildSettingsScene("Assets/B.unity", false)
+            });
+
+            CollectionAssert.AreEqual(new[] { GenerateurMenu.CheminScene, "Assets/A.unity", "Assets/B.unity" }, scenes.Select(s => s.path));
+            CollectionAssert.AreEqual(new[] { true, true, false }, scenes.Select(s => s.enabled));
+        }
+
+        [TestCase("", false)]
+        [TestCase("pas du json", true)]
+        public void UnRegistreAbimeNAutoriseAucunEcrasement(string contenu, bool avertit)
+        {
+            var dossier = Path.Combine(Application.temporaryCachePath, "TestsRegistre-" + Guid.NewGuid());
+            Directory.CreateDirectory(dossier);
+            try
+            {
+                var cheminRegistre = Path.Combine(dossier, "registre.json");
+                File.WriteAllText(cheminRegistre, contenu);
+                if (avertit)
+                    LogAssert.Expect(LogType.Warning, new Regex("Registre de génération illisible"));
+
+                Assert.IsTrue(new RegistreGeneration(cheminRegistre).ModifieALaMain(cheminRegistre));
+            }
+            finally
+            {
+                Directory.Delete(dossier, true);
+            }
+        }
 
         [Test]
         public void LeRegistreDetecteUneModificationManuelle()

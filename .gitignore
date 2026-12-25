@@ -118,3 +118,8 @@ InitTestScene*.unity*
 
 # Rapports de tests et de build
 /TestResults/
+
+# Fichiers temporaires des tests et des builds
+/test-results.xml
+/Assets/netcode-build-assets-temp/
+/Assets/netcode-build-assets-temp.meta

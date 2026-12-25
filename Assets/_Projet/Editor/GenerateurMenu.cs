@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -23,24 +25,24 @@ namespace ZombieSurvivor.Editeur
         [MenuItem("Tools/Projet/Générer la scène du menu", priority = 20)]
         static void GenererDepuisMenu()
         {
+            // « Ne pas enregistrer » est une réponse valable : les changements ouverts sont alors abandonnés.
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
 
-            var modifiee = new RegistreGeneration().ModifieALaMain(CheminScene);
-            if (modifiee && !EditorUtility.DisplayDialog(
+            if (new RegistreGeneration().ModifieALaMain(CheminScene) && !EditorUtility.DisplayDialog(
                     "Scène modifiée à la main",
                     $"{CheminScene} a changé depuis sa dernière génération. La régénérer effacera ces changements.",
                     "Écraser", "Annuler"))
                 return;
 
-            Generer(modifiee);
+            Ecrire();
         }
 
+        /// <summary>Génération sans question : refuse de perdre un changement au lieu de demander.</summary>
         /// <param name="ecraser">Autorise l'écrasement d'une scène modifiée à la main.</param>
         public static void Generer(bool ecraser = false)
         {
-            var registre = new RegistreGeneration();
-            if (!ecraser && registre.ModifieALaMain(CheminScene))
+            if (!ecraser && new RegistreGeneration().ModifieALaMain(CheminScene))
                 throw new InvalidOperationException($"{CheminScene} a été modifiée à la main. Génération annulée.");
 
             for (var i = 0; i < SceneManager.sceneCount; i++)
@@ -49,6 +51,11 @@ namespace ZombieSurvivor.Editeur
                     throw new InvalidOperationException("Une scène ouverte n'est pas enregistrée. Génération annulée.");
             }
 
+            Ecrire();
+        }
+
+        static void Ecrire()
+        {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var suivi = CreerCamera();
             CreerDecor();
@@ -57,13 +64,16 @@ namespace ZombieSurvivor.Editeur
             Directory.CreateDirectory(Path.GetDirectoryName(CheminScene));
             if (!EditorSceneManager.SaveScene(scene, CheminScene))
                 throw new IOException($"Impossible d'enregistrer {CheminScene}.");
-            registre.Enregistrer(CheminScene);
+            new RegistreGeneration().Enregistrer(CheminScene);
 
-            // Le menu est la première et la seule scène du build pour l'instant.
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(CheminScene, true) };
+            EditorBuildSettings.scenes = MenuEnPremier(EditorBuildSettings.scenes);
             AssetDatabase.SaveAssets();
             Debug.Log($"Scène générée : {CheminScene}");
         }
+
+        /// <summary>Le menu ouvre le jeu. Les autres scènes du build gardent leur ordre et leur état.</summary>
+        public static EditorBuildSettingsScene[] MenuEnPremier(IEnumerable<EditorBuildSettingsScene> scenes) =>
+            scenes.Where(s => s.path != CheminScene).Prepend(new EditorBuildSettingsScene(CheminScene, true)).ToArray();
 
         static TrackedPoseDriver CreerCamera()
         {

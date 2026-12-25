@@ -26,8 +26,13 @@ namespace ZombieSurvivor.Editeur
             if (!File.Exists(chemin))
                 throw new BuildFailedException($"boot.config introuvable : {chemin}");
 
-            var lignes = File.ReadAllLines(chemin);
-            File.WriteAllLines(chemin, lignes.Where(ligne => !ligne.StartsWith(k_Cle)));
+            var lignes = File.ReadAllLines(chemin).Where(ligne => !ligne.StartsWith(k_Cle)).ToArray();
+            File.WriteAllLines(chemin, lignes);
+
+            // Une mise à jour du package peut renommer cette ligne : mieux vaut un build refusé que Link ouvert chez tout le monde.
+            var suspecte = lignes.FirstOrDefault(ligne => ligne.StartsWith("xrsdk") || ligne.Contains("pre-init"));
+            if (suspecte != null)
+                throw new BuildFailedException($"boot.config démarre encore la VR au lancement : {suspecte}");
         }
     }
 }

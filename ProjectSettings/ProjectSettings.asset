@@ -164,10 +164,6 @@ PlayerSettings:
   bundleVersion: 0.1.0
   preloadedAssets:
   - {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  - {fileID: 11400000, guid: 6ce58aff78cc02048a4c5d4827d3123a, type: 2}
-  - {fileID: 5133169639917365372, guid: 8b9ca336669001e4aa6a16594fc46b9d, type: 2}
-  - {fileID: -2850481520292771440, guid: 01c875975e09d0d4b8d62bd0caf488a5, type: 2}
-  - {fileID: 11400000, guid: 6407e63f19f30604c9934e55a3f7a8e5, type: 2}
   metroInputSource: 0
   wsaTransparentSwapchain: 0
   xboxOneDisableKinectGpuReservation: 1
@@ -886,7 +882,7 @@ PlayerSettings:
   webWasm2023: 1
   webEnableSubmoduleStrippingCompatibility: 0
   scriptingDefineSymbols:
-    Standalone: SENTIS_ANALYTICS_ENABLED;APP_UI_EDITOR_ONLY
+    Standalone: APP_UI_EDITOR_ONLY;SENTIS_ANALYTICS_ENABLED
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend:

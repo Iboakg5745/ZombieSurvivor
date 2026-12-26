@@ -37,7 +37,10 @@ namespace ZombieSurvivor.Partie
         /// <summary>Fois où un joueur seul peut encore se relever sans aide.</summary>
         public byte ReanimationsSeul;
 
-        /// <summary>Heure de la mort sans aide, ou du relèvement automatique si <see cref="SeReleveSeul"/>.</summary>
+        /// <summary>
+        /// Heure de la mort sans aide, ou du relèvement automatique si <see cref="SeReleveSeul"/>.
+        /// Pendant une réanimation, le compte s'arrête : c'est alors la durée qui restait.
+        /// </summary>
         public double FinATerre;
         public bool SeReleveSeul;
 
@@ -51,6 +54,9 @@ namespace ZombieSurvivor.Partie
         public ushort Reanimations;
 
         public bool EnVie => Connecte && Situation is SituationJoueur.Debout or SituationJoueur.ATerre;
+
+        /// <summary>Secondes avant la mort sans aide, ou avant de se relever seul.</summary>
+        public double AgonieRestante(double heureServeur) => Reanimateur >= 0 ? FinATerre : FinATerre - heureServeur;
 
         /// <summary>Premier emplacement libre, ou -1.</summary>
         public int EmplacementLibre()
@@ -83,6 +89,29 @@ namespace ZombieSurvivor.Partie
                 .Court(Eliminations).Court(TirsTete).Court(Chutes).Court(Reanimations);
             foreach (var arme in Armes)
                 arme.Ecrire(message);
+        }
+
+        public void Copier(FicheJoueur autre)
+        {
+            Numero = autre.Numero;
+            Pseudo = autre.Pseudo;
+            Connecte = autre.Connecte;
+            Situation = autre.Situation;
+            Vie = autre.Vie;
+            VieMaximale = autre.VieMaximale;
+            Points = autre.Points;
+            System.Array.Copy(autre.Armes, Armes, Emplacements);
+            EmplacementsOuverts = autre.EmplacementsOuverts;
+            DernierGeste = autre.DernierGeste;
+            ReanimationsSeul = autre.ReanimationsSeul;
+            FinATerre = autre.FinATerre;
+            SeReleveSeul = autre.SeReleveSeul;
+            Reanimateur = autre.Reanimateur;
+            FinReanimation = autre.FinReanimation;
+            Eliminations = autre.Eliminations;
+            TirsTete = autre.TirsTete;
+            Chutes = autre.Chutes;
+            Reanimations = autre.Reanimations;
         }
 
         /// <summary>Remplace tout le contenu par celui du message.</summary>

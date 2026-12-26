@@ -11,7 +11,10 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
+using ZombieSurvivor.Coeur;
 using ZombieSurvivor.Interface;
+using ZombieSurvivor.Jeu;
+using ZombieSurvivor.Joueur;
 
 namespace ZombieSurvivor.Editeur
 {
@@ -57,9 +60,8 @@ namespace ZombieSurvivor.Editeur
         static void Ecrire()
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var suivi = CreerCamera();
-            CreerDecor();
-            CreerInterface(suivi);
+            var jeu = CreerJeu(CreerCamera(), CreerDecor());
+            CreerInterface(jeu);
 
             Directory.CreateDirectory(Path.GetDirectoryName(CheminScene));
             if (!EditorSceneManager.SaveScene(scene, CheminScene))
@@ -75,7 +77,7 @@ namespace ZombieSurvivor.Editeur
         public static EditorBuildSettingsScene[] MenuEnPremier(IEnumerable<EditorBuildSettingsScene> scenes) =>
             scenes.Where(s => s.path != CheminScene).Prepend(new EditorBuildSettingsScene(CheminScene, true)).ToArray();
 
-        static TrackedPoseDriver CreerCamera()
+        static OrigineJoueur CreerCamera()
         {
             // L'origine est au sol : en VR, la hauteur vient du casque.
             var origine = new GameObject("Origine joueur").transform;
@@ -99,10 +101,25 @@ namespace ZombieSurvivor.Editeur
             suivi.trackingStateInput = new InputActionProperty(
                 new InputAction("Suivi tête", binding: "<XRHMD>/trackingState"));
             suivi.enabled = false;
-            return suivi;
+
+            var composant = origine.gameObject.AddComponent<OrigineJoueur>();
+            Relier(composant, ("m_Camera", camera), ("m_SuiviTete", suivi));
+            return composant;
         }
 
-        static void CreerDecor()
+        static MaitreDuJeu CreerJeu(OrigineJoueur origine, GameObject decor)
+        {
+            var objet = new GameObject("Jeu");
+            var sons = new GameObject("Sons").AddComponent<LecteurSons>();
+            sons.transform.SetParent(objet.transform, false);
+            var jeu = objet.AddComponent<MaitreDuJeu>();
+            Relier(jeu, ("m_Contenu", SessionGeneration.Charger<ContenuJeu>(GenerateurContenu.Chemin)), ("m_Origine", origine),
+                ("m_Sons", sons), ("m_DecorMenu", decor));
+            objet.AddComponent<EssaiPartie>();
+            return jeu;
+        }
+
+        static GameObject CreerDecor()
         {
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.10f, 0.13f, 0.17f);
@@ -153,9 +170,10 @@ namespace ZombieSurvivor.Editeur
             lanterne.color = new Color(1f, 0.55f, 0.25f);
             lanterne.intensity = 6f;
             lanterne.range = 9f;
+            return decor.gameObject;
         }
 
-        static void CreerInterface(TrackedPoseDriver suivi)
+        static void CreerInterface(MaitreDuJeu jeu)
         {
             var panneau = AssetDatabase.LoadAssetAtPath<PanelSettings>(k_CheminPanneau);
             if (panneau == null)
@@ -174,10 +192,16 @@ namespace ZombieSurvivor.Editeur
             document.panelSettings = panneau;
             document.visualTreeAsset = Charger<VisualTreeAsset>("Assets/_Projet/UI/MenuPrincipal.uxml");
 
-            var menu = new SerializedObject(objet.AddComponent<MenuPrincipal>());
-            menu.FindProperty("m_SuiviTete").objectReferenceValue = suivi;
-            menu.ApplyModifiedPropertiesWithoutUndo();
+            Relier(objet.AddComponent<MenuPrincipal>(), ("m_Jeu", jeu));
             objet.AddComponent<TestDemarrage>();
+        }
+
+        static void Relier(UnityEngine.Object composant, params (string Champ, UnityEngine.Object Valeur)[] liens)
+        {
+            var objet = new SerializedObject(composant);
+            foreach (var (champ, valeur) in liens)
+                objet.FindProperty(champ).objectReferenceValue = valeur;
+            objet.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static GameObject Forme(PrimitiveType type, string nom, Transform parent, Material materiau,

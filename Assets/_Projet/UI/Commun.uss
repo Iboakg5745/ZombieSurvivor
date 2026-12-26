@@ -1,0 +1,129 @@
+/* Couleurs et formes communes à tous les écrans, sur écran plat et en VR. */
+:root {
+    --sable: rgb(230, 221, 200);
+    --sable-pale: rgb(178, 170, 153);
+    --rouille: rgb(206, 104, 68);
+    --or: rgb(224, 180, 98);
+    --rouge: rgb(214, 62, 48);
+    --alerte: rgb(246, 156, 118);
+    --fond: rgba(14, 16, 18, 0.88);
+    --fond-actif: rgba(74, 40, 30, 0.96);
+    --trait: rgb(96, 89, 76);
+}
+
+.police {
+    -unity-font-definition: url("../Tiers/Inter/Inter-Regular.ttf");
+    color: var(--sable);
+}
+
+.gras {
+    -unity-font-definition: url("../Tiers/Inter/Inter-SemiBold.ttf");
+}
+
+.cache {
+    display: none;
+}
+
+.libelle {
+    margin: 0;
+    padding: 0;
+}
+
+/* Icône de touche ou de bouton. */
+.touche {
+    min-width: 46px;
+    height: 46px;
+    margin: 0 6px;
+    padding: 0 10px;
+    border-width: 2px 2px 5px 2px;
+    border-color: rgb(140, 132, 114);
+    border-radius: 7px;
+    background-color: rgb(34, 36, 38);
+    align-items: center;
+    justify-content: center;
+}
+
+.touche--dessin {
+    padding: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.touche--ronde {
+    width: 46px;
+    padding: 0;
+    border-width: 2px;
+    border-radius: 23px;
+}
+
+.touche--gachette {
+    min-width: 64px;
+    border-width: 2px;
+    border-radius: 14px 14px 6px 6px;
+}
+
+.touche__texte {
+    margin: 0;
+    padding: 0;
+    font-size: 24px;
+    color: rgb(240, 234, 218);
+    -unity-text-align: middle-center;
+    -unity-font-definition: url("../Tiers/Inter/Inter-SemiBold.ttf");
+}
+
+/* Tableau des joueurs, en jeu et en fin de partie. */
+.tableau {
+    background-color: rgba(14, 16, 18, 0.9);
+    border-top-width: 4px;
+    border-color: var(--rouille);
+    padding: 20px 28px 24px 28px;
+}
+
+.ligne {
+    flex-direction: row;
+    height: 52px;
+    align-items: center;
+    padding: 0 12px;
+}
+
+.ligne--entete {
+    height: 44px;
+    border-bottom-width: 1px;
+    border-color: var(--trait);
+    margin-bottom: 6px;
+}
+
+.ligne--moi {
+    background-color: rgba(206, 104, 68, 0.22);
+}
+
+.ligne--absent {
+    opacity: 0.45;
+}
+
+.case {
+    width: 92px;
+    margin: 0;
+    padding: 0;
+    font-size: 26px;
+    -unity-text-align: middle-right;
+    white-space: nowrap;
+}
+
+.case--nom {
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 220px;
+    -unity-text-align: middle-left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.case--etat {
+    width: 150px;
+}
+
+.ligne--entete .case {
+    font-size: 19px;
+    color: var(--sable-pale);
+}

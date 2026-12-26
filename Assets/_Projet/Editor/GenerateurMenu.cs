@@ -187,13 +187,21 @@ namespace ZombieSurvivor.Editeur
                 AssetDatabase.CreateAsset(panneau, k_CheminPanneau);
             }
 
-            var objet = new GameObject("Menu principal");
+            var menus = CreerDocument("Menus", panneau, "Menus", 10f);
+            Relier(menus.AddComponent<Menus>(), ("m_Jeu", jeu));
+            menus.AddComponent<TestDemarrage>();
+            Relier(CreerDocument("Affichage", panneau, "Affichage", 0f).AddComponent<Affichage>(), ("m_Jeu", jeu));
+        }
+
+        /// <param name="ordre">Un document d'ordre plus grand passe devant les autres.</param>
+        static GameObject CreerDocument(string nom, PanelSettings panneau, string modele, float ordre)
+        {
+            var objet = new GameObject(nom);
             var document = objet.AddComponent<UIDocument>();
             document.panelSettings = panneau;
-            document.visualTreeAsset = Charger<VisualTreeAsset>("Assets/_Projet/UI/MenuPrincipal.uxml");
-
-            Relier(objet.AddComponent<MenuPrincipal>(), ("m_Jeu", jeu));
-            objet.AddComponent<TestDemarrage>();
+            document.visualTreeAsset = Charger<VisualTreeAsset>($"Assets/_Projet/UI/{modele}.uxml");
+            document.sortingOrder = ordre;
+            return objet;
         }
 
         static void Relier(UnityEngine.Object composant, params (string Champ, UnityEngine.Object Valeur)[] liens)

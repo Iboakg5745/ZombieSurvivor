@@ -1,0 +1,74 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Commun.uss" />
+    <ui:Style src="Affichage.uss" />
+    <ui:VisualElement name="affichage" class="plein police cache" picking-mode="Ignore">
+        <ui:VisualElement name="bords" class="plein" picking-mode="Ignore" />
+        <ui:VisualElement name="noms" class="plein" picking-mode="Ignore" />
+
+        <ui:VisualElement name="blocRound" class="bloc bloc--round" picking-mode="Ignore">
+            <ui:Label name="round" class="round gras" />
+            <ui:Label name="restants" class="petit" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="nouvelles" class="nouvelles" picking-mode="Ignore" />
+
+        <ui:VisualElement name="salon" class="salon cache" picking-mode="Ignore">
+            <ui:Label name="titreSalon" class="salon__titre gras" />
+            <ui:Label name="texteSalon" class="salon__texte" />
+            <ui:Label name="joueursSalon" class="salon__texte salon__joueurs" />
+            <ui:VisualElement name="actionSalon" class="salon__action" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement class="annonce" picking-mode="Ignore">
+            <ui:Label name="annonce" class="annonce__titre gras" />
+            <ui:Label name="sousAnnonce" class="annonce__sous" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="situation" class="situation cache" picking-mode="Ignore">
+            <ui:Label name="titreSituation" class="situation__titre gras" />
+            <ui:Label name="texteSituation" class="situation__texte" />
+        </ui:VisualElement>
+
+        <ui:VisualElement class="aide" picking-mode="Ignore">
+            <ui:Label name="refus" class="aide__refus cache" />
+            <ui:VisualElement name="ligneAide" class="aide__ligne cache" picking-mode="Ignore">
+                <ui:Label name="texteAide" class="aide__texte" />
+                <ui:Label name="prixAide" class="aide__prix gras" />
+            </ui:VisualElement>
+            <ui:VisualElement name="reanimation" class="aide__reanimation cache" picking-mode="Ignore">
+                <ui:Label name="texteReanimation" class="aide__texte" />
+                <ui:VisualElement class="jauge" picking-mode="Ignore">
+                    <ui:VisualElement name="pleinReanimation" class="jauge__plein jauge__plein--or" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="blocJoueur" class="bloc bloc--joueur" picking-mode="Ignore">
+            <ui:VisualElement name="gains" class="gains" picking-mode="Ignore" />
+            <ui:VisualElement class="points" picking-mode="Ignore">
+                <ui:Label name="points" class="points__nombre gras" />
+                <ui:Label text="points" class="petit" />
+            </ui:VisualElement>
+            <ui:VisualElement class="vie" picking-mode="Ignore">
+                <ui:VisualElement class="jauge jauge--vie" picking-mode="Ignore">
+                    <ui:VisualElement name="pleinVie" class="jauge__plein" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="vie" class="vie__nombre" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="blocArme" class="bloc bloc--arme" picking-mode="Ignore">
+            <ui:VisualElement class="munitions" picking-mode="Ignore">
+                <ui:Label name="chargees" class="munitions__chargees gras" />
+                <ui:Label text="/" class="munitions__reserve" />
+                <ui:Label name="reserve" class="munitions__reserve" />
+            </ui:VisualElement>
+            <ui:Label name="arme" class="petit" />
+            <ui:VisualElement name="aideRecharger" class="recharger cache" picking-mode="Ignore">
+                <ui:Label name="texteRecharger" class="petit recharger__texte" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="scores" class="scores cache" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

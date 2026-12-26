@@ -1,0 +1,468 @@
+.racine {
+    flex-grow: 1;
+}
+
+.racine--voile {
+    background-color: rgba(8, 10, 12, 0.72);
+}
+
+.racine--opaque {
+    background-color: rgb(9, 12, 15);
+}
+
+.ecran {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    padding: 84px 110px 44px 110px;
+    justify-content: space-between;
+}
+
+.corps {
+    flex-direction: row;
+    flex-grow: 1;
+    flex-shrink: 1;
+    justify-content: space-between;
+}
+
+.colonne {
+    width: 800px;
+    flex-shrink: 1;
+    align-items: flex-start;
+}
+
+.marque {
+    font-size: 92px;
+    letter-spacing: 4px;
+    white-space: nowrap;
+    margin: 0;
+    padding: 0;
+}
+
+.sous-titre {
+    font-size: 34px;
+    color: var(--rouille);
+    margin: 4px 0 48px 0;
+    padding: 0;
+}
+
+.titre {
+    font-size: 58px;
+    margin: 0 0 34px 0;
+    padding: 0;
+}
+
+.sur-titre {
+    font-size: 26px;
+    color: var(--rouille);
+    margin: 0 0 4px 0;
+    padding: 0;
+}
+
+.texte {
+    font-size: 27px;
+    white-space: normal;
+    margin: 0 0 22px 0;
+    padding: 0;
+}
+
+.texte--discret {
+    color: var(--sable-pale);
+    font-size: 24px;
+}
+
+.message {
+    font-size: 27px;
+    white-space: normal;
+    max-width: 800px;
+    margin: 0 0 26px 0;
+    padding: 14px 20px;
+    color: var(--alerte);
+    background-color: rgba(48, 20, 14, 0.9);
+    border-left-width: 5px;
+    border-color: var(--rouge);
+}
+
+.detail {
+    font-size: 21px;
+    margin: 0;
+    padding: 0;
+    color: var(--sable-pale);
+}
+
+.pied {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 40px;
+}
+
+/* Boutons */
+.bouton {
+    width: 520px;
+    height: 68px;
+    margin: 0 0 14px 0;
+    padding: 0 28px;
+    font-size: 29px;
+    -unity-text-align: middle-left;
+    color: var(--sable);
+    background-color: var(--fond);
+    border-width: 0 0 0 6px;
+    border-color: var(--trait);
+    border-radius: 0;
+    transition-property: background-color, border-color;
+    transition-duration: 0.08s;
+}
+
+.bouton--court {
+    width: auto;
+    min-width: 250px;
+    margin-right: 14px;
+}
+
+.bouton--fort {
+    border-color: var(--or);
+}
+
+.bouton:hover {
+    background-color: rgba(48, 34, 28, 0.96);
+}
+
+.bouton:focus {
+    background-color: var(--fond-actif);
+    border-color: var(--rouille);
+    color: rgb(255, 248, 232);
+}
+
+.bouton:active {
+    background-color: rgb(122, 52, 36);
+}
+
+.bouton:disabled {
+    opacity: 0.45;
+}
+
+.rangee {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+/* Champs de saisie */
+.champ {
+    width: 720px;
+    margin: 0 0 18px 0;
+    padding: 0;
+    flex-direction: row;
+    align-items: center;
+}
+
+.champ > .unity-base-field__label {
+    width: 230px;
+    min-width: 230px;
+    margin: 0;
+    padding: 0;
+    font-size: 27px;
+    color: var(--sable);
+}
+
+.champ .unity-base-text-field__input {
+    height: 62px;
+    margin: 0;
+    padding: 0 18px;
+    font-size: 27px;
+    color: var(--sable);
+    background-color: rgba(14, 16, 18, 0.94);
+    border-width: 2px;
+    border-radius: 0;
+    border-color: var(--trait);
+    -unity-text-align: middle-left;
+    --unity-cursor-color: rgb(246, 156, 118);
+    --unity-selection-color: rgba(206, 104, 68, 0.6);
+}
+
+.champ:hover .unity-base-text-field__input {
+    border-color: var(--sable-pale);
+}
+
+.champ:focus .unity-base-text-field__input {
+    border-color: var(--rouille);
+    background-color: rgb(30, 24, 22);
+}
+
+.adresses {
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 800px;
+    margin: 0 0 14px 0;
+}
+
+.adresse {
+    width: auto;
+    height: 50px;
+    margin: 0 10px 10px 0;
+    padding: 0 18px;
+    font-size: 23px;
+}
+
+/* Chargement */
+.barre {
+    width: 720px;
+    height: 10px;
+    margin: 0 0 34px 0;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.barre__plein {
+    height: 100%;
+    width: 0;
+    background-color: var(--rouille);
+}
+
+/* Confirmation */
+.ecran--centre {
+    align-items: center;
+    justify-content: center;
+}
+
+.fenetre {
+    width: 900px;
+    padding: 44px 52px 34px 52px;
+    background-color: rgba(14, 16, 18, 0.97);
+    border-top-width: 5px;
+    border-color: var(--rouille);
+}
+
+/* Options */
+.options {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.onglets {
+    flex-direction: row;
+    margin: 0 0 22px 0;
+    flex-shrink: 0;
+}
+
+.onglet {
+    width: auto;
+    height: 60px;
+    margin: 0 8px 0 0;
+    padding: 0 30px;
+    font-size: 27px;
+    -unity-text-align: middle-center;
+    border-width: 0 0 5px 0;
+}
+
+.onglet--choisi {
+    border-color: var(--or);
+    color: var(--or);
+}
+
+.liste {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0 0 22px 0;
+    background-color: rgba(14, 16, 18, 0.7);
+}
+
+.liste .unity-scroll-view__content-container {
+    padding: 14px 24px;
+}
+
+.liste .unity-scroller--vertical {
+    width: 22px;
+    border-width: 0;
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.liste .unity-scroller--vertical .unity-repeat-button {
+    display: none;
+}
+
+.liste .unity-scroller--vertical .unity-slider {
+    margin: 0;
+}
+
+.liste .unity-scroller--vertical .unity-base-slider__tracker {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.liste .unity-scroller--vertical .unity-base-slider__dragger {
+    width: 14px;
+    left: 4px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: var(--trait);
+}
+
+.reglage {
+    flex-direction: row;
+    align-items: center;
+    min-height: 68px;
+    margin: 0 0 4px 0;
+    padding: 0 18px;
+    border-left-width: 5px;
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.reglage:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.reglage:focus {
+    background-color: rgba(74, 40, 30, 0.75);
+    border-color: var(--rouille);
+}
+
+.reglage__textes {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-right: 24px;
+}
+
+.reglage__nom {
+    font-size: 27px;
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+}
+
+.reglage__aide {
+    font-size: 20px;
+    margin: 2px 0 0 0;
+    padding: 0;
+    color: var(--sable-pale);
+    white-space: normal;
+}
+
+.reglage__valeur {
+    width: 150px;
+    font-size: 27px;
+    margin: 0 0 0 18px;
+    padding: 0;
+    -unity-text-align: middle-right;
+}
+
+.glissiere {
+    width: 420px;
+    height: 44px;
+    justify-content: center;
+}
+
+.glissiere__rail {
+    height: 8px;
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.glissiere__plein {
+    height: 100%;
+    background-color: var(--rouille);
+}
+
+.glissiere__curseur {
+    position: absolute;
+    top: 8px;
+    width: 14px;
+    height: 28px;
+    margin-left: -7px;
+    background-color: var(--sable);
+}
+
+.choix {
+    width: 420px;
+    flex-direction: row;
+}
+
+.choix__case {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 46px;
+    margin: 0 4px 0 0;
+    padding: 0 8px;
+    font-size: 23px;
+    -unity-text-align: middle-center;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: var(--sable-pale);
+}
+
+.choix__case--choisie {
+    background-color: var(--rouille);
+    color: rgb(255, 250, 238);
+}
+
+.reglage__touche {
+    width: 300px;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.conflit {
+    color: var(--alerte);
+}
+
+.section {
+    font-size: 23px;
+    color: var(--or);
+    margin: 20px 0 8px 18px;
+    padding: 0;
+}
+
+/* Clavier affiché, en VR */
+.clavier {
+    position: absolute;
+    right: 60px;
+    bottom: 60px;
+    padding: 16px;
+    background-color: rgba(14, 16, 18, 0.98);
+    border-width: 2px;
+    border-color: var(--trait);
+}
+
+.clavier__rangee {
+    flex-direction: row;
+    justify-content: center;
+}
+
+.clavier__touche {
+    width: 68px;
+    height: 68px;
+    margin: 4px;
+    padding: 0;
+    font-size: 29px;
+    -unity-text-align: middle-center;
+    color: var(--sable);
+    background-color: rgb(42, 44, 46);
+    border-width: 0;
+    border-radius: 4px;
+}
+
+.clavier__touche--large {
+    width: 200px;
+}
+
+.clavier__touche:hover {
+    background-color: rgb(122, 52, 36);
+}
+
+.clavier__touche:active {
+    background-color: var(--rouille);
+}
+
+/* Rond du pointeur, en VR */
+.pointeur {
+    position: absolute;
+    left: -11px;
+    top: -11px;
+    width: 22px;
+    height: 22px;
+    border-radius: 11px;
+    border-width: 3px;
+    border-color: rgb(20, 20, 20);
+    background-color: var(--or);
+}

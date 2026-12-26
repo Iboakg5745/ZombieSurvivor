@@ -1,0 +1,315 @@
+.plein {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.viseur {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 520px;
+    height: 520px;
+    margin-left: -260px;
+    margin-top: -260px;
+}
+
+/* Tout texte posé sur l'image du jeu est ombré : il reste lisible sur un ciel comme dans une tranchée. */
+#affichage .unity-label {
+    margin: 0;
+    padding: 0;
+    white-space: nowrap;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.9);
+}
+
+.bloc {
+    position: absolute;
+}
+
+.petit {
+    font-size: 24px;
+    color: rgb(206, 198, 180);
+}
+
+.bloc--round {
+    left: 56px;
+    top: 44px;
+}
+
+.round {
+    font-size: 46px;
+    color: var(--rouille);
+}
+
+.bloc--joueur {
+    left: 56px;
+    bottom: 48px;
+}
+
+.points {
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.points__nombre {
+    font-size: 58px;
+    margin-right: 12px;
+}
+
+.points .petit {
+    margin-bottom: 11px;
+}
+
+.gains {
+    height: 150px;
+    justify-content: flex-end;
+}
+
+.gain {
+    position: absolute;
+    left: 4px;
+    bottom: 0;
+    font-size: 32px;
+    color: var(--or);
+}
+
+.gain--perte {
+    color: rgb(240, 110, 90);
+}
+
+.vie {
+    flex-direction: row;
+    align-items: center;
+}
+
+.vie__nombre {
+    font-size: 28px;
+    margin-left: 14px;
+}
+
+.jauge {
+    width: 340px;
+    height: 14px;
+    background-color: rgba(10, 10, 10, 0.65);
+    border-width: 1px;
+    border-color: rgba(230, 221, 200, 0.35);
+}
+
+.jauge__plein {
+    height: 100%;
+    width: 100%;
+    background-color: rgb(196, 188, 166);
+}
+
+.jauge__plein--or {
+    background-color: var(--or);
+}
+
+.jauge__plein--faible {
+    background-color: var(--rouge);
+}
+
+.bloc--arme {
+    right: 56px;
+    bottom: 48px;
+    align-items: flex-end;
+}
+
+.munitions {
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.munitions__chargees {
+    font-size: 72px;
+}
+
+.munitions__chargees--peu {
+    color: rgb(246, 120, 86);
+}
+
+.munitions__reserve {
+    font-size: 34px;
+    margin: 0 0 12px 10px;
+    color: rgb(206, 198, 180);
+}
+
+#affichage .munitions__reserve {
+    margin: 0 0 12px 10px;
+}
+
+.recharger {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 12px;
+}
+
+.annonce {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 17%;
+    align-items: center;
+}
+
+.annonce__titre {
+    font-size: 84px;
+    letter-spacing: 3px;
+    color: rgb(240, 232, 212);
+}
+
+.annonce__sous {
+    font-size: 34px;
+    color: var(--or);
+}
+
+.situation {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 37%;
+    align-items: center;
+}
+
+.situation__titre {
+    font-size: 46px;
+    color: rgb(246, 120, 86);
+}
+
+.situation__texte {
+    font-size: 30px;
+}
+
+.aide {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 63%;
+    align-items: center;
+}
+
+.aide__ligne {
+    flex-direction: row;
+    align-items: center;
+    height: 66px;
+    padding: 0 24px 0 14px;
+    background-color: rgba(12, 14, 16, 0.72);
+}
+
+.aide__texte {
+    font-size: 30px;
+}
+
+.aide__prix {
+    font-size: 30px;
+    color: var(--or);
+}
+
+#affichage .aide__prix {
+    margin-left: 18px;
+}
+
+.aide__prix--cher {
+    color: rgb(250, 104, 84);
+}
+
+.aide__refus {
+    font-size: 30px;
+    color: rgb(250, 104, 84);
+}
+
+#affichage .aide__refus {
+    margin-bottom: 10px;
+}
+
+.aide__reanimation {
+    align-items: center;
+    margin-top: 12px;
+}
+
+#affichage .aide__reanimation .aide__texte {
+    margin-bottom: 8px;
+}
+
+.nouvelles {
+    position: absolute;
+    left: 56px;
+    top: 160px;
+}
+
+.nouvelle {
+    font-size: 25px;
+    height: 36px;
+}
+
+.salon {
+    position: absolute;
+    right: 56px;
+    top: 44px;
+    width: 620px;
+    padding: 24px 30px;
+    background-color: rgba(12, 14, 16, 0.82);
+    border-top-width: 4px;
+    border-color: var(--rouille);
+}
+
+.salon__titre {
+    font-size: 34px;
+}
+
+#affichage .salon__texte {
+    font-size: 24px;
+    white-space: normal;
+    margin-top: 12px;
+}
+
+#affichage .salon__joueurs {
+    color: var(--or);
+}
+
+.salon__action {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 18px;
+}
+
+.nom {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.nom__texte {
+    font-size: 25px;
+    color: rgb(214, 208, 190);
+}
+
+.nom--terre .nom__texte {
+    font-size: 30px;
+    color: rgb(255, 118, 92);
+    padding: 4px 14px;
+    background-color: rgba(60, 10, 6, 0.75);
+}
+
+.scores {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 15%;
+    align-items: center;
+}
+
+.scores .tableau {
+    width: 1080px;
+}
+
+/* Les jauges se remplissent par échelle, depuis la gauche. */
+.jauge__plein {
+    transform-origin: left center;
+}

@@ -45,7 +45,7 @@ namespace ZombieSurvivor.Tests.PlayMode
             yield return null;
 
             m_Jeu = Object.FindAnyObjectByType<MaitreDuJeu>();
-            var racine = Object.FindAnyObjectByType<MenuPrincipal>().GetComponent<UIDocument>().rootVisualElement;
+            var racine = Object.FindAnyObjectByType<Menus>().GetComponent<UIDocument>().rootVisualElement;
             m_BoutonVr = racine.Q<Button>("boutonVr");
             m_Etat = racine.Q<Label>("etat");
             Assert.AreEqual(EtatVr.Arretee, m_Jeu.Session.Etat, "La VR ne doit pas démarrer seule.");

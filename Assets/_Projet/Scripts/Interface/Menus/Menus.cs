@@ -119,7 +119,7 @@ namespace ZombieSurvivor.Interface
 
         public void OuvrirPause()
         {
-            if (m_Jeu.Etat != EtatJeu.EnPartie || Actuel != null || m_Jeu.Monde.Client.Round.Phase == PhaseRound.Termine)
+            if (m_Jeu.Etat != EtatJeu.EnPartie || Actuel != null || Time.frameCount <= m_ImageRetour + 1 || m_Jeu.Monde.Client.Round.Phase == PhaseRound.Termine)
                 return;
             Montrer(m_Pause);
             m_ImageRetour = Time.frameCount;

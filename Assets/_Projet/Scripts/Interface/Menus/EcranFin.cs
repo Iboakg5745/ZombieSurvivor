@@ -29,8 +29,7 @@ namespace ZombieSurvivor.Interface
             var tues = 0;
             foreach (var fiche in client.Joueurs)
                 tues += fiche.Eliminations;
-            var plusieurs = client.Joueurs.Count > 1;
-            m_Titre.text = $"{(plusieurs ? "Vous êtes tombés" : "Tu es tombé")} au round {client.Round.Numero}";
+            m_Titre.text = $"{(client.Joueurs.Count > 1 ? "Tombés" : "Tombé")} au round {client.Round.Numero}";
             m_Texte.text = $"{client.MapNom} : {Textes.Compter(tues, "zombie abattu", "zombies abattus")}."
                 + (Jeu.EstHote ? string.Empty : "\nL'hôte peut relancer une partie : reste ici pour la jouer.");
             m_Rejouer.EnableInClassList("cache", !Jeu.EstHote);

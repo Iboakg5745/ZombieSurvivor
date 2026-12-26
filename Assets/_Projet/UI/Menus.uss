@@ -30,6 +30,7 @@
 .colonne {
     width: 800px;
     flex-shrink: 1;
+    margin-right: 40px;
     align-items: flex-start;
 }
 
@@ -50,6 +51,7 @@
 
 .titre {
     font-size: 58px;
+    white-space: normal;
     margin: 0 0 34px 0;
     padding: 0;
 }

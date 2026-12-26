@@ -198,6 +198,10 @@
     font-size: 30px;
 }
 
+.aide__ligne .aide__texte {
+    margin-left: 8px;
+}
+
 .aide__prix {
     font-size: 30px;
     color: var(--or);

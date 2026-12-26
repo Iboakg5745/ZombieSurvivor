@@ -59,7 +59,9 @@ L'à-coup de 0,2 à 0,8 s de l'essai de charge est expliqué : il n'arrive que s
 sur le même PC. Avec un seul jeu affiché, il disparaît.
 
 ## Vérifié automatiquement
-- Compilation sans erreur. 268 tests EditMode et 135 tests PlayMode réussis, dans l'éditeur.
+- Compilation sans erreur. 281 tests EditMode et 136 tests PlayMode réussis, dans l'éditeur.
+- Build Windows de la refonte (361 Mo) : contrôle automatique réussi, puis un robot y joue 45 s sans erreur. La partie à plusieurs, les
+  mesures par niveau de qualité et la VR n'ont pas encore été rejouées sur ce build.
 - Chaque machine servie avec les vraies commandes, sur écran plat et à la main en VR (casque et manettes simulés), sans payer
   deux fois. Chacune s'atteint à pied depuis le départ. Chaque état de chaque machine affiché dans le vrai jeu. Aucune mémoire
   allouée à chaque image, tout en marche.

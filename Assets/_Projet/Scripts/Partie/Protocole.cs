@@ -46,6 +46,9 @@ namespace ZombieSurvivor.Partie
 
     public enum PhaseRound : byte
     {
+        /// <summary>Partie à plusieurs pas encore lancée par l'hôte : on se retrouve et on se promène.</summary>
+        Salon,
+
         /// <summary>Compte à rebours avant le prochain round.</summary>
         Attente,
         EnCours,
@@ -63,7 +66,7 @@ namespace ZombieSurvivor.Partie
         public ushort Total;
         public ushort Restants;
 
-        /// <summary>Heure du serveur où commence le prochain round.</summary>
+        /// <summary>Heure du serveur où commence le prochain round. Zéro tant qu'elle n'est pas fixée.</summary>
         public double Echeance;
 
         public void Ecrire(TamponEcriture message) => message

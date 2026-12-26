@@ -2,7 +2,10 @@ using UnityEngine;
 
 namespace ZombieSurvivor.Partie
 {
-    /// <summary>Tous les chiffres des règles du jeu, à régler dans l'inspecteur. Seul le serveur s'en sert.</summary>
+    /// <summary>
+    /// Tous les chiffres des règles du jeu, à régler dans l'inspecteur. Le serveur les applique ;
+    /// les joueurs en lisent quelques-uns pour l'affichage.
+    /// </summary>
     [CreateAssetMenu(menuName = "Projet/Réglages de partie", fileName = "ReglagesPartie")]
     public sealed class ReglagesPartie : ScriptableObject
     {
@@ -25,6 +28,8 @@ namespace ZombieSurvivor.Partie
         [Tooltip("Joueur seul : nombre de fois où il se relève sans aide.")]
         [Min(0)] public int reanimationsSeul = 2;
         [Min(0.1f)] public float delaiReanimationSeul = 6f;
+        [Tooltip("Secondes sans dégât possible après s'être relevé : les zombies sont souvent encore autour.")]
+        [Min(0f)] public float protectionReleve = 2f;
 
         [Header("Points")]
         [Min(0)] public int pointsDepart = 500;
@@ -87,6 +92,8 @@ namespace ZombieSurvivor.Partie
         [Min(0.5f)] public float porteeCouteau = 1.9f;
 
         [Header("Contrôles du serveur")]
+        [Tooltip("Distance maximale pour utiliser une porte ou une arme murale, en mètres.")]
+        [Min(0.5f)] public float porteeObjets = 2.5f;
         [Tooltip("Écart accepté entre un tir et la position connue de l'ennemi, en mètres.")]
         [Min(0f)] public float toleranceTir = 0.6f;
         [Tooltip("Retard maximal accepté, en secondes : un joueur à 100 ms doit toucher ce qu'il voit.")]

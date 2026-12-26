@@ -5,8 +5,8 @@ namespace ZombieSurvivor.Joueur
     /// <summary>Repère au dos du poignet, où l'interface affiche une montre : +Z sort du bras, +Y vers le haut du texte.</summary>
     public sealed class PoignetVr
     {
-        /// <summary>Depuis la paume : vers le dos de la main, puis en arrière jusqu'au poignet.</summary>
-        static readonly Vector3 k_Place = new(0.042f, 0.005f, -0.1f);
+        /// <summary>Depuis la paume : au-dessus du dos de la main, à peine en arrière : plus loin, la manche cacherait la montre.</summary>
+        static readonly Vector3 k_Place = new(0.066f, 0.005f, -0.018f);
 
         public Transform Repere { get; private set; }
 

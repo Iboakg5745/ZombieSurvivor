@@ -1,0 +1,136 @@
+/* Panneaux dans le monde, en VR : 1 pixel vaut 1 millimètre avant mise à l'échelle. */
+.centre {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+}
+
+.montre {
+    flex-grow: 1;
+    padding: 16px 24px;
+    justify-content: space-between;
+    background-color: rgba(14, 16, 18, 0.94);
+    border-width: 4px;
+    border-color: var(--trait);
+    border-radius: 34px;
+}
+
+.montre__ligne {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.montre__ligne--bas {
+    justify-content: flex-end;
+}
+
+.montre__points {
+    font-size: 66px;
+    color: var(--or);
+}
+
+.montre__round {
+    font-size: 32px;
+}
+
+.montre__vie {
+    font-size: 38px;
+}
+
+.montre__chargees {
+    font-size: 72px;
+}
+
+.munitions__chargees--peu {
+    color: rgb(255, 118, 92);
+}
+
+.montre__reserve {
+    font-size: 42px;
+    color: var(--sable-pale);
+}
+
+.jauge {
+    flex-grow: 1;
+    height: 20px;
+    margin-right: 14px;
+    background-color: rgb(52, 50, 46);
+}
+
+.jauge--large {
+    flex-grow: 0;
+    width: 620px;
+    margin: 12px 0 0 0;
+}
+
+.jauge__plein {
+    flex-grow: 1;
+    transform-origin: left;
+    background-color: var(--sable);
+}
+
+.jauge__plein--faible {
+    background-color: var(--rouge);
+}
+
+.etiquette {
+    align-items: center;
+    padding: 14px 28px;
+    background-color: rgba(14, 16, 18, 0.9);
+    border-top-width: 4px;
+    border-color: var(--rouille);
+}
+
+.etiquette__titre {
+    font-size: 40px;
+}
+
+.etiquette__prix {
+    font-size: 40px;
+    color: var(--or);
+}
+
+.aide__prix--cher {
+    color: rgb(255, 118, 92);
+}
+
+.etiquette__geste {
+    font-size: 26px;
+    color: var(--sable-pale);
+}
+
+.refusVr {
+    font-size: 34px;
+    color: rgb(255, 118, 92);
+}
+
+.annonceVr__titre {
+    font-size: 96px;
+    color: var(--rouille);
+    text-shadow: 0 3px 6px rgba(0, 0, 0, 0.9);
+}
+
+.annonceVr__detail {
+    font-size: 42px;
+    max-width: 1240px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+}
+
+.annonceVr__reanimation {
+    align-items: center;
+}
+
+.nomVr {
+    font-size: 40px;
+    padding: 2px 14px;
+    color: rgb(222, 216, 198);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+}
+
+.nomVr--terre {
+    color: rgb(255, 118, 92);
+    background-color: rgba(60, 10, 6, 0.8);
+}

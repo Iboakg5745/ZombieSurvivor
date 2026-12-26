@@ -23,6 +23,7 @@ namespace ZombieSurvivor.Editeur
     {
         public const string CheminScene = "Assets/_Projet/Scenes/Menu.unity";
         const string k_CheminPanneau = "Assets/_Projet/UI/PanneauEcran.asset";
+        const string k_CheminPanneauMonde = "Assets/_Projet/UI/PanneauMonde.asset";
         const string k_DossierMateriaux = "Assets/_Projet/Materiaux";
 
         [MenuItem("Tools/Projet/Générer la scène du menu", priority = 20)]
@@ -187,11 +188,47 @@ namespace ZombieSurvivor.Editeur
                 AssetDatabase.CreateAsset(panneau, k_CheminPanneau);
             }
 
-            var menus = CreerDocument("Menus", panneau, "Menus", 10f);
-            Relier(menus.AddComponent<Menus>(), ("m_Jeu", jeu));
-            menus.AddComponent<TestDemarrage>();
+            var objetMenus = CreerDocument("Menus", panneau, "Menus", 10f);
+            var menus = objetMenus.AddComponent<Menus>();
+            Relier(menus, ("m_Jeu", jeu));
+            objetMenus.AddComponent<TestDemarrage>();
             Relier(CreerDocument("Affichage", panneau, "Affichage", 0f).AddComponent<Affichage>(), ("m_Jeu", jeu));
+            CreerInterfaceVr(jeu, menus);
         }
+
+        static void CreerInterfaceVr(MaitreDuJeu jeu, Menus menus)
+        {
+            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            quad.name = "Panneau des menus VR";
+            UnityEngine.Object.DestroyImmediate(quad.GetComponent<Collider>()); // aucune balle ni main ne doit le toucher
+            var rendu = quad.GetComponent<MeshRenderer>();
+            rendu.sharedMaterial = MateriauUni("Interface panneau", Color.white);
+            rendu.shadowCastingMode = ShadowCastingMode.Off;
+            rendu.receiveShadows = false;
+            rendu.enabled = false;
+            Relier(new GameObject("Menus VR").AddComponent<PanneauMenuVr>(), ("m_Jeu", jeu), ("m_Menus", menus),
+                ("m_Document", menus.GetComponent<UIDocument>()), ("m_Quad", rendu),
+                ("m_Trait", Resources.GetBuiltinResource<Mesh>("Cube.fbx")),
+                ("m_MateriauRayon", MateriauUni("Interface rayon", new Color(0.88f, 0.71f, 0.38f))));
+
+            var monde = AssetDatabase.LoadAssetAtPath<PanelSettings>(k_CheminPanneauMonde);
+            if (monde == null)
+            {
+                monde = ScriptableObject.CreateInstance<PanelSettings>();
+                monde.themeStyleSheet = Charger<ThemeStyleSheet>("Assets/_Projet/UI/Theme.tss");
+                monde.renderMode = PanelRenderMode.WorldSpace;
+                var champs = new SerializedObject(monde); // Unity 6.7 ne donne pas d'accès public à ces deux réglages
+                champs.FindProperty("m_PixelsPerUnit").floatValue = 1000f;
+                champs.FindProperty("m_ColliderUpdateMode").enumValueIndex = 1; // aucun collider créé autour des textes
+                champs.ApplyModifiedPropertiesWithoutUndo();
+                AssetDatabase.CreateAsset(monde, k_CheminPanneauMonde);
+            }
+            Relier(new GameObject("Affichage VR").AddComponent<AffichageVr>(), ("m_Jeu", jeu), ("m_Panneau", monde),
+                ("m_ModeleMontre", Modele("Montre")), ("m_ModeleAide", Modele("AideVr")),
+                ("m_ModeleAnnonce", Modele("AnnonceVr")), ("m_ModeleNom", Modele("NomVr")));
+        }
+
+        static VisualTreeAsset Modele(string nom) => Charger<VisualTreeAsset>($"Assets/_Projet/UI/{nom}.uxml");
 
         /// <param name="ordre">Un document d'ordre plus grand passe devant les autres.</param>
         static GameObject CreerDocument(string nom, PanelSettings panneau, string modele, float ordre)
@@ -199,7 +236,7 @@ namespace ZombieSurvivor.Editeur
             var objet = new GameObject(nom);
             var document = objet.AddComponent<UIDocument>();
             document.panelSettings = panneau;
-            document.visualTreeAsset = Charger<VisualTreeAsset>($"Assets/_Projet/UI/{modele}.uxml");
+            document.visualTreeAsset = Modele(modele);
             document.sortingOrder = ordre;
             return objet;
         }
@@ -235,6 +272,19 @@ namespace ZombieSurvivor.Editeur
             materiau = new Material(Shader.Find("Universal Render Pipeline/Lit"));
             materiau.SetColor("_BaseColor", couleur);
             materiau.SetFloat("_Smoothness", 0.15f);
+            AssetDatabase.CreateAsset(materiau, chemin);
+            return materiau;
+        }
+
+        /// <summary>Couleur ou image telle quelle, sans lumière : pour lire l'interface dans le noir.</summary>
+        static Material MateriauUni(string nom, Color couleur)
+        {
+            var chemin = $"{k_DossierMateriaux}/{nom}.mat";
+            var materiau = AssetDatabase.LoadAssetAtPath<Material>(chemin);
+            if (materiau != null)
+                return materiau;
+            materiau = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            materiau.SetColor("_BaseColor", couleur);
             AssetDatabase.CreateAsset(materiau, chemin);
             return materiau;
         }

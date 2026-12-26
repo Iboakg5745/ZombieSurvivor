@@ -1,0 +1,21 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Commun.uss" />
+    <ui:Style src="AffichageVr.uss" />
+    <ui:VisualElement class="montre police" picking-mode="Ignore">
+        <ui:VisualElement class="montre__ligne" picking-mode="Ignore">
+            <ui:Label name="points" class="montre__points gras" />
+            <ui:Label name="round" class="montre__round" />
+        </ui:VisualElement>
+        <ui:VisualElement class="montre__ligne" picking-mode="Ignore">
+            <ui:VisualElement class="jauge" picking-mode="Ignore">
+                <ui:VisualElement name="pleinVie" class="jauge__plein" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="vie" class="montre__vie" />
+        </ui:VisualElement>
+        <ui:VisualElement class="montre__ligne montre__ligne--bas" picking-mode="Ignore">
+            <ui:Label name="chargees" class="montre__chargees gras" />
+            <ui:Label text="/" class="montre__reserve" />
+            <ui:Label name="reserve" class="montre__reserve" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

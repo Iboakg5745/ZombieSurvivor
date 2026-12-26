@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Commun.uss" />
+    <ui:Style src="AffichageVr.uss" />
+    <ui:VisualElement class="centre police" picking-mode="Ignore">
+        <ui:Label class="nomVr" />
+    </ui:VisualElement>
+</ui:UXML>

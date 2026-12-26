@@ -1,0 +1,234 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+using ZombieSurvivor.Jeu;
+using ZombieSurvivor.Joueur;
+using ZombieSurvivor.Partie;
+
+namespace ZombieSurvivor.Interface
+{
+    /// <summary>
+    /// Affichage pendant la partie en VR. Rien n'est collé au regard : une montre au poignet, une étiquette près de ce
+    /// qu'on peut utiliser, les annonces devant soi et les pseudos au-dessus des alliés.
+    /// </summary>
+    public sealed class AffichageVr : MonoBehaviour
+    {
+        const float k_EchelleMontre = 0.24f;
+        const float k_DistanceAnnonce = 1.9f;
+        const float k_HauteurAnnonce = 0.28f;
+        const float k_VitesseAnnonce = 3f;
+        const float k_DistanceAide = 0.35f;
+
+        [SerializeField] MaitreDuJeu m_Jeu;
+        [SerializeField] PanelSettings m_Panneau;
+        [SerializeField] VisualTreeAsset m_ModeleMontre;
+        [SerializeField] VisualTreeAsset m_ModeleAide;
+        [SerializeField] VisualTreeAsset m_ModeleAnnonce;
+        [SerializeField] VisualTreeAsset m_ModeleNom;
+
+        sealed class Nom
+        {
+            public PanneauMonde Panneau;
+            public Label Texte;
+            public string Pseudo;
+            public int Metres = -1;
+        }
+
+        readonly List<Nom> m_Noms = new();
+        PanneauMonde m_Montre, m_Aide, m_Annonce;
+        VisualElement m_PleinVie, m_ZoneReanimation, m_PleinReanimation;
+        Label m_Points, m_Vie, m_Chargees, m_Reserve, m_Round;
+        Label m_TexteAide, m_PrixAide, m_GesteAide, m_RefusAide;
+        Label m_Titre, m_Detail, m_Refus, m_TexteReanimation;
+        MondePartie m_Monde;
+        JoueurLocal m_Joueur;
+        InfosPartie m_Infos;
+        float m_LacetAnnonce;
+
+        void Start()
+        {
+            m_Montre = Creer("Montre", m_ModeleMontre, new Vector2(400f, 270f));
+            m_Aide = Creer("Aide", m_ModeleAide, new Vector2(700f, 260f));
+            m_Annonce = Creer("Annonce", m_ModeleAnnonce, new Vector2(1300f, 420f));
+            m_Points = m_Montre.Racine.Q<Label>("points");
+            m_Vie = m_Montre.Racine.Q<Label>("vie");
+            m_PleinVie = m_Montre.Racine.Q("pleinVie");
+            m_Chargees = m_Montre.Racine.Q<Label>("chargees");
+            m_Reserve = m_Montre.Racine.Q<Label>("reserve");
+            m_Round = m_Montre.Racine.Q<Label>("round");
+            m_TexteAide = m_Aide.Racine.Q<Label>("texteAide");
+            m_PrixAide = m_Aide.Racine.Q<Label>("prixAide");
+            m_GesteAide = m_Aide.Racine.Q<Label>("geste");
+            m_RefusAide = m_Aide.Racine.Q<Label>("refusAide");
+            m_Titre = m_Annonce.Racine.Q<Label>("titre");
+            m_Detail = m_Annonce.Racine.Q<Label>("detail");
+            m_Refus = m_Annonce.Racine.Q<Label>("refus");
+            m_ZoneReanimation = m_Annonce.Racine.Q("reanimation");
+            m_PleinReanimation = m_Annonce.Racine.Q("pleinReanimation");
+            m_TexteReanimation = m_Annonce.Racine.Q<Label>("texteReanimation");
+        }
+
+        void OnDisable() => Suivre(null, null);
+
+        /// <summary>Après la partie, qui vient de placer la tête, les mains et les corps.</summary>
+        void LateUpdate()
+        {
+            var montrer = m_Jeu.Etat == EtatJeu.EnPartie && m_Jeu.Origine.EnVr;
+            if (!montrer)
+                Suivre(null, null);
+            else if (m_Jeu.Monde != m_Monde || m_Jeu.Joueur != m_Joueur)
+                Suivre(m_Jeu.Monde, m_Jeu.Joueur);
+            if (!montrer)
+                return;
+
+            m_Infos.Avancer(m_Joueur, Time.timeAsDouble, Time.unscaledTime);
+            var tete = m_Jeu.Origine.Camera.transform;
+            MontrerMontre();
+            var aide = !m_Jeu.MenuOuvert && MontrerAide(tete.position);
+            m_Aide.Montrer(aide);
+            MontrerAnnonce(tete, aide);
+            MontrerNoms(tete.position);
+        }
+
+        void Suivre(MondePartie monde, JoueurLocal joueur)
+        {
+            if (m_Monde == monde && m_Joueur == joueur)
+                return;
+            m_Infos?.Dispose();
+            m_Infos = monde != null ? new InfosPartie(monde) : null;
+            (m_Monde, m_Joueur) = (monde, joueur);
+            if (monde != null)
+            {
+                m_LacetAnnonce = m_Jeu.Origine.Camera.transform.eulerAngles.y;
+                return;
+            }
+            m_Montre.Montrer(false);
+            m_Aide.Montrer(false);
+            m_Annonce.Montrer(false);
+            foreach (var nom in m_Noms)
+                nom.Panneau.Montrer(false);
+        }
+
+        void MontrerMontre()
+        {
+            var poignet = m_Joueur.Poignet;
+            var visible = poignet != null && m_Joueur.EnVie;
+            m_Montre.Montrer(visible);
+            if (!visible)
+                return;
+            // Le texte d'un panneau se lit en regardant vers son +Z ; le +Z du poignet, lui, sort du bras.
+            m_Montre.Placer(poignet.position, poignet.rotation * Quaternion.Euler(0f, 180f, 0f), k_EchelleMontre);
+            m_Points.text = m_Infos.Points;
+            m_Vie.text = m_Infos.Vie;
+            Remplir(m_PleinVie, m_Infos.PartVie);
+            m_PleinVie.EnableInClassList("jauge__plein--faible", m_Infos.PartVie < 0.35f);
+            m_Chargees.text = m_Infos.Chargees;
+            m_Reserve.text = m_Infos.Reserve;
+            m_Chargees.EnableInClassList("munitions__chargees--peu", m_Infos.PeuChargee);
+            m_Round.text = m_Infos.Round;
+        }
+
+        bool MontrerAide(Vector3 tete)
+        {
+            var objet = m_Joueur.Interaction;
+            if (!objet.Existe || m_Infos.Reanimation >= 0f)
+                return false;
+            Vector3 point;
+            if (objet.Type != TypeInteraction.Reanimer)
+                point = m_Monde.Map.PositionObjet(objet.Numero);
+            else if (!m_Jeu.Autres.Sommet(objet.Numero, out point))
+                return false;
+
+            // Entre l'objet et le joueur : la main qui se tend passe dessous.
+            var vers = tete - point;
+            var distance = vers.magnitude;
+            point += vers * Mathf.Min(k_DistanceAide / Mathf.Max(distance, 0.01f), 0.4f) + Vector3.up * 0.22f;
+            m_Aide.Regarder(point, tete, Mathf.Clamp(distance * 0.6f, 0.45f, 1.2f));
+            m_TexteAide.text = m_Infos.Aide;
+            m_PrixAide.text = m_Infos.Prix;
+            m_PrixAide.EnableInClassList("aide__prix--cher", m_Infos.TropCher);
+            m_GesteAide.text = objet.Type == TypeInteraction.Reanimer
+                ? "Approche la main et garde la poignée serrée"
+                : "Tends la main et serre la poignée";
+            m_RefusAide.text = m_Infos.Refus;
+            return true;
+        }
+
+        void MontrerAnnonce(Transform tete, bool aide)
+        {
+            var salon = m_Monde.Client.Round.Phase == PhaseRound.Salon;
+            var titre = m_Infos.Annonce;
+            var detail = m_Infos.SousAnnonce;
+            if (salon)
+            {
+                titre = m_Infos.Round;
+                detail = m_Jeu.EstHote
+                    ? "Bouton menu de la manette gauche, puis « Lancer la partie »"
+                    : "La partie commence quand l'hôte la lance";
+            }
+            else if (m_Infos.Situation.Length > 0)
+            {
+                titre = m_Infos.Situation;
+                detail = m_Infos.DetailSituation;
+            }
+            var refus = aide ? string.Empty : m_Infos.Refus;
+            var visible = !m_Jeu.MenuOuvert && (titre.Length > 0 || detail.Length > 0 || refus.Length > 0 || m_Infos.Reanimation >= 0f);
+            m_Annonce.Montrer(visible);
+
+            // Suit le regard avec du retard, et seulement en tournant : le texte reste posé dans le monde.
+            var devant = Vector3.ProjectOnPlane(tete.forward, Vector3.up);
+            if (devant.sqrMagnitude > 0.05f)
+            {
+                var cible = Mathf.Atan2(devant.x, devant.z) * Mathf.Rad2Deg;
+                m_LacetAnnonce = visible
+                    ? Mathf.LerpAngle(m_LacetAnnonce, cible, 1f - Mathf.Exp(-k_VitesseAnnonce * Time.unscaledDeltaTime))
+                    : cible;
+            }
+            if (!visible)
+                return;
+            var sens = Quaternion.Euler(0f, m_LacetAnnonce, 0f);
+            m_Annonce.Placer(tete.position + sens * new Vector3(0f, k_HauteurAnnonce, k_DistanceAnnonce), sens, 1f);
+            m_Titre.text = titre;
+            m_Detail.text = detail;
+            m_Refus.text = refus;
+            m_ZoneReanimation.EnableInClassList("cache", m_Infos.Reanimation < 0f);
+            m_TexteReanimation.text = m_Infos.TexteReanimation;
+            Remplir(m_PleinReanimation, m_Infos.Reanimation);
+        }
+
+        void MontrerNoms(Vector3 tete)
+        {
+            var joueurs = m_Monde.Client.Joueurs;
+            for (var i = 0; i < Mathf.Max(joueurs.Count, m_Noms.Count); i++)
+            {
+                if (i >= m_Noms.Count)
+                {
+                    var nouveau = new Nom { Panneau = Creer($"Nom {i}", m_ModeleNom, new Vector2(700f, 80f)) };
+                    nouveau.Texte = nouveau.Panneau.Racine.Q<Label>();
+                    nouveau.Texte.enableRichText = false;
+                    m_Noms.Add(nouveau);
+                }
+                var nom = m_Noms[i];
+                var point = Vector3.zero;
+                var visible = i < joueurs.Count && i != m_Monde.Client.Numero && m_Jeu.Autres.Sommet(i, out point);
+                nom.Panneau.Montrer(visible);
+                if (!visible)
+                    continue;
+                var fiche = joueurs[i];
+                var distance = Vector3.Distance(tete, point);
+                var metres = fiche.Situation == SituationJoueur.ATerre ? Mathf.RoundToInt(distance) : 0;
+                if (nom.Pseudo != fiche.Pseudo || nom.Metres != metres)
+                {
+                    (nom.Pseudo, nom.Metres) = (fiche.Pseudo, metres);
+                    nom.Texte.text = metres > 0 ? $"{fiche.Pseudo} à terre, {metres} m" : fiche.Pseudo;
+                    nom.Texte.EnableInClassList("nomVr--terre", metres > 0);
+                }
+                nom.Panneau.Regarder(point + Vector3.up * 0.2f, tete, Mathf.Clamp(distance * 0.5f, 1f, 8f));
+            }
+        }
+
+        PanneauMonde Creer(string nom, VisualTreeAsset modele, Vector2 pixels) => new(nom, transform, m_Panneau, modele, pixels);
+
+        static void Remplir(VisualElement jauge, float part) => jauge.style.scale = new Scale(new Vector3(Mathf.Clamp01(part), 1f, 1f));
+    }
+}

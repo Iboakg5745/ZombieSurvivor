@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Commun.uss" />
+    <ui:Style src="AffichageVr.uss" />
+    <ui:VisualElement class="centre police" picking-mode="Ignore">
+        <ui:VisualElement class="etiquette" picking-mode="Ignore">
+            <ui:Label name="texteAide" class="etiquette__titre gras" />
+            <ui:Label name="prixAide" class="etiquette__prix gras" />
+            <ui:Label name="geste" class="etiquette__geste" />
+            <ui:Label name="refusAide" class="refusVr" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

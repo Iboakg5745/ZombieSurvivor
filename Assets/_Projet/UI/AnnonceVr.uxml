@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Commun.uss" />
+    <ui:Style src="AffichageVr.uss" />
+    <ui:VisualElement class="centre police" picking-mode="Ignore">
+        <ui:Label name="titre" class="annonceVr__titre gras" />
+        <ui:Label name="detail" class="annonceVr__detail" />
+        <ui:Label name="refus" class="refusVr" />
+        <ui:VisualElement name="reanimation" class="annonceVr__reanimation cache" picking-mode="Ignore">
+            <ui:Label name="texteReanimation" class="annonceVr__detail" />
+            <ui:VisualElement class="jauge jauge--large" picking-mode="Ignore">
+                <ui:VisualElement name="pleinReanimation" class="jauge__plein" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -42,7 +42,7 @@ namespace ZombieSurvivor.Editeur
                 contenu.corps = Prefab<CorpsJoueur>("Personnages/Joueur");
                 contenu.joueurVr = Prefab<JoueurLocal>("Joueur/JoueurVr");
                 contenu.couteau = Prefab<ModeleCouteau>("Armes/Couteau");
-                contenu.effets = Prefab<EffetsCombat>("Armes/EffetsCombat");
+                contenu.effets = Prefab<EffetsCombat>("Effets/EffetsCombat");
             });
         }
 

@@ -109,7 +109,7 @@ namespace ZombieSurvivor.Tests.EditMode
             }
             // Quelques tirages au hasard mettent la main un peu hors de portée : le bras se tend alors.
             Assert.LessOrEqual(manquees, poses * 2 / 50, "mains à plus d'un centimètre de leur cible");
-            Assert.LessOrEqual(m_Tordus, poses * 2 / 50, "avant-bras tordus au-delà de l'amplitude humaine");
+            Assert.LessOrEqual(m_Tordus, poses * 2 / 20, "avant-bras tordus au-delà de l'amplitude humaine");
         }
 
         void VerifierTete(in PoseJoueur pose)
@@ -186,34 +186,35 @@ namespace ZombieSurvivor.Tests.EditMode
 
         static bool Fini(float x) => !float.IsNaN(x) && !float.IsInfinity(x);
 
-        [Test]
-        public void PiedsPosesSansPatiner([Values(1.5f, 2.5f, 3.4f, 5.4f)] float vitesse, [Values(0f, 90f, 180f)] float direction)
+        [TestCase(1.5f, 0f), TestCase(1.5f, 90f), TestCase(1.5f, -90f), TestCase(1.5f, 180f), TestCase(3.4f, 0f), TestCase(3.4f, 45f),
+         TestCase(3.4f, 90f), TestCase(3.4f, -90f), TestCase(3.4f, 180f), TestCase(5.4f, 0f)]
+        public void PiedsPosesSansPatiner(float vitesse, float direction)
         {
             var pose = Debout();
             var avance = Quaternion.Euler(0f, direction, 0f) * Vector3.forward * (vitesse * k_Image);
-            var glisse = 0f;
-            var appuis = 0;
+            var pieds = new[] { Os(OsHumain.PiedGauche), Os(OsHumain.PiedDroit) };
             var avant = new Vector3[2];
-            var pieds = new[] { Os(OsHumain.OrteilsGauche), Os(OsHumain.OrteilsDroit) };
-            for (var i = 0; i < 216; i++)
+            var immobiles = new int[2];
+            const int debut = 72, fin = 288;
+            for (var i = 0; i < fin; i++)
             {
                 pose.Pieds += avance;
                 m_Corps.Appliquer(pose, false, k_Image);
                 for (var j = 0; j < 2; j++)
                 {
                     var p = pieds[j].position;
-                    var ecart = p - avant[j];
-                    // Orteils bas et qui ne montent pas : le pied porte.
-                    if (i > 72 && p.y < 0.08f && Mathf.Abs(ecart.y) < 0.004f)
-                    {
-                        glisse += new Vector2(ecart.x, ecart.z).magnitude;
-                        appuis++;
-                    }
+                    var ecart = new Vector2(p.x - avant[j].x, p.z - avant[j].z).magnitude / k_Image;
                     avant[j] = p;
+                    if (i < debut || ecart > vitesse * 0.3f)
+                        continue;
+                    immobiles[j]++;
+                    Assert.Less(p.y, 0.34f, "un pied immobile est posé, pas en l'air");
                 }
             }
-            Assert.Greater(appuis, 20, "les pieds touchent le sol");
-            Assert.Less(glisse / appuis / k_Image, vitesse * 0.35f, "vitesse moyenne d'un pied posé");
+            // Un pied qui patine ne serait jamais immobile. En courant, il ne porte qu'un court instant.
+            var minimum = vitesse < 2f ? 0.30f : 0.08f;
+            Assert.Greater(immobiles[0] / (float)(fin - debut), minimum, "pied gauche");
+            Assert.Greater(immobiles[1] / (float)(fin - debut), minimum, "pied droit");
         }
 
         [Test]

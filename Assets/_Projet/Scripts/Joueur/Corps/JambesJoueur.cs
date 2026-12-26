@@ -36,6 +36,8 @@ namespace ZombieSurvivor.Joueur
         readonly PoseHumaine m_Assis = new();
         readonly Pied[] m_Pieds = new Pied[2];
         float m_Phase;
+        /// <summary>Part du poids portée par chaque pied dans le mélange en cours : 1 quand il est posé.</summary>
+        Vector2 m_Appuis;
         float m_Avance;
         float m_Air;
         bool m_Connu;
@@ -94,6 +96,7 @@ namespace ZombieSurvivor.Joueur
             var v = Vitesse;
             var allure = v.magnitude;
             m_Pas.Vider();
+            m_Appuis = Vector2.zero;
             if (allure < 0.02f)
                 v = new Vector2(0f, 0.02f);
             var total = Mathf.Abs(v.x) + Mathf.Abs(v.y);
@@ -128,6 +131,7 @@ namespace ZombieSurvivor.Joueur
             if (poids < 0.001f)
                 return;
             m_Animations.Ajouter(mouvement, m_Phase, poids, m_Pas);
+            m_Appuis += m_Animations.Appuis(mouvement, m_Phase) * poids;
             var clip = m_Animations[mouvement];
             foulee += clip.vitesse.magnitude * clip.duree * poids;
             vitesse += clip.vitesse.magnitude * poids;
@@ -222,7 +226,7 @@ namespace ZombieSurvivor.Joueur
             if (enMarche > 0.35f)
             {
                 pied.pas = 0f;
-                var appuis = AppuiDuPied(i);
+                var appuis = i == 0 ? m_Appuis.x : m_Appuis.y;
                 // Le pied qui porte reste où il est ; celui qui vole rejoint sa place.
                 var garde = appuis * MembreHumain.Doux(0.42f, 0.22f, ecart.magnitude);
                 var retour = Mathf.Exp(-13f * dt);
@@ -259,14 +263,6 @@ namespace ZombieSurvivor.Joueur
                 pied.depart = ecart;
                 pied.departLacet = tourne;
             }
-        }
-
-        /// <summary>Appui du pied dans le mélange en cours : bas et immobile, donc porteur.</summary>
-        float AppuiDuPied(int i)
-        {
-            var allure = Vitesse.magnitude > 2.3f ? Mouvement.Course : Mouvement.Marche;
-            var appuis = m_Animations.Appuis(allure, m_Phase);
-            return i == 0 ? appuis.x : appuis.y;
         }
 
         /// <summary>Cheville d'une pose donnée, portée par le bassin actuel.</summary>

@@ -27,7 +27,7 @@ automatiques réussis, build Windows lancé, documents à jour, commit, push, li
 - [x] Deux armes (chargeur amovible et verrou), rechargement VR manuel, tir validé par le serveur
 - [x] Un zombie, messages compacts à 10-15 Hz, pool, rounds, points
 - [x] À terre, réanimation, mort, fin de partie, relance
-- [ ] Mesure à 64 ennemis et 8 joueurs simulés, hôte et client séparés
+- [x] Mesure à 64 ennemis et 8 joueurs simulés, hôte et client séparés
 
 **Validé si** une partie complète est jouable et relançable, de manière stable (à confirmer par l'utilisateur).
 

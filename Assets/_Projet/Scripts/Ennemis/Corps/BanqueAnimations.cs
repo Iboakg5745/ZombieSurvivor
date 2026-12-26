@@ -38,8 +38,6 @@ namespace ZombieSurvivor.Ennemis
 
         public Clip this[Mouvement mouvement] => m_Clips[(int)mouvement];
 
-        public int Nombre => m_Clips.Length;
-
         public void Definir(Clip[] clips)
         {
             m_Clips = clips;

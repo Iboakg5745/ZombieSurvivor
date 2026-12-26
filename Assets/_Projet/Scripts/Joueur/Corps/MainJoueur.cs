@@ -26,16 +26,6 @@ namespace ZombieSurvivor.Joueur
         float m_Autres = -1f;
         bool m_Tient;
 
-        public MainJoueur()
-        {
-        }
-
-        public MainJoueur(Transform[] phalanges, Vector3[] axes)
-        {
-            m_Phalanges = phalanges;
-            m_Axes = axes;
-        }
-
         public void Oublier() => m_Index = m_Autres = -1f;
 
         /// <param name="doigts">Fermeture de l'index, puis des autres doigts, de 0 à 1.</param>

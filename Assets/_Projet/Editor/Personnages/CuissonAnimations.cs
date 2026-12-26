@@ -83,8 +83,6 @@ namespace ZombieSurvivor.Editeur.Personnages
             public float orteils;
         }
 
-        public static IEnumerable<string> Fichiers => s_Sources.Select(s => k_Dossier + s.fichier + ".anim");
-
         public static BanqueAnimations.Clip[] Cuire()
         {
             if (s_Sources.Where((s, i) => (int)s.mouvement != i).Any() || s_Sources.Length != Enum.GetValues(typeof(Mouvement)).Length)

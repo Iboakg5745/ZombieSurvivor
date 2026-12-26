@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 using UnityEngine.UIElements;
 using ZombieSurvivor.Coeur;
 using ZombieSurvivor.Jeu;
@@ -52,6 +53,8 @@ namespace ZombieSurvivor.Interface
             m_Reglages.sortingOrder = 1f;
             m_Document.panelSettings = m_Reglages;
             m_Quad.enabled = false;
+            // Après le voile rouge des blessures, qui rendrait les menus illisibles. Sur l'asset, URP annulerait ce réglage.
+            m_Quad.material.renderQueue = (int)RenderQueue.Overlay + 100;
         }
 
         void Update()
@@ -79,6 +82,8 @@ namespace ZombieSurvivor.Interface
                 Basculer(false);
             m_Suivi.Dispose();
             Destroy(m_Reglages);
+            if (m_Quad != null)
+                Destroy(m_Quad.material);
         }
 
         void Basculer(bool vr)

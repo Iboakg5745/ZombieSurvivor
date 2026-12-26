@@ -202,9 +202,7 @@ namespace ZombieSurvivor.Editeur
             quad.name = "Panneau des menus VR";
             UnityEngine.Object.DestroyImmediate(quad.GetComponent<Collider>()); // aucune balle ni main ne doit le toucher
             var rendu = quad.GetComponent<MeshRenderer>();
-            var panneau = MateriauUni("Interface panneau", Color.white);
-            panneau.renderQueue = (int)RenderQueue.Overlay + 100; // après le voile rouge des blessures, qui le rendrait illisible
-            rendu.sharedMaterial = panneau;
+            rendu.sharedMaterial = MateriauUni("Interface panneau", Color.white);
             rendu.shadowCastingMode = ShadowCastingMode.Off;
             rendu.receiveShadows = false;
             rendu.enabled = false;

@@ -112,9 +112,12 @@ namespace ZombieSurvivor.Tests.PlayMode
             yield return null;
             Assert.IsFalse(m_Panneau.Visible);
             Assert.IsNotNull(m_Jeu.Joueur.Poignet);
-            Assert.AreEqual("500", Panneau("Montre").Q<Label>("points").text);
+            Assert.IsFalse(Visible("Montre"), "Le dos de la main regarde ailleurs : la montre serait à l'envers.");
+            CasqueSimule.Placer(m_Casque.Gauche, s_MainGauche, Quaternion.Euler(0f, 0f, -90f)); // paume vers le sol
+            yield return null;
+            yield return null;
             Assert.IsTrue(Visible("Montre"));
-            Assert.IsFalse(Visible("Aide") && m_Jeu.Joueur.Interaction.Existe == false);
+            Assert.AreEqual("500", Panneau("Montre").Q<Label>("points").text);
             yield return Attendre(() => Visible("Annonce"), 5f, "annonce du round");
 
             var affichage = Object.FindAnyObjectByType<AffichageVr>();

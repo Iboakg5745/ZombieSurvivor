@@ -23,7 +23,7 @@ namespace ZombieSurvivor.Maps
         /// <summary>Une map a 4 niveaux d'objets et de listes. Des milliers feraient planter la lecture du JSON.</summary>
         const int k_ProfondeurMaximum = 16;
 
-        static readonly Regex k_Id = new("^[a-z0-9]+(-[a-z0-9]+)*$", RegexOptions.CultureInvariant);
+        static readonly Regex k_Id = new("^[a-z0-9]+(-[a-z0-9]+)*\\z", RegexOptions.CultureInvariant);
 
         /// <summary>Nombre écrit avec trop de décimales par Unity. Les guillemets avant lui écartent le contenu des textes.</summary>
         static readonly Regex k_Decimales = new(@"(?<=[^\\]"": )-?\d+\.\d{6,}(?=,?\n)", RegexOptions.CultureInvariant);

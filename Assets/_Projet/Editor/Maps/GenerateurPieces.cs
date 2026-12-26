@@ -25,6 +25,9 @@ namespace ZombieSurvivor.Editeur.Maps
         const float k_RepetitionTerre = 0.5f;
         const float k_RepetitionVariation = 0.125f;
 
+        /// <summary>L'atlas du décor couvre 4 m, son grain 25 cm.</summary>
+        const float k_RepetitionGrain = 16f;
+
         sealed class Materiaux
         {
             public Material Decor;
@@ -86,6 +89,7 @@ namespace ZombieSurvivor.Editeur.Maps
                 Lissage(materiau);
                 materiau.SetTexture("_BaseMap", Texture("MapDecor_Couleur"));
                 Relief(materiau, "MapDecor_Normale", 1f);
+                Detail(materiau, "MapDecor_Grain", k_RepetitionGrain);
             }),
             Terre = session.Materiau(k_Materiaux + "MapTerre.mat", Color.white, 1f, materiau =>
             {
@@ -93,9 +97,7 @@ namespace ZombieSurvivor.Editeur.Maps
                 materiau.SetTexture("_BaseMap", Texture("MapTerre_Couleur"));
                 materiau.SetTextureScale("_BaseMap", Vector2.one * k_RepetitionTerre);
                 Relief(materiau, "MapTerre_Normale", 1f);
-                materiau.SetTexture("_DetailAlbedoMap", Texture("MapTerre_Variation"));
-                materiau.SetTextureScale("_DetailAlbedoMap", Vector2.one * k_RepetitionVariation);
-                materiau.EnableKeyword("_DETAIL_MULX2");
+                Detail(materiau, "MapTerre_Variation", k_RepetitionVariation);
             }),
             Lueur = session.Materiau(k_Materiaux + "MapLueur.mat", new Color(1.6f, 1.6f, 1.6f), 0f,
                 materiau => materiau.SetTexture("_BaseMap", Texture("MapLueur")), "Universal Render Pipeline/Unlit"),
@@ -119,6 +121,14 @@ namespace ZombieSurvivor.Editeur.Maps
             materiau.SetTexture("_BumpMap", Texture(texture, true));
             materiau.SetFloat("_BumpScale", force);
             materiau.EnableKeyword("_NORMALMAP");
+        }
+
+        /// <summary>Seconde texture, à une autre échelle, qui éclaircit ou assombrit la première.</summary>
+        static void Detail(Material materiau, string texture, float repetition)
+        {
+            materiau.SetTexture("_DetailAlbedoMap", Texture(texture));
+            materiau.SetTextureScale("_DetailAlbedoMap", Vector2.one * repetition);
+            materiau.EnableKeyword("_DETAIL_MULX2");
         }
 
         /// <summary>Le feu ajoute sa lumière à ce qui est derrière lui.</summary>
@@ -156,12 +166,13 @@ namespace ZombieSurvivor.Editeur.Maps
         static GameObject CreerPrefab(ModelePiece modele, Materiaux materiaux, SessionGeneration session, out int triangles)
         {
             var racine = new GameObject(modele.Id) { layer = Couches.Map };
-            foreach (var boite in modele.Collisions)
+            for (var i = 0; i < modele.Collisions.Length; i++)
             {
+                var boite = modele.Collisions[i];
                 var porteur = racine;
                 if (boite.Angles != Vector3.zero)
                 {
-                    porteur = Enfant("Collision", racine.transform);
+                    porteur = Enfant($"Collision {i + 1}", racine.transform);
                     porteur.transform.localRotation = Quaternion.Euler(boite.Angles);
                     porteur.transform.localPosition = boite.Centre;
                 }

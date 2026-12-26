@@ -4,9 +4,10 @@ Usage : python Outils/textures_maps.py [dossier de sortie]
 Par défaut : Assets/_Projet/Modeles/Maps/Textures. Toujours le même résultat pour une même version du script.
 Demande numpy et Pillow. Lancer ensuite Tools/Projet/Générer les pièces de map dans Unity.
 
-Quatre ensembles :
+Cinq ensembles :
 - MapDecor : un seul atlas de 4 x 4 m (512 pixels par mètre) pour le bois, la toile, les sacs et le métal,
   donc un seul matériau. Les bandes se répètent horizontalement. RVB : couleur, A : lissage.
+- MapDecor_Grain : fibres très fines, répétées tous les 25 cm sur l'atlas, pour rester net de près.
 - MapTerre : la terre, qui se répète tous les 2 m, avec une variation à grande échelle.
 - MapLueur : en haut, le verre d'une lanterne allumée ; en bas, des braises.
 - MapFlamme : quatre langues de feu, pour les braseros. A : opacité.
@@ -308,6 +309,16 @@ def decor(dossier):
     enregistrer(dossier, "MapDecor_Normale.png", octets(normale * 0.5 + 0.5))
 
 
+def grain(dossier):
+    """Fibres couchées dans la longueur des bandes. Moyenne neutre : au loin, le grain s'efface sans changer les teintes."""
+    n = 512
+    fibres = 0.55 * bruit(n, n, 1300, 0.6, 26, 2.2) + 0.45 * bruit(n, n, 1301, 1.6, 70, 2.4)
+    pores = lisse(bruit(n, n, 1302, 0.7, 14, 2.6), 1.5, 2.6)
+    tons = np.clip(1 + 0.17 * fibres + 0.05 * bruit(n, n, 1303, 0.8, 0.8) - 0.4 * pores, 0.25, 1.75)
+    # Le matériau double cette valeur, lue comme une couleur : 0,5 après conversion ne change rien.
+    enregistrer(dossier, "MapDecor_Grain.png", octets((0.5 * tons / tons.mean()) ** (1 / 2.2)))
+
+
 def terre(dossier):
     n = 1024
     grand = bruit(n, n, 1000, 90, 90, 3.0)
@@ -414,6 +425,7 @@ if __name__ == "__main__":
     sortie = sys.argv[1] if len(sys.argv) > 1 else os.path.join(racine, "Assets", "_Projet", "Modeles", "Maps", "Textures")
     os.makedirs(sortie, exist_ok=True)
     decor(sortie)
+    grain(sortie)
     terre(sortie)
     lueur(sortie)
     flammes(sortie)

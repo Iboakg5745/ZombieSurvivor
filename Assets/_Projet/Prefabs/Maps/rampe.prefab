@@ -120,11 +120,11 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 3241269617383103702}
+  - {fileID: 2994595850324072317}
   - {fileID: 5391185071551670469}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &8935976231997179355
+--- !u!1 &4337050491733846832
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -132,22 +132,22 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 3241269617383103702}
-  - component: {fileID: 3329235225261257100}
+  - component: {fileID: 2994595850324072317}
+  - component: {fileID: 7962727829210898190}
   m_Layer: 6
-  m_Name: Collision
+  m_Name: Collision 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3241269617383103702
+--- !u!4 &2994595850324072317
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8935976231997179355}
+  m_GameObject: {fileID: 4337050491733846832}
   serializedVersion: 2
   m_LocalRotation: {x: -0.22975248, y: 0, z: 0, w: 0.9732491}
   m_LocalPosition: {x: 0, y: 0.3211, z: 0.0894}
@@ -156,13 +156,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5059200601356846134}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &3329235225261257100
+--- !u!65 &7962727829210898190
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8935976231997179355}
+  m_GameObject: {fileID: 4337050491733846832}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2

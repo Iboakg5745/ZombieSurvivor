@@ -20,8 +20,9 @@ namespace ZombieSurvivor.Joueur
         {
             var place = k_Place;
             place.x *= main.Cote; // le dos de la main gauche regarde à gauche
+            // Comme une vraie montre : on la lit le bras devant soi, paume vers le sol, le petit doigt vers l'avant.
             Repere.SetPositionAndRotation(paume.position + paume.rotation * place,
-                paume.rotation * Quaternion.LookRotation(Vector3.right * main.Cote, Vector3.up));
+                paume.rotation * Quaternion.LookRotation(Vector3.right * main.Cote, Vector3.down));
         }
     }
 }

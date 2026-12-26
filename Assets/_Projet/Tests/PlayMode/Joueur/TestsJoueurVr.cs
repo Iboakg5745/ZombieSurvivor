@@ -191,6 +191,7 @@ namespace ZombieSurvivor.Tests.PlayMode
             Assert.AreEqual(ObjetTenu.Arme0, m_Banc.Pose.TenuGauche);
             var repere = Vr.Poignet;
             Assert.Greater(Vector3.Dot(repere.forward, Vector3.right), 0.9f, "La montre passe au poignet droit.");
+            Assert.Greater(Vector3.Dot(repere.up, Vector3.down), 0.9f, "Bras devant soi, paume vers le sol, elle se lit à l'endroit.");
 
             m_Banc.Droite.Etat.Joystick = Vector2.up;
             m_Banc.Attendre(0.4f);

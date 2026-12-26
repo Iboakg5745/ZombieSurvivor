@@ -15,7 +15,7 @@ namespace ZombieSurvivor.Tests.PlayMode
 {
     /// <summary>
     /// Une vraie partie autour d'un joueur VR dont le test tient la tête et les mains. Le serveur, les armes, les
-    /// collisions et les règles sont ceux du jeu ; seuls les modèles et le casque sont remplacés. L'horloge est
+    /// collisions et les règles sont ceux du jeu ; seuls les corps et le casque sont remplacés. L'horloge est
     /// avancée à la main : un essai ne dépend pas de la vitesse du PC.
     /// </summary>
     sealed class BancVr : IEnvoiServeur, IDisposable
@@ -96,11 +96,9 @@ namespace ZombieSurvivor.Tests.PlayMode
             Contenu.ennemis.ennemis = new[] { Zombie };
             Contenu.sons = Creer<CatalogueSons>();
             Contenu.corps = Prefab<CorpsDeTest>("Corps");
-            Contenu.effets = Prefab<EffetsCombat>("Effets");
-            Contenu.couteau = Couteau();
-#if UNITY_EDITOR
-            Contenu.joueurVr = UnityEditor.AssetDatabase.LoadAssetAtPath<JoueurVr>("Assets/_Projet/Prefabs/Joueur/JoueurVr.prefab");
-#endif
+            Contenu.effets = Charger<EffetsCombat>("Effets/EffetsCombat");
+            Contenu.couteau = Charger<ModeleCouteau>("Armes/Couteau");
+            Contenu.joueurVr = Charger<JoueurVr>("Joueur/JoueurVr");
             Origine = CreerOrigine();
 
             m_Serveur = new ServeurPartie(Contenu.reglages, Contenu.armes, Contenu.ennemis, Map, this, false, 7);
@@ -341,45 +339,8 @@ namespace ZombieSurvivor.Tests.PlayMode
             arme.capacite = famille == FamilleArme.Fusil ? 5 : 7;
             arme.reserveDepart = 35;
             arme.prix = 400;
-            arme.prefab = Modele(id, mecanisme == Mecanisme.VerrouLameChargeur);
+            arme.prefab = Charger<ModeleArme>(famille == FamilleArme.Fusil ? "Armes/MauserM1903" : "Armes/BrowningM1903");
             return arme;
-        }
-
-        /// <summary>Repères aux mêmes endroits que sur les vrais modèles : Browning M1903 et Mauser M1903.</summary>
-        ModeleArme Modele(string nom, bool fusil)
-        {
-            var modele = Prefab<ModeleArme>(nom);
-            var racine = modele.transform;
-            modele.prise = Repere(racine, "Prise", Vector3.zero, fusil ? Quaternion.Euler(25f, 0f, 0f) : Quaternion.identity);
-            modele.priseAvant = Repere(racine, "Avant", fusil ? new Vector3(-0.006f, 0.014f, 0.388f) : new Vector3(-0.02f, -0.008f, 0.012f));
-            modele.bouche = Repere(racine, "Bouche", fusil ? new Vector3(0f, 0.047f, 0.979f) : new Vector3(0f, 0.054f, 0.174f));
-            modele.visee = Repere(racine, "Visée", fusil ? new Vector3(0f, 0.0712f, -0.092f) : new Vector3(0f, 0.0687f, -0.405f));
-            modele.ejection = Repere(racine, "Éjection", new Vector3(0.01f, 0.056f, 0.1f));
-            modele.detente = Repere(racine, "Détente", new Vector3(0f, 0.03f, 0.05f));
-            modele.chargeur = Repere(racine, "Chargeur", fusil ? new Vector3(0f, 0.058f, 0.1326f) : new Vector3(0f, -0.0056f, 0.0093f));
-            modele.sortieChargeur = fusil ? Vector3.up : new Vector3(0f, -0.9833f, -0.1822f);
-            modele.culasse = Repere(racine, "Culasse", fusil ? new Vector3(0f, 0.047f, 0.0945f) : new Vector3(0f, 0.054f, -0.032f));
-            modele.courseCulasse = new Vector3(0f, 0f, fusil ? -0.108f : -0.043f);
-            modele.relevageLevier = fusil ? 90f : 0f;
-            modele.priseCulasse = Repere(modele.culasse, "Prise culasse", fusil ? new Vector3(0.0486f, -0.0376f, 0f) : new Vector3(0f, 0.002f, 0.034f));
-            return modele;
-        }
-
-        ModeleCouteau Couteau()
-        {
-            var couteau = Prefab<ModeleCouteau>("Couteau");
-            couteau.prise = Repere(couteau.transform, "Prise", Vector3.zero, Quaternion.Euler(65f, 0f, 0f));
-            couteau.baseLame = Repere(couteau.transform, "Base", new Vector3(0f, 0f, 0.053f));
-            couteau.pointe = Repere(couteau.transform, "Pointe", new Vector3(0f, 0.0045f, 0.24f));
-            return couteau;
-        }
-
-        static Transform Repere(Transform parent, string nom, Vector3 position, Quaternion? rotation = null)
-        {
-            var repere = new GameObject(nom).transform;
-            repere.SetParent(parent, false);
-            repere.SetLocalPositionAndRotation(position, rotation ?? Quaternion.identity);
-            return repere;
         }
 
         /// <summary>Modèle à copier, gardé à l'écart sous un objet éteint.</summary>
@@ -395,6 +356,16 @@ namespace ZombieSurvivor.Tests.PlayMode
             var objet = new GameObject(nom);
             objet.transform.SetParent(reserve, false);
             return objet.AddComponent<T>();
+        }
+
+        /// <summary>Vrai prefab du projet : armes, couteau et joueur se testent avec leurs repères définitifs.</summary>
+        static T Charger<T>(string nom) where T : Component
+        {
+#if UNITY_EDITOR
+            return UnityEditor.AssetDatabase.LoadAssetAtPath<T>($"Assets/_Projet/Prefabs/{nom}.prefab");
+#else
+            throw new NotSupportedException("Ces essais tournent dans l'éditeur.");
+#endif
         }
 
         T Creer<T>() where T : ScriptableObject

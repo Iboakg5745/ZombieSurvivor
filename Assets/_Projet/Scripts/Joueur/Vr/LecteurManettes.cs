@@ -69,8 +69,13 @@ namespace ZombieSurvivor.Joueur
         readonly Manette m_Gauche;
         readonly Manette m_Droite;
 
+        readonly InputSettings.BackgroundBehavior m_SansFenetre;
+
         public LecteurManettes()
         {
+            // Casque sur la tête, la fenêtre du PC n'est souvent plus au premier plan : les manettes doivent marcher quand même.
+            m_SansFenetre = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             m_SuiviTete = m_Carte.AddAction("Suivi tête", InputActionType.Value, "<XRHMD>/trackingState", expectedControlLayout: "Integer");
             m_PositionTete = m_Carte.AddAction("Position tête", InputActionType.Value, "<XRHMD>/centerEyePosition", expectedControlLayout: "Vector3");
             m_RotationTete = m_Carte.AddAction("Rotation tête", InputActionType.Value, "<XRHMD>/centerEyeRotation", expectedControlLayout: "Quaternion");
@@ -93,7 +98,11 @@ namespace ZombieSurvivor.Joueur
             };
         }
 
-        public void Dispose() => m_Carte.Dispose();
+        public void Dispose()
+        {
+            m_Carte.Dispose();
+            InputSystem.settings.backgroundBehavior = m_SansFenetre;
+        }
 
         static InputTrackingState Suivi(InputAction action) => (InputTrackingState)action.ReadValue<int>();
 

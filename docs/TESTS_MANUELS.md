@@ -12,7 +12,7 @@ Programme : `Builds/Windows/ZombieSurvivor.exe`. À me dire à chaque fois : le 
 6. Échap : le jeu s'arrête. Change la sensibilité et une touche dans « Options ». Reprends.
 7. Laisse-toi mordre : l'écran rougit, la vie remonte si tu t'éloignes. À terre, tu peux encore tirer au pistolet.
 8. Perds la partie, puis « Rejouer » : tout repart de zéro.
-9. Joue avec une manette : les touches affichées doivent changer.
+9. Joue avec une manette : les touches affichées doivent changer. Au clavier AZERTY, « Avancer » doit afficher Z.
 10. Écoute les tirs, les râles, les pas et l'ambiance. Note ce qui sonne faux ou trop fort.
 
 ### B. À plusieurs
@@ -37,6 +37,9 @@ Lance Link, Air Link, Steam Link ou Virtual Desktop, puis choisis « Passer en V
 8. Essaie « gaucher » et « assis ».
 9. Un joueur VR et un joueur sur écran plat : chacun doit voir la tête et les mains de l'autre bouger.
 10. Reviens sur écran plat en pleine partie, puis repasse en VR.
+11. Menus dans le casque : vise un bouton avec chaque main et tire la gâchette. Tape une adresse avec le clavier affiché.
+12. Regarde le dos de ta main libre : points, vie, munitions et round doivent être faciles à lire.
+13. Ferme un œil puis l'autre devant le menu et la montre : l'image doit être nette des deux côtés.
 
 ## Phase 0
 Programme : `Builds/Windows/ZombieSurvivor.exe`

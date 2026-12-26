@@ -9,6 +9,9 @@ namespace ZombieSurvivor.Interface
     /// </summary>
     public sealed class TextesQuiDefilent
     {
+        /// <summary>Hauteur d'une ligne, en pixels : deux textes arrivés ensemble ne se couvrent pas.</summary>
+        const float k_Ligne = 34f;
+
         readonly Label[] m_Etiquettes;
         readonly float[] m_Restes;
         readonly float m_Duree;
@@ -44,15 +47,21 @@ namespace ZombieSurvivor.Interface
 
         public void Avancer(float dt)
         {
-            for (var i = 0; i < m_Etiquettes.Length; i++)
+            var plancher = 0f;
+            for (var rang = 1; rang <= m_Etiquettes.Length; rang++)
             {
+                var i = (m_Suivante - rang + m_Etiquettes.Length) % m_Etiquettes.Length; // du plus récent au plus ancien
                 if (m_Restes[i] <= 0f)
                     continue;
                 m_Restes[i] -= dt;
                 var part = 1f - Mathf.Clamp01(m_Restes[i] / m_Duree);
                 m_Etiquettes[i].style.opacity = Mathf.Clamp01((1f - part) * 3f);
                 if (m_Montee > 0f)
-                    m_Etiquettes[i].style.translate = new Translate(0f, -m_Montee * Mathf.Sqrt(part));
+                {
+                    var hauteur = Mathf.Max(plancher, m_Montee * Mathf.Sqrt(part));
+                    plancher = hauteur + k_Ligne;
+                    m_Etiquettes[i].style.translate = new Translate(0f, -hauteur);
+                }
                 if (m_Restes[i] <= 0f)
                     m_Etiquettes[i].AddToClassList("cache");
             }

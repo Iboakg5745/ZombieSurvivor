@@ -1,0 +1,141 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Commun.uss" />
+    <ui:Style src="Menus.uss" />
+    <ui:VisualElement name="racine" class="racine police" picking-mode="Ignore">
+
+        <ui:VisualElement name="ecranPrincipal" class="ecran cache">
+            <ui:VisualElement class="colonne">
+                <ui:Label text="ZOMBIE SURVIVOR" class="marque gras" />
+                <ui:Label text="Çanakkale, 1915" class="sous-titre" />
+                <ui:Label name="message" class="message cache" />
+                <ui:Button name="boutonSeul" text="Jouer seul" class="bouton bouton--fort" />
+                <ui:Button name="boutonCreer" text="Créer une partie multijoueur" class="bouton" />
+                <ui:Button name="boutonRejoindre" text="Rejoindre une partie" class="bouton" />
+                <ui:Button name="boutonOptions" text="Options" class="bouton" />
+                <ui:Button name="boutonVr" text="Passer en VR" class="bouton" />
+                <ui:Button name="boutonQuitter" text="Quitter" class="bouton" />
+                <ui:Label name="etat" text="Mode écran plat" class="texte texte--discret" />
+            </ui:VisualElement>
+            <ui:VisualElement class="pied">
+                <ui:Label name="version" class="detail" />
+                <ui:Label name="identite" class="detail" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="ecranCreer" class="ecran cache">
+            <ui:VisualElement class="colonne">
+                <ui:Label text="Multijoueur" class="sur-titre" />
+                <ui:Label text="Créer une partie" class="titre gras" />
+                <ui:TextField name="pseudoCreer" label="Ton pseudo" class="champ" />
+                <ui:TextField name="portCreer" label="Port UDP" class="champ" />
+                <ui:Label name="messageCreer" class="message cache" />
+                <ui:VisualElement class="rangee">
+                    <ui:Button name="validerCreer" text="Ouvrir la partie" class="bouton bouton--court bouton--fort" />
+                    <ui:Button name="retourCreer" text="Retour" class="bouton bouton--court" />
+                </ui:VisualElement>
+                <ui:Label name="aideCreer" class="texte texte--discret" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="ecranRejoindre" class="ecran cache">
+            <ui:VisualElement class="colonne">
+                <ui:Label text="Multijoueur" class="sur-titre" />
+                <ui:Label text="Rejoindre une partie" class="titre gras" />
+                <ui:TextField name="pseudoRejoindre" label="Ton pseudo" class="champ" />
+                <ui:TextField name="adresse" label="Adresse" class="champ" />
+                <ui:TextField name="portRejoindre" label="Port UDP" class="champ" />
+                <ui:Label name="titreAdresses" text="Dernières adresses" class="texte texte--discret libelle" />
+                <ui:VisualElement name="adresses" class="adresses" />
+                <ui:Label name="messageRejoindre" class="message cache" />
+                <ui:VisualElement class="rangee">
+                    <ui:Button name="validerRejoindre" text="Rejoindre" class="bouton bouton--court bouton--fort" />
+                    <ui:Button name="retourRejoindre" text="Retour" class="bouton bouton--court" />
+                </ui:VisualElement>
+                <ui:Label text="Demande à l'hôte son adresse IP ou son nom de domaine. Tu peux coller « adresse:port » d'un seul coup." class="texte texte--discret" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="ecranAttente" class="ecran ecran--centre cache">
+            <ui:VisualElement class="colonne">
+                <ui:Label name="titreAttente" class="titre gras" />
+                <ui:Label name="texteAttente" class="texte" />
+                <ui:VisualElement name="barre" class="barre">
+                    <ui:VisualElement name="barrePlein" class="barre__plein" />
+                </ui:VisualElement>
+                <ui:Button name="annuler" text="Annuler" class="bouton bouton--court" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="ecranPause" class="ecran cache">
+            <ui:VisualElement class="corps">
+                <ui:VisualElement class="colonne">
+                    <ui:Label name="mapPause" class="sur-titre" />
+                    <ui:Label text="Pause" class="titre gras" />
+                    <ui:Label name="notePause" class="texte texte--discret" />
+                    <ui:Button name="reprendre" text="Reprendre" class="bouton bouton--fort" />
+                    <ui:Button name="lancer" text="Lancer la partie" class="bouton" />
+                    <ui:Button name="ouvrir" text="Ouvrir aux amis" class="bouton" />
+                    <ui:Button name="optionsPause" text="Options" class="bouton" />
+                    <ui:Button name="vrPause" text="Passer en VR" class="bouton" />
+                    <ui:Button name="recommencer" text="Recommencer" class="bouton" />
+                    <ui:Button name="quitterPause" text="Quitter la partie" class="bouton" />
+                    <ui:Label name="etatPause" class="texte texte--discret" />
+                </ui:VisualElement>
+                <ui:VisualElement name="tableauPause" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="ecranOuvrir" class="ecran cache">
+            <ui:VisualElement class="colonne">
+                <ui:Label text="Multijoueur" class="sur-titre" />
+                <ui:Label name="titreOuvrir" text="Ouvrir aux amis" class="titre gras" />
+                <ui:TextField name="portOuvrir" label="Port UDP" class="champ" />
+                <ui:Label name="messageOuvrir" class="message cache" />
+                <ui:VisualElement class="rangee">
+                    <ui:Button name="validerOuvrir" text="Ouvrir la partie" class="bouton bouton--court bouton--fort" />
+                    <ui:Button name="retourOuvrir" text="Retour" class="bouton bouton--court" />
+                </ui:VisualElement>
+                <ui:Label name="aideOuvrir" class="texte texte--discret" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="ecranFin" class="ecran cache">
+            <ui:VisualElement class="corps">
+                <ui:VisualElement class="colonne">
+                    <ui:Label text="Partie terminée" class="sur-titre" />
+                    <ui:Label name="titreFin" class="titre gras" />
+                    <ui:Label name="texteFin" class="texte" />
+                    <ui:Button name="rejouer" text="Rejouer" class="bouton bouton--fort" />
+                    <ui:Button name="quitterFin" text="Retour au menu" class="bouton" />
+                </ui:VisualElement>
+                <ui:VisualElement name="tableauFin" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="ecranOptions" class="ecran cache">
+            <ui:VisualElement class="options">
+                <ui:Label text="Options" class="titre gras" />
+                <ui:VisualElement name="onglets" class="onglets" />
+                <ui:ScrollView name="liste" class="liste" horizontal-scroller-visibility="Hidden" />
+            </ui:VisualElement>
+            <ui:VisualElement class="pied">
+                <ui:VisualElement class="rangee">
+                    <ui:Button name="retourOptions" text="Enregistrer et revenir" class="bouton bouton--court bouton--fort" />
+                    <ui:Button name="origine" text="Valeurs d'origine de cet onglet" class="bouton bouton--court" />
+                </ui:VisualElement>
+                <ui:Label name="noteOptions" class="detail" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="ecranConfirmation" class="ecran ecran--centre racine--voile cache">
+            <ui:VisualElement class="fenetre">
+                <ui:Label name="titreConfirmation" class="titre gras" />
+                <ui:Label name="texteConfirmation" class="texte" />
+                <ui:VisualElement class="rangee">
+                    <ui:Button name="non" text="Annuler" class="bouton bouton--court" />
+                    <ui:Button name="oui" text="Oui" class="bouton bouton--court" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

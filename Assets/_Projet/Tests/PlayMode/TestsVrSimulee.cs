@@ -132,7 +132,7 @@ namespace ZombieSurvivor.Tests.PlayMode
             yield return AttendreTantQue(() => m_Jeu.Session.Etat == EtatVr.Active, "La coupure n'est pas détectée.");
 
             Assert.AreEqual(EtatVr.Echec, m_Jeu.Session.Etat);
-            var etat = Object.FindAnyObjectByType<MenuPrincipal>().GetComponent<UIDocument>().rootVisualElement.Q<Label>("etat");
+            var etat = Object.FindAnyObjectByType<Menus>().GetComponent<UIDocument>().rootVisualElement.Q<Label>("etat");
             Assert.AreEqual(SessionVr.MessageCoupure, etat.text);
             for (var i = 0; i < 10; i++)
                 yield return null; // le package décide de fermer le jeu quelques images plus tard

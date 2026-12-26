@@ -29,6 +29,10 @@ namespace ZombieSurvivor.Joueur
         const float k_DegresParPoint = 0.09f;
         const float k_DegresManette = 210f;
 
+        public const string NomUtiliser = "Utiliser, acheter, réanimer";
+        public const string NomRecharger = "Recharger";
+        public const string NomScores = "Tableau des scores";
+
         readonly InputActionMap m_Carte = new("Jeu");
         readonly List<CommandeReglable> m_Reglables = new();
         readonly InputAction m_Deplacer;
@@ -73,8 +77,8 @@ namespace ZombieSurvivor.Joueur
             m_Molette = m_Carte.AddAction("Molette", InputActionType.PassThrough, "<Mouse>/scroll/y");
             m_Tirer = Bouton("Tirer", "<Mouse>/leftButton", "<Gamepad>/rightTrigger");
             m_Viser = Bouton("Viser", "<Mouse>/rightButton", "<Gamepad>/leftTrigger");
-            m_Recharger = Bouton("Recharger", "<Keyboard>/r", "<Gamepad>/buttonWest");
-            m_Utiliser = Bouton("Utiliser, acheter, réanimer", "<Keyboard>/e", "<Gamepad>/buttonWest");
+            m_Recharger = Bouton(NomRecharger, "<Keyboard>/r", "<Gamepad>/buttonWest");
+            m_Utiliser = Bouton(NomUtiliser, "<Keyboard>/e", "<Gamepad>/buttonWest");
             m_Couteau = Bouton("Couteau", "<Keyboard>/v", "<Gamepad>/rightShoulder");
             m_Sauter = Bouton("Sauter", "<Keyboard>/space", "<Gamepad>/buttonSouth");
             m_Courir = Bouton("Courir", "<Keyboard>/leftShift", "<Gamepad>/leftStickPress");
@@ -83,7 +87,7 @@ namespace ZombieSurvivor.Joueur
             m_Armes[0] = Bouton("Première arme", "<Keyboard>/1");
             m_Armes[1] = Bouton("Deuxième arme", "<Keyboard>/2");
             m_Armes[2] = Bouton("Troisième arme", "<Keyboard>/3");
-            Scores = Bouton("Tableau des scores", "<Keyboard>/tab", "<Gamepad>/select");
+            Scores = Bouton(NomScores, "<Keyboard>/tab", "<Gamepad>/select");
             Pause = m_Carte.AddAction("Pause", InputActionType.Button, "<Keyboard>/escape");
             Pause.AddBinding("<Gamepad>/start");
             Pause.AddBinding("<XRController>/{MenuButton}");
@@ -145,19 +149,16 @@ namespace ZombieSurvivor.Joueur
             options.touches = string.Empty;
         }
 
-        /// <summary>Texte de la touche à montrer dans l'aide, selon l'appareil utilisé.</summary>
-        public string Touche(string nom)
+        /// <summary>Touche à montrer dans l'aide, selon l'appareil utilisé en dernier. Null si l'appareil n'en a pas.</summary>
+        public CommandeReglable Trouver(string nom)
         {
             foreach (var commande in m_Reglables)
             {
-                if (commande.Manette == Manette && commande.Action.name == nom)
-                    return commande.Touche;
+                if (commande.Manette == Manette && commande.Nom == nom)
+                    return commande;
             }
-            return string.Empty;
+            return null;
         }
-
-        public string ToucheUtiliser => Touche(m_Utiliser.name);
-        public string ToucheRecharger => Touche(m_Recharger.name);
 
         public void Dispose()
         {

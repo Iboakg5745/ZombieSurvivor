@@ -18,7 +18,7 @@ namespace ZombieSurvivor.Interface
     /// essaie la VR et capture l'écran si demandé, puis quitte par le même chemin que le bouton Quitter.
     /// Code de sortie 0 si aucune erreur n'a été journalisée depuis l'ouverture du menu, 1 sinon.
     /// </summary>
-    [RequireComponent(typeof(MenuPrincipal))]
+    [RequireComponent(typeof(Menus))]
     [DefaultExecutionOrder(-1000)] // avant le menu : une erreur à son ouverture doit compter
     public sealed class TestDemarrage : MonoBehaviour
     {

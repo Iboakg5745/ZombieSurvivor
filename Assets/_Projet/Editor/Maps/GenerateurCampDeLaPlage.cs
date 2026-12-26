@@ -128,7 +128,8 @@ namespace ZombieSurvivor.Editeur.Maps
             }
         }
 
-        static MapDefinition Dessiner()
+        /// <summary>La map, avant contrôle et écriture.</summary>
+        public static MapDefinition Dessiner()
         {
             var plan = new Plan();
             Camp(plan);

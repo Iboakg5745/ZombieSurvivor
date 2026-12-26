@@ -34,7 +34,7 @@ namespace ZombieSurvivor.Coeur
         public bool viserEnMaintenant = true;
         public bool accroupirEnMaintenant = true;
 
-        /// <summary>Touches changées par le joueur, au format de l'Input System. Vide : touches d'origine.</summary>
+        /// <summary>Touches changées par le joueur, écrites et lues par Commandes. Vide : touches d'origine.</summary>
         public string touches = string.Empty;
 
         [Header("Son")]

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using ZombieSurvivor.Coeur;
@@ -28,6 +29,7 @@ namespace ZombieSurvivor.Joueur
     {
         const float k_DegresParPoint = 0.09f;
         const float k_DegresManette = 210f;
+        const char k_Separateur = '|';
 
         public const string NomUtiliser = "Utiliser, acheter, réanimer";
         public const string NomRecharger = "Recharger";
@@ -93,8 +95,7 @@ namespace ZombieSurvivor.Joueur
             Pause.AddBinding("<XRController>/{MenuButton}");
 
             m_Carte.actionTriggered += Suivre;
-            if (!string.IsNullOrEmpty(options.touches))
-                m_Carte.LoadBindingOverridesFromJson(options.touches);
+            Reprendre(options.touches);
             m_Carte.Enable();
         }
 
@@ -140,8 +141,21 @@ namespace ZombieSurvivor.Joueur
                 m_Carte.Disable();
         }
 
-        /// <summary>Range les touches changées dans les options.</summary>
-        public void Retenir(OptionsJeu options) => options.touches = m_Carte.SaveBindingOverridesAsJson();
+        /// <summary>
+        /// Range les touches changées dans les options, une par ligne. Le format JSON de l'Input System ne convient pas :
+        /// il désigne les liaisons par un identifiant qui change à chaque lancement pour des actions créées par le code.
+        /// </summary>
+        public void Retenir(OptionsJeu options)
+        {
+            var texte = new StringBuilder();
+            foreach (var commande in m_Reglables)
+            {
+                var chemin = commande.Action.bindings[commande.Liaison].overridePath;
+                if (chemin != null)
+                    texte.Append(commande.Nom).Append(k_Separateur).Append(commande.Liaison).Append(k_Separateur).Append(chemin).Append('\n');
+            }
+            options.touches = texte.ToString();
+        }
 
         public void RemettreOrigine(OptionsJeu options)
         {
@@ -164,6 +178,19 @@ namespace ZombieSurvivor.Joueur
         {
             m_Carte.actionTriggered -= Suivre;
             m_Carte.Dispose();
+        }
+
+        /// <summary>Remet les touches changées. Une ligne illisible ou d'une commande disparue est ignorée.</summary>
+        void Reprendre(string touches)
+        {
+            foreach (var ligne in touches.Split('\n'))
+            {
+                var parties = ligne.Split(k_Separateur);
+                if (parties.Length != 3)
+                    continue;
+                var commande = m_Reglables.Find(c => c.Nom == parties[0] && c.Liaison.ToString() == parties[1]);
+                commande?.Action.ApplyBindingOverride(commande.Liaison, parties[2]);
+            }
         }
 
         static bool Basculer(InputAction action, bool actuel, bool maintenir) =>

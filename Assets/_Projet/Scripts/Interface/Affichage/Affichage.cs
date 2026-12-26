@@ -91,7 +91,7 @@ namespace ZombieSurvivor.Interface
                 Suivre(null, null);
             else if (m_Jeu.Monde != m_Monde || m_Jeu.Joueur != m_Joueur)
                 Suivre(m_Jeu.Monde, m_Jeu.Joueur);
-            Voir(m_Racine, montrer);
+            Voir(m_Racine, montrer && !m_Jeu.MenuOuvert);
             if (montrer)
                 Avancer(Time.timeAsDouble, Time.deltaTime);
         }
@@ -159,7 +159,7 @@ namespace ZombieSurvivor.Interface
             m_Nouvelles.Avancer(dt);
             Viser(dt, fini);
 
-            var scores = m_Jeu.Commandes.Scores.IsPressed() && !m_Jeu.MenuOuvert;
+            var scores = m_Jeu.Commandes.Scores.IsPressed();
             Voir(m_Scores, scores);
             if (scores)
                 m_Tableau.Actualiser(client);
@@ -175,7 +175,7 @@ namespace ZombieSurvivor.Interface
             {
                 ecart = Mathf.Max(4f, Mathf.Tan(plat.Dispersion * Mathf.Deg2Rad) / Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad)
                                       * m_Racine.layout.height * 0.5f);
-                opacite = plat.EnVie && plat.Emplacement >= 0 && !fini && !m_Jeu.MenuOuvert ? Mathf.Clamp01(1f - plat.Visee * 2f) : 0f;
+                opacite = plat.EnVie && plat.Emplacement >= 0 && !fini ? Mathf.Clamp01(1f - plat.Visee * 2f) : 0f;
             }
             m_Viseur.Avancer(ecart, opacite, m_Joueur.Lacet, dt);
         }
@@ -240,8 +240,9 @@ namespace ZombieSurvivor.Interface
             var touche = new IconeCommande();
             touche.Montrer("<Keyboard>/enter");
             m_ActionSalon.Add(touche);
-            m_ActionSalon.Add(new Label("lancer la partie, ou par le menu Pause") { pickingMode = PickingMode.Ignore });
-            m_ActionSalon.Q<Label>(className: "unity-label").AddToClassList("petit");
+            var texte = new Label("pour lancer la partie") { pickingMode = PickingMode.Ignore };
+            texte.AddToClassList("petit");
+            m_ActionSalon.Add(texte);
         }
 
         void RefaireSalon(FicheJoueur fiche) => m_SalonARefaire = true;

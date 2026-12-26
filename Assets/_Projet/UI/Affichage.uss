@@ -17,7 +17,7 @@
 }
 
 /* Tout texte posé sur l'image du jeu est ombré : il reste lisible sur un ciel comme dans une tranchée. */
-#affichage .unity-label {
+.unity-label {
     margin: 0;
     padding: 0;
     white-space: nowrap;
@@ -136,10 +136,6 @@
     color: rgb(206, 198, 180);
 }
 
-#affichage .munitions__reserve {
-    margin: 0 0 12px 10px;
-}
-
 .recharger {
     flex-direction: row;
     align-items: center;
@@ -202,12 +198,13 @@
     font-size: 30px;
 }
 
+.aide__ligne .aide__texte {
+    margin-left: 8px;
+}
+
 .aide__prix {
     font-size: 30px;
     color: var(--or);
-}
-
-#affichage .aide__prix {
     margin-left: 18px;
 }
 
@@ -218,9 +215,6 @@
 .aide__refus {
     font-size: 30px;
     color: rgb(250, 104, 84);
-}
-
-#affichage .aide__refus {
     margin-bottom: 10px;
 }
 
@@ -229,7 +223,7 @@
     margin-top: 12px;
 }
 
-#affichage .aide__reanimation .aide__texte {
+.aide__reanimation .aide__texte {
     margin-bottom: 8px;
 }
 
@@ -259,13 +253,13 @@
     font-size: 34px;
 }
 
-#affichage .salon__texte {
+.salon__texte {
     font-size: 24px;
     white-space: normal;
     margin-top: 12px;
 }
 
-#affichage .salon__joueurs {
+.salon__joueurs {
     color: var(--or);
 }
 
@@ -279,13 +273,11 @@
     position: absolute;
     left: 0;
     top: 0;
-    width: 0;
-    height: 0;
-    align-items: center;
-    justify-content: flex-end;
 }
 
+/* Le point placé sur l'image est le milieu du bas du texte. */
 .nom__texte {
+    translate: -50% -100%;
     font-size: 25px;
     color: rgb(214, 208, 190);
 }

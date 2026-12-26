@@ -14,43 +14,43 @@
         },
         {
             "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Zombie EntierToile.asset",
-            "empreinte": "CC9910D37B1B8E6C07009CACC5BC78BFBD33A462CD3BD195FC5B179931BEC0F4"
+            "empreinte": "577F3E07E2720D0052DCCAA79C3DEFF184067B37CCEA1872B10484BAC078686D"
         },
         {
             "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Zombie DechireBonnet.asset",
-            "empreinte": "EE3C4CB7B43A4F59E6E0A3EFAE560B3FE47C1CD62C7B2D8851B3AD7E4713E2CF"
+            "empreinte": "95C1FC46E0B00D845C8582160C961DFF5D735B70D385A443606DD05C74977D83"
         },
         {
             "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Zombie DechireToile.asset",
-            "empreinte": "2F05EF9A27C86FB4C45D7436D66D851E4A30A19BCA61D1AA725D61BE2E315223"
+            "empreinte": "DBD031A09191B641E46DA43F5CF491EEEB4D866BA1CA35649E2E28EB8E9A12FC"
         },
         {
             "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Zombie DechireNu.asset",
-            "empreinte": "0B7DB4A0DD094B3CF74DAB35DC0CAA8A22026FFFCF1DA042DD4EC2A12A4182F1"
+            "empreinte": "44BF8F5DA45D30E437AAC55729E1B7D0D7DC58B4092B2A0C4E07A4E6A66DE6DA"
         },
         {
             "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Zombie EntierCasque.asset",
-            "empreinte": "AA18EA5AC11B6AF51B4F241DB263AC87C161C9AFB5E63665AB2D8E2B8B92253F"
+            "empreinte": "B27E586861F3117489C3A42B3596B6B405BD936576B63368EE35D3408E1D9864"
         },
         {
             "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Zombie DechireCasquette.asset",
-            "empreinte": "F100D74B0E14AC889C2BF4D13EB7B654F5E0F358C7F7A267DB72EF564D008F30"
+            "empreinte": "113D4ED8F8990A5ED721191CC5AABA1701253A0D047F1D629054BC24BC87005E"
         },
         {
             "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Zombie EntierNu.asset",
-            "empreinte": "89E16A45F90D90DC9F92572E515EAAA5C9F56CCB6BB9ADD99F4236501DB26B03"
+            "empreinte": "3DC6965CB5BA729B6CE247F05C2763C84C289D96775E7A5959FBB9D96E66BDC8"
         },
         {
             "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Zombie EntierChapeau.asset",
-            "empreinte": "C2DFD11C88B95398EBA1E59264BBD93E67B344B094D172DEE71BAB019D20F6B9"
+            "empreinte": "D82EC04A16C3F9F976BAAE48BF90076642577637F611A6101C88F945BC588816"
         },
         {
             "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Zombie EntierKepi.asset",
-            "empreinte": "85CFB663A9C9B6899A77B7F74511E4EA568D984036FC15987824DC355A01DF6B"
+            "empreinte": "1C6C6CCC1EBEED9681EF5563AB4FAECC259D70E045B14A3A127D86EA3273AB77"
         },
         {
             "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Zombie DechireKepi.asset",
-            "empreinte": "CCA6743D65670D529E718EF041EC935B05F8A4A34C88BAE5667A48BAB63592E2"
+            "empreinte": "3A4096405CE29BA4279984C710FB4A424D6A56DDA3176412E69338954AFF32C6"
         },
         {
             "chemin": "Assets/_Projet/Donnees/Ennemis/Zombie.asset",
@@ -63,6 +63,42 @@
         {
             "chemin": "Assets/_Projet/Donnees/Ennemis/CatalogueEnnemis.asset",
             "empreinte": "829D95CC373EF2EBE712887831308407282C3D4E7BB5E47CCFF4CF7CD73CB33A"
+        },
+        {
+            "chemin": "Assets/_Projet/Materiaux/Personnage Soldat.mat",
+            "empreinte": "F0177976EAD6D46606BC4D92C926D8EC9DF5C3E188C462FAF54E2629ACEF1EC5"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Joueur Corps.asset",
+            "empreinte": "F4BF78C6423C4C9C23DDE0BACD4657A82077E31EDAE60759CD2A649DA202B274"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Joueur Casque.asset",
+            "empreinte": "1378F6B5A3514D203CB36E79D2C5C357CE0A6E188C95D176C59279D4A0D236BA"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Joueur Kepi.asset",
+            "empreinte": "AD3C81BD5D24513FD0D0926E742F0D3521C01A5C99C3A6974384518FD3E1E79E"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Joueur Casquette.asset",
+            "empreinte": "1AD8E394A0C676EEE9B70037E01F9F3487D4AE9658B8C64362AA8416D7326E6E"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Joueur Bonnet.asset",
+            "empreinte": "03524E34A6357924F2A0C10814E386F332F9D3EA0ECBF7682BAD3139F6307208"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Joueur Chapeau.asset",
+            "empreinte": "E46AEB7752F8935BCE7436C6644A2D9310A31B5AAA3D016BA09F796C35BE0D9A"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Joueur Toile.asset",
+            "empreinte": "974A503977B87CBD40F4A148167D0AA6BCF3F8EE436EFBE2E510A6CA0ED87D3C"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Personnages/Joueur.prefab",
+            "empreinte": "1AD4092C4763BEBAC2E6892F84AA1E99DE3FB72692E1019C3C2D5497FF8B30B7"
         }
     ]
 }

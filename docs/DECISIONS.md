@@ -17,8 +17,22 @@ Toutes datées du 2026-12-25 sauf mention contraire.
 | Assemblies | Créés avec leur premier script | Un assembly vide provoque un avertissement et donne une fausse impression d'avancement. |
 | Assets sous licence | Dépôt GitHub à garder privé | La licence de l'Asset Store interdit de redistribuer les fichiers. |
 
-## Prévu, à confirmer lors de la phase concernée
-- **Ennemis** : un gestionnaire unique côté serveur et des messages compacts non fiables, sans `NetworkObject` par zombie.
-- **État de partie** : un objet `Partie` créé avec un nouveau `matchId` puis jeté en entier, pour rendre la remise à zéro sûre.
-- **Transactions** : chaque achat ou ramassage passe par le serveur, qui les traite un par un avec un identifiant de demande.
-- **Maps** : un seul chemin de chargement, JSON vers pièces du catalogue, pour Çanakkale comme pour les maps de la V2.
+## Phases 1 et 2 (25 et 26/12/2026)
+
+| Sujet | Choix | Raison |
+|---|---|---|
+| Phases | 1 et 2 enchaînées, un seul arrêt pour les tests | Demandé par l'utilisateur, pour arriver vite à une partie jouable. |
+| Réseau | Netcode for GameObjects sert au transport, à la connexion et à l'acceptation. Le jeu passe par des messages compacts maison | 64 ennemis tiennent dans un paquet : 13 octets, puis 10 par ennemi, 15 fois par seconde. Contrepartie : ni RPC ni `NetworkVariable`. |
+| Adresses | IPv4 seulement, écoute sur `0.0.0.0`, port 7777 UDP réglable | Avec Unity Transport sous Windows, une écoute IPv6 refuse les invités IPv4 (vérifié). |
+| Solo | Même serveur et même client qu'à plusieurs, reliés en mémoire | Un seul code à tester. Aucun port ouvert avant « Ouvrir aux amis ». |
+| Partie | Un objet `ServeurPartie` et un objet racine « Partie », jetés ensemble | Une relance ne peut rien garder de l'ancienne partie. |
+| Scène | Une seule, `Menu.unity`. La map est construite depuis son fichier JSON | Même chemin de chargement pour Çanakkale et pour les maps de la V2. |
+| Tirs | Le tireur calcule ce qu'il touche. L'hôte vérifie cadence, munitions, origine, ligne de vue et place de l'ennemi au moment du tir | Effet immédiat même avec 100 ms de retard, sans croire le client sur parole. |
+| Ennemis | `NavMeshAgent` chez l'hôte seulement, aucune collision physique, volumes de touche calculés | Coût fixe et prévisible à 64 ennemis. |
+| Achats | Traités un par un par l'hôte, avec un numéro de demande | Deux joueurs ne paient pas la même porte ; une demande rejouée n'achète pas deux fois. |
+| Salon | « Créer une partie » attend que l'hôte lance le premier round | Les amis ont le temps d'arriver. |
+| Mort et arrivée en cours | Spectateur libre jusqu'au round suivant | Voir la partie sans la gêner. |
+| Casque débranché chez l'hôte | Retour à l'écran plat, la partie continue | Un câble ne doit pas couper la partie des amis. |
+| Corps | Placement des bras par un calcul maison à deux os | Même code pour soi, les autres et la VR, sans graphe d'animation par joueur. |
+| Fichiers du jeu | Images, modèles et sons de `Assets/_Projet` hors Git LFS | Quota LFS du compte GitHub dépassé. LFS reste pour les gros packs. |
+| Essais automatiques | Un robot remplace seulement le clavier (`-robot`) | Il passe par le même chemin qu'un vrai joueur et peut jouer à plusieurs sur un PC. |

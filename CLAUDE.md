@@ -29,13 +29,20 @@ Code dans `Assets/_Projet`, un assembly par domaine, dépendances vers le bas un
 
 | Assembly | Rôle |
 |---|---|
-| `ZombieSurvivor.Coeur` | arguments de lancement, identité du joueur |
+| `ZombieSurvivor.Coeur` | arguments, identité, options, tampons de messages, pose d'un joueur, volumes de touche |
 | `ZombieSurvivor.VR` | démarrage et arrêt d'OpenXR |
-| `ZombieSurvivor.Interface` | menus (UI Toolkit) |
+| `ZombieSurvivor.Armes` | données et mécanique des armes, effets, sons |
+| `ZombieSurvivor.Maps` | fichier de map, catalogue de pièces, chargement, NavMesh, validateur |
+| `ZombieSurvivor.Reseau` | connexion UDP ; seul à connaître Netcode for GameObjects |
+| `ZombieSurvivor.Ennemis` | simulation chez l'hôte, corps et animations |
+| `ZombieSurvivor.Partie` | `ServeurPartie` (règles) et `ClientPartie` (état reçu), en C# pur ; affichage des ennemis |
+| `ZombieSurvivor.Joueur` | joueur local, écran plat et VR, corps, commandes |
+| `ZombieSurvivor.Jeu` | `MaitreDuJeu` : créer, rejoindre, relancer, quitter ; robot d'essai |
+| `ZombieSurvivor.Interface` | menus et affichage en jeu (UI Toolkit) |
 | `ZombieSurvivor.Editeur` | configuration, générateurs, build |
 | `ZombieSurvivor.Tests.EditMode` / `.PlayMode` | tests |
 
-`Reseau`, `Joueur`, `Armes`, `Ennemis` et `Maps` seront créés avec leur premier script (phases 1 et 2).
+Une partie = un `ServeurPartie` + un objet racine « Partie », jetés ensemble. Le solo utilise le même serveur, relié en mémoire.
 
 ## Commandes
 Éditeur ouvert (ajouter `--project-path .` si plusieurs éditeurs sont ouverts) :
@@ -56,4 +63,6 @@ Si le projet est verrouillé, demander de fermer Unity. Ne jamais tuer le proces
 Build : `Builds/Windows/ZombieSurvivor.exe`. Arguments :
 - `-playerId joueur2` : autre identité, pour lancer plusieurs instances ;
 - `-testDemarrage [-testVr] [-capture fichier.png]` : contrôle automatique, code de sortie 0 ou 1 ;
+- `-robot [passif]` : partie jouée par un robot, avec `-heberger [port] -joueurs N` ou `-rejoindre ip:port`, `-duree s`,
+  `-rapport fichier.json`, `-relance s`, `-charge ennemis`, `-latence ms`, `-perte %`, `-pseudo nom` ;
 - `-logFile chemin`, `-screen-fullscreen 0 -screen-width 1280 -screen-height 720` (Unity).

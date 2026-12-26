@@ -78,6 +78,9 @@ namespace ZombieSurvivor.Editeur.Personnages
             public Vector3 bassin;
             public Vector3 piedGauche;
             public Vector3 piedDroit;
+
+            /// <summary>Hauteur des orteils les plus bas, par rapport à un pied posé à plat.</summary>
+            public float orteils;
         }
 
         public static IEnumerable<string> Fichiers => s_Sources.Select(s => k_Dossier + s.fichier + ".anim");
@@ -123,6 +126,14 @@ namespace ZombieSurvivor.Editeur.Personnages
             {
                 var t = decalage + duree * i / (source.boucle ? clip.images : Mathf.Max(1, clip.images - 1));
                 images[i] = source.boucle ? lecteur.Lire(Mathf.Repeat(t, duree), avancee * Mathf.Repeat(t, duree)) : lecteur.Lire(t, default);
+            }
+
+            if (source.pas)
+            {
+                // Certains pas d'origine flottent de quelques centimètres : le cycle est redescendu jusqu'au sol.
+                var bas = images.Min(im => im.orteils);
+                foreach (var image in images)
+                    image.bassin.y -= bas;
             }
 
             clip.valeurs = new short[clip.images * BanqueAnimations.ValeursParImage];
@@ -212,6 +223,7 @@ namespace ZombieSurvivor.Editeur.Personnages
             readonly Animator m_Animateur;
             readonly Transform[] m_Os;
             readonly Quaternion[] m_Repos;
+            readonly float m_OrteilsPoses;
             PlayableGraph m_Graphe;
             AnimationClipPlayable m_Lecture;
             AnimationClip m_Clip;
@@ -226,7 +238,10 @@ namespace ZombieSurvivor.Editeur.Personnages
                 var tous = objet.GetComponentsInChildren<Transform>();
                 m_Os = ModelePersonnages.NomsOs.Select(nom => tous.First(t => t.name == nom)).ToArray();
                 m_Repos = m_Os.Select(t => Quaternion.Inverse(t.rotation)).ToArray();
+                m_OrteilsPoses = Orteils();
             }
+
+            float Orteils() => Mathf.Min(m_Os[(int)OsHumain.OrteilsGauche].position.y, m_Os[(int)OsHumain.OrteilsDroit].position.y);
 
             public void Ouvrir(AnimationClip original)
             {
@@ -256,7 +271,8 @@ namespace ZombieSurvivor.Editeur.Personnages
                 {
                     bassin = m_Os[(int)OsHumain.Bassin].position - avancee,
                     piedGauche = m_Os[(int)OsHumain.PiedGauche].position - avancee,
-                    piedDroit = m_Os[(int)OsHumain.PiedDroit].position - avancee
+                    piedDroit = m_Os[(int)OsHumain.PiedDroit].position - avancee,
+                    orteils = Orteils() - m_OrteilsPoses
                 };
                 for (var i = 0; i < m_Os.Length; i++)
                     image.rotations[i] = m_Os[i].rotation * m_Repos[i];

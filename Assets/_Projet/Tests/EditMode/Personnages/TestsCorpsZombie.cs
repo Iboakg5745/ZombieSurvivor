@@ -177,10 +177,9 @@ namespace ZombieSurvivor.Tests.EditMode
         [Test]
         public void AnimerNAlloueRien()
         {
-            m_Zombie.Preparer(4);
-            Vivre(AllureEnnemi.Marche, 1.2f, 0.3f);
-            Assert.That(() =>
+            void UneVie()
             {
+                m_Zombie.Preparer(4);
                 foreach (var allure in s_Allures)
                     for (var i = 0; i < 20; i++)
                         m_Zombie.Animer(allure, i * k_Image, 2f, 5f, k_Image);
@@ -188,7 +187,9 @@ namespace ZombieSurvivor.Tests.EditMode
                 m_Zombie.Mourir(ZoneCorps.Torse, Vector3.back);
                 for (var i = 0; i < 20; i++)
                     m_Zombie.Animer(AllureEnnemi.Immobile, 0f, 0f, 5f, k_Image);
-            }, Is.Not.AllocatingGCMemory());
+            }
+            UneVie(); // la première fois, Unity prépare ses propres objets
+            Assert.That(UneVie, Is.Not.AllocatingGCMemory());
         }
     }
 }

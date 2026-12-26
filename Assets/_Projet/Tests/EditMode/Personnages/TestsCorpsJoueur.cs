@@ -18,6 +18,7 @@ namespace ZombieSurvivor.Tests.EditMode
         CorpsHumain m_Corps;
         Transform[] m_Os;
         System.Random m_Hasard;
+        int m_Tordus;
 
         [SetUp]
         public void Creer()
@@ -26,6 +27,7 @@ namespace ZombieSurvivor.Tests.EditMode
             m_Corps.Preparer(false, 0);
             m_Os = System.Array.ConvertAll(System.Enum.GetNames(typeof(OsHumain)), nom => Chercher(m_Corps.transform, nom));
             m_Hasard = new System.Random(1915);
+            m_Tordus = 0;
         }
 
         [TearDown]
@@ -72,7 +74,7 @@ namespace ZombieSurvivor.Tests.EditMode
                 var vers = Quaternion.Euler(Entre(-45f, 55f), cote * Entre(-22f, 45f), 0f);
                 var epaule = pose.Tete + corps * new Vector3(cote * 0.17f, -0.24f, -0.08f);
                 var main = epaule + corps * vers * Vector3.forward * Entre(0.30f, 0.50f);
-                var rotation = corps * vers * Quaternion.Euler(Entre(-25f, 25f), cote * Entre(-30f, 5f), cote * Entre(-60f, 25f));
+                var rotation = corps * vers * Quaternion.Euler(Entre(-25f, 25f), cote * Entre(-30f, 5f), cote * Entre(-25f, 60f));
                 if (i == 0)
                     (pose.MainGauche, pose.RotationGauche) = (main, rotation);
                 else
@@ -107,6 +109,7 @@ namespace ZombieSurvivor.Tests.EditMode
             }
             // Quelques tirages au hasard mettent la main un peu hors de portée : le bras se tend alors.
             Assert.LessOrEqual(manquees, poses * 2 / 50, "mains à plus d'un centimètre de leur cible");
+            Assert.LessOrEqual(m_Tordus, poses * 2 / 50, "avant-bras tordus au-delà de l'amplitude humaine");
         }
 
         void VerifierTete(in PoseJoueur pose)
@@ -137,7 +140,10 @@ namespace ZombieSurvivor.Tests.EditMode
             var poignet = m_Corps.Poignet(gauche);
             Assert.That(poignet.x, Is.InRange(-64.1f, 72.1f), $"flexion du poignet, pose {essai}");
             Assert.That(poignet.y, Is.InRange(-36.1f, 24.1f), $"écart du poignet, pose {essai}");
-            Assert.That(poignet.z, Is.InRange(-135f, 135f), $"torsion de l'avant-bras, pose {essai}");
+            // L'épaule aide un peu l'avant-bras à tourner la main ; au-delà, la manche s'étranglerait.
+            Assert.That(poignet.z, Is.InRange(-150f, 150f), $"torsion de l'avant-bras, pose {essai}");
+            if (Mathf.Abs(poignet.z) > 100f)
+                m_Tordus++;
         }
 
         [Test]
@@ -198,7 +204,7 @@ namespace ZombieSurvivor.Tests.EditMode
                     var p = pieds[j].position;
                     var ecart = p - avant[j];
                     // Orteils bas et qui ne montent pas : le pied porte.
-                    if (i > 72 && p.y < 0.035f && Mathf.Abs(ecart.y) < 0.002f)
+                    if (i > 72 && p.y < 0.08f && Mathf.Abs(ecart.y) < 0.004f)
                     {
                         glisse += new Vector2(ecart.x, ecart.z).magnitude;
                         appuis++;

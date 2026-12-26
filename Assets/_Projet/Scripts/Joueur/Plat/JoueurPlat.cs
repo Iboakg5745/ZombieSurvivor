@@ -102,7 +102,7 @@ namespace ZombieSurvivor.Joueur
             // Sur manette, « utiliser » et « recharger » sont le même bouton : ce qui est devant soi passe avant.
             if (Interaction.Existe && entrees.DebutUtiliser)
             {
-                Actions.Utiliser(Interaction, Emplacement);
+                Actions.Utiliser(Interaction, Emplacement, heure);
                 entrees.Recharger = false;
             }
             var reanime = Interaction.Type == TypeInteraction.Reanimer && entrees.Utiliser ? Interaction.Numero : -1;

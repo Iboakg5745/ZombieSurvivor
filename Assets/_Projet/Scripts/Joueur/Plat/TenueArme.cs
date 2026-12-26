@@ -19,7 +19,9 @@ namespace ZombieSurvivor.Joueur
 
         /// <summary>Sur un fusil, la main tourne autour de la poignée : vue de près, elle cacherait la mire.</summary>
         static readonly Quaternion k_MainFusil = Quaternion.Inverse(Quaternion.Euler(25f, 0f, 0f)) * Quaternion.Euler(10f, -45f, -20f);
-        const float k_ReculOeilFusil = 0.08f;
+
+        /// <summary>Recul de l'œil derrière la mire d'un fusil. Plus près, la main couvre la moitié de l'image.</summary>
+        const float k_ReculOeilFusil = 0.2f;
 
         readonly ModeleCouteau m_Couteau;
         readonly Transform m_Bouche;
@@ -30,6 +32,7 @@ namespace ZombieSurvivor.Joueur
         float m_VitesseCoup;
         float m_Pas;
         float m_Marche;
+        float m_Duree;
 
         /// <summary>Gestes de rechargement en cours sur l'arme tenue.</summary>
         public Rechargement Rechargement { get; }
@@ -73,6 +76,7 @@ namespace ZombieSurvivor.Joueur
         /// <param name="vitesse">Vitesse au sol, en m/s.</param>
         public void Avancer(DonneesArme arme, bool viser, bool courir, Vector2 regard, float vitesse, bool auSol, float balancement, float dt)
         {
+            m_Duree = dt;
             TempsCouteau += dt;
             Sortie = arme == null ? 0f : Mathf.MoveTowards(Sortie, 1f, dt / Mathf.Max(arme.dureeSortie, 0.01f));
             Visee = Mathf.MoveTowards(Visee, viser && !Rechargement.EnCours && !CouteauEnCours ? 1f : 0f, dt / 0.18f);
@@ -110,7 +114,7 @@ namespace ZombieSurvivor.Joueur
             var recharge = Mathf.SmoothStep(0f, 1f, Rechargement.Poids);
             var course = Mathf.SmoothStep(0f, 1f, m_Course) * (1f - recharge);
             var basse = Mathf.SmoothStep(0f, 1f, 1f - Sortie) + (CouteauEnCours ? Mathf.Sin(TempsCouteau / DureeCouteau * Mathf.PI) * 0.7f : 0f);
-            m_Retrait = Mathf.Lerp(m_Retrait, Retrait(camera, main.z + Longueur(modele, racine, poignee)), 0.25f);
+            m_Retrait = Mathf.Lerp(m_Retrait, Retrait(camera, main.z + Longueur(modele, racine, poignee)), 1f - Mathf.Exp(-17f * m_Duree));
 
             rotation = Quaternion.Euler(
                 m_Inertie.y * libre + course * (pistolet ? 25f : 18f) + basse * 45f - m_Coup * 4.5f - m_Retrait * 55f - recharge * (pistolet ? 14f : -6f),
@@ -126,8 +130,7 @@ namespace ZombieSurvivor.Joueur
             var droite = new Pose(modele.prise.position, modele.prise.rotation * (pistolet ? Quaternion.identity : k_MainFusil));
             var gauche = new Pose(modele.priseAvant.position, modele.priseAvant.rotation);
             Rechargement.PlacerMains(ref gauche, ref droite, Ceinture(pose.Pieds, camera, corps, -1f), Ceinture(pose.Pieds, camera, corps, 1f));
-            pose.TenuDroite = objet;
-            pose.TenuGauche = Rechargement.EnCours ? ObjetTenu.Munitions : ObjetTenu.AvantMain;
+            (pose.TenuGauche, pose.TenuDroite) = Rechargement.Tenir(objet);
             pose.DoigtsDroite = new Vector2(m_Coup > 0.1f ? 1f : 0.35f, 1f);
             pose.DoigtsGauche = new Vector2(0.9f, 0.9f);
 

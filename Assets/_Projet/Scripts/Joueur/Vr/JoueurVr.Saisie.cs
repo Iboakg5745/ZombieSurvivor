@@ -92,7 +92,7 @@ namespace ZombieSurvivor.Joueur
                 return;
 
             if (proche.Existe)
-                Utiliser(main, proche);
+                Utiliser(main, proche, heure);
             else if (cible != Cible.Aucune)
                 Prendre(main, cible);
         }
@@ -231,7 +231,7 @@ namespace ZombieSurvivor.Joueur
             }
         }
 
-        void Utiliser(MainVr main, in Interaction interaction)
+        void Utiliser(MainVr main, in Interaction interaction, double heure)
         {
             Vibrations.Vibrer(main.Gauche, 0.4f, 0.05f);
             if (interaction.Type == TypeInteraction.Reanimer)
@@ -242,10 +242,11 @@ namespace ZombieSurvivor.Joueur
                 main.Tient = PriseVr.Allie;
                 return;
             }
+            // Les deux étuis pleins, l'achat remplace l'arme tenue, sinon la dernière utilisée.
+            if (!Actions.Utiliser(interaction, DerniereArme, heure))
+                return;
             m_MainAchat = main;
             m_AchatMunitions = interaction.Munitions;
-            // Les deux étuis pleins, l'achat remplace l'arme tenue, sinon la dernière utilisée.
-            Actions.Utiliser(interaction, m_Tenue.Existe ? m_Tenue.Emplacement : m_DerniereArme);
         }
 
         /// <summary>L'arme achetée arrive dans la main qui l'a décrochée du mur.</summary>

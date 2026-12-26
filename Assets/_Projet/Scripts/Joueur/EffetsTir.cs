@@ -44,7 +44,7 @@ namespace ZombieSurvivor.Joueur
             // La traînée part du canon dessiné et rejoint le vrai point d'arrivée.
             var bouche = arme.Modele.bouche.position;
             var trajet = tir.Origine + tir.Direction * distance - bouche;
-            m_Monde.Effets.Tir(donnees, bouche, trajet.sqrMagnitude > 0.01f ? trajet.normalized : tir.Direction, trajet.magnitude);
+            m_Monde.Effets.Tir(donnees, arme.Modele.bouche, trajet.sqrMagnitude > 0.01f ? trajet.normalized : tir.Direction, trajet.magnitude);
             m_Monde.Sons.Jouer(donnees.sonTir, bouche, 1f, k_PorteeSonTir, 0.03f);
             arme.Tirer();
             if (donnees.mecanisme == Mecanisme.ChargeurAmovible)

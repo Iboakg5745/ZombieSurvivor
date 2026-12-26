@@ -45,6 +45,7 @@ namespace ZombieSurvivor.Joueur
         public Vibrations Vibrations { get; private set; }
 
         public override Transform Poignet => m_Montre.Repere;
+        public override int DerniereArme => m_Tenue.Existe ? m_Tenue.Emplacement : m_DerniereArme;
         public override Vector3 Pieds => transform.position;
         public override float Lacet => m_Buste.Lacet;
 
@@ -72,6 +73,7 @@ namespace ZombieSurvivor.Joueur
         protected override void Installer()
         {
             gameObject.layer = Couches.Joueur;
+            m_DerniereArme = Mathf.Max(Emplacement, 0);
             m_Mains[0] = new MainVr(true, m_Mesures);
             m_Mains[1] = new MainVr(false, m_Mesures);
             m_Lecteur = new LecteurManettes();
@@ -108,7 +110,7 @@ namespace ZombieSurvivor.Joueur
         public override void Blesser(int degats, Vector3 direction)
         {
             base.Blesser(degats, direction);
-            m_Voile.Blesser(direction, degats / 30f);
+            m_Voile.Blesser(direction, degats / 30f * Monde.Options.forceSecousses);
             Vibrations.Vibrer(true, 0.8f, 0.12f);
             Vibrations.Vibrer(false, 0.8f, 0.12f);
         }
@@ -231,6 +233,7 @@ namespace ZombieSurvivor.Joueur
                     if (main.Tient is PriseVr.Couteau or PriseVr.Allie)
                         main.Tient = PriseVr.Rien;
                 }
+                m_Allie = -1;
             }
 
             var porteuse = m_Tenue.Porteuse;
@@ -297,7 +300,7 @@ namespace ZombieSurvivor.Joueur
                 return;
 
             m_TirVoulu = 0f;
-            m_Tenue.Reculer(donnees.recul);
+            m_Tenue.Reculer(donnees.recul * Monde.Options.forceSecousses);
             var force = Mathf.Clamp01(0.55f + donnees.recul.x * 0.06f);
             Vibrations.Vibrer(tenante.Gauche, force, 0.09f);
             if (m_Tenue.Avant is { } avant)

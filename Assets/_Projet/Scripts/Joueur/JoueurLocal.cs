@@ -21,6 +21,9 @@ namespace ZombieSurvivor.Joueur
         /// <summary>Emplacement de l'arme en main, ou -1.</summary>
         public int Emplacement { get; protected set; } = -1;
 
+        /// <summary>Arme en main, ou la dernière tenue si les mains sont vides : celle à reprendre en changeant de mode.</summary>
+        public virtual int DerniereArme => Emplacement;
+
         /// <summary>Ce que le joueur peut utiliser ici, à montrer dans l'aide.</summary>
         public Interaction Interaction { get; protected set; }
 
@@ -41,10 +44,12 @@ namespace ZombieSurvivor.Joueur
         protected bool ATerre => Monde.Client.Moi.Situation == SituationJoueur.ATerre;
 
         /// <summary>Prépare le joueur. À appeler une fois, juste après sa création.</summary>
-        public void Entrer(MondePartie monde, OrigineJoueur origine, Vector3 pieds, float lacet)
+        /// <param name="arme">Emplacement de l'arme qu'il tenait dans l'autre mode, ou -1.</param>
+        public void Entrer(MondePartie monde, OrigineJoueur origine, Vector3 pieds, float lacet, int arme = -1)
         {
             Monde = monde;
             Origine = origine;
+            Emplacement = arme;
             Actions = new ActionsJoueur(monde);
             Corps = Instantiate(monde.Contenu.corps, transform);
             Corps.Preparer(true, monde.Client.Numero);

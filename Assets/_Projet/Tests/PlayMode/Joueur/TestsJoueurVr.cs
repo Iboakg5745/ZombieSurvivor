@@ -239,6 +239,17 @@ namespace ZombieSurvivor.Tests.PlayMode
         }
 
         [Test]
+        public void LOptionSecoussesAZeroSupprimeLeRecul()
+        {
+            m_Banc.Options.forceSecousses = 0f;
+            PrendrePistolet();
+            m_Banc.Gachette(m_Banc.Droite);
+            m_Banc.Images(4);
+            Assert.AreEqual(6, Arme().Magasin);
+            Assert.Less(Mathf.Abs(Tenue.forward.y), 0.001f);
+        }
+
+        [Test]
         public void UneBalleToucheCeQueViseLeCanonMaisPasATraversUnMur()
         {
             m_Banc.Zombie.degats = 0f;
@@ -486,6 +497,50 @@ namespace ZombieSurvivor.Tests.PlayMode
             m_Banc.Serrer(m_Banc.Droite);
             m_Banc.Attendre(m_Banc.Contenu.reglages.dureeReanimation + 0.5f);
             Assert.AreEqual(SituationJoueur.Debout, m_Banc.Client.Joueurs[1].Situation);
+        }
+
+        [Test]
+        public void TomberEnReanimantNEmpechePasDeRecommencer()
+        {
+            m_Banc.Dispose();
+            m_Banc = new BancVr(3);
+            m_Banc.Zombie.degats = 1000f;
+            m_Banc.PiedsAmi = new Vector3(0f, 0f, 1.2f);
+            Vr.Placer(new Vector3(0f, 0f, -20f), 0f);
+            m_Banc.Amener(m_Banc.PiedsAmi + Vector3.forward * 0.6f);
+            m_Banc.Jusqua(() => m_Banc.Client.Joueurs[1].Situation == SituationJoueur.ATerre, "ami à terre");
+            EloignerLesZombies();
+            Vr.Placer(new Vector3(0f, 0f, 0.3f), 0f);
+            m_Banc.Attendre(0.3f);
+            m_Banc.Tete = new Vector3(0f, 1f, 0f);
+            m_Banc.Saisir(m_Banc.Droite, new Vector3(0f, 0.5f, 0.9f));
+            m_Banc.Attendre(0.3f);
+            Assert.AreEqual(0, m_Banc.Client.Joueurs[1].Reanimateur);
+
+            // Frappé en pleine réanimation.
+            m_Banc.Amener(new Vector3(0f, 0f, -0.5f));
+            m_Banc.Jusqua(() => m_Banc.Client.Moi.Situation == SituationJoueur.ATerre, "chute");
+            m_Banc.Attendre(0.2f);
+            Assert.AreNotEqual(PriseVr.Allie, Vr.Tient(false));
+            Assert.AreEqual(-1, m_Banc.Client.Joueurs[1].Reanimateur, "À terre, on ne réanime plus.");
+
+            // Le troisième le relève : il peut s'occuper de nouveau de son ami.
+            EloignerLesZombies();
+            m_Banc.PiedsAutre = Vr.Pieds + Vector3.left;
+            m_Banc.Attendre(0.2f);
+            m_Banc.Autre.Reanimer(0, true);
+            m_Banc.Jusqua(() => m_Banc.Client.Moi.Situation == SituationJoueur.Debout, "relevé", m_Banc.Contenu.reglages.dureeReanimation + 1f);
+            m_Banc.Saisir(m_Banc.Droite, new Vector3(0f, 0.5f, 0.9f));
+            m_Banc.Attendre(0.3f);
+            Assert.AreEqual(PriseVr.Allie, Vr.Tient(false));
+            Assert.AreEqual(0, m_Banc.Client.Joueurs[1].Reanimateur);
+        }
+
+        /// <summary>Hors de portée, mais pas assez loin pour que le serveur les fasse réapparaître ailleurs.</summary>
+        void EloignerLesZombies()
+        {
+            foreach (var marcheur in m_Banc.Map.Marcheurs)
+                marcheur.Position = new Vector3(0f, 0f, 45f);
         }
 
         [Test]

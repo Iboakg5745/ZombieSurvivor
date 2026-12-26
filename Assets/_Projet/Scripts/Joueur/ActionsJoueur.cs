@@ -15,6 +15,9 @@ namespace ZombieSurvivor.Joueur
         /// <summary>Le serveur peut avoir refusé une réanimation, par exemple trop loin : on redemande après ce temps.</summary>
         const double k_NouvelleDemande = 0.5d;
 
+        /// <summary>Un second appui aussi proche est un rebond : il achèterait des munitions pour l'arme à peine reçue.</summary>
+        const double k_EntreDeuxAchats = 0.5d;
+
         /// <summary>Une porte est large et cache son propre centre. Une arme au mur doit être vraiment visible.</summary>
         const float k_MargePorte = 1.2f;
         const float k_MargeArme = 0.12f;
@@ -24,6 +27,7 @@ namespace ZombieSurvivor.Joueur
         readonly TirJoueur m_Tir = new();
         int m_Reanime = -1;
         double m_DerniereDemande;
+        double m_DernierAchat = double.NegativeInfinity;
 
         /// <summary>Un de mes coups a touché cette zone : retour à l'écran ou dans la manette.</summary>
         public event Action<ZoneCorps> Touche;
@@ -110,12 +114,19 @@ namespace ZombieSurvivor.Joueur
             return meilleur < 0 ? default : Decrire(meilleur, objets[meilleur]);
         }
 
-        /// <summary>Demande d'ouvrir ou d'acheter. La réponse du serveur arrive par <see cref="ClientPartie.Reponse"/>.</summary>
+        /// <summary>
+        /// Demande d'ouvrir ou d'acheter. La réponse du serveur arrive par <see cref="ClientPartie.Reponse"/>.
+        /// Faux si rien n'est demandé : la demande précédente vient de partir ou attend encore sa réponse.
+        /// </summary>
         /// <param name="emplacement">Arme en main, ou -1.</param>
-        public void Utiliser(in Interaction interaction, int emplacement)
+        public bool Utiliser(in Interaction interaction, int emplacement, double heure)
         {
-            if (interaction.Type is TypeInteraction.Porte or TypeInteraction.ArmeMurale)
-                m_Monde.Client.Utiliser(interaction.Numero, Mathf.Max(emplacement, 0));
+            if (interaction.Type is not (TypeInteraction.Porte or TypeInteraction.ArmeMurale)
+                || m_Monde.Client.DemandeEnCours || heure < m_DernierAchat + k_EntreDeuxAchats)
+                return false;
+            m_DernierAchat = heure;
+            m_Monde.Client.Utiliser(interaction.Numero, Mathf.Max(emplacement, 0));
+            return true;
         }
 
         /// <summary>À appeler à chaque image, avec le joueur à réanimer tant que le geste dure, sinon -1.</summary>

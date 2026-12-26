@@ -17,13 +17,16 @@ namespace ZombieSurvivor.Partie
         /// <summary>Secondes laissées aux joueurs lents pour charger la map avant le premier round.</summary>
         const double k_AttenteChargement = 25d;
 
-        /// <summary>Après ce temps sans point valable, on accepte un trajet plus long. Jamais un point visible.</summary>
+        /// <summary>
+        /// Après ce temps sans point valable, on accepte un trajet plus long, ou un point dans le dos des joueurs :
+        /// un groupe dispersé peut couvrir tous les points à la fois. Jamais un point dans leur champ de vision.
+        /// </summary>
         const double k_Patience = 6d;
 
         /// <summary>Un ennemi bloqué depuis très longtemps est déplacé même sous les yeux d'un joueur.</summary>
         const double k_BlocageInsupportable = 30d;
 
-        /// <summary>Au-delà, un joueur ne remarque que ce qui est devant lui.</summary>
+        /// <summary>Au-delà, un joueur ne remarque que ce qui est devant lui. En deçà, il peut se retourner à temps.</summary>
         const float k_VuePeripherique = 25f;
 
         struct Apparition
@@ -72,8 +75,8 @@ namespace ZombieSurvivor.Partie
         {
             if (m_Round.Phase == PhaseRound.Attente && m_Round.Echeance == 0d)
                 CommencerCompteARebours();
-            else if (m_Round.Phase == PhaseRound.Attente && m_Heure >= m_Round.Echeance)
-                CommencerRound();
+            else if (m_Round.Phase == PhaseRound.Attente && m_Heure >= m_Round.Echeance && m_Joueurs.Exists(j => j.Pret))
+                CommencerRound(); // sans personne sur la map, le round n'aurait ni cible ni fin
             if (m_Round.Phase != PhaseRound.EnCours)
                 return;
 
@@ -143,7 +146,8 @@ namespace ZombieSurvivor.Partie
         {
             var joueurs = JoueursEnJeu();
             var aReplacer = m_AReplacer.Count > 0;
-            if (!aReplacer && m_AApparaitre == 0 || m_Ennemis.Vivants >= m_Reglages.VivantsMaximum(joueurs))
+            if (!aReplacer && m_AApparaitre == 0
+                || m_Ennemis.Vivants >= Math.Min(m_Reglages.VivantsMaximum(joueurs), PlafondVivants))
                 return;
 
             if (!ChoisirApparition(out var sol))
@@ -182,7 +186,8 @@ namespace ZombieSurvivor.Partie
             if (m_Apparitions.Count == 0)
                 return false;
 
-            var trajetMaximal = m_Heure - m_DerniereApparition > k_Patience ? float.PositiveInfinity : m_Reglages.trajetMaximal;
+            var presse = m_Heure - m_DerniereApparition > k_Patience;
+            var trajetMaximal = presse ? float.PositiveInfinity : m_Reglages.trajetMaximal;
             for (var essai = 0; essai < k_Essais; essai++)
             {
                 var candidat = m_Apparitions[m_Hasard.Next(m_Apparitions.Count)];
@@ -190,7 +195,7 @@ namespace ZombieSurvivor.Partie
                     continue;
 
                 var proche = PlusProche(candidat.Sol, out var distance);
-                if (proche == null || distance < m_Reglages.distanceMinimale || EstVisible(candidat.Sol))
+                if (proche == null || distance < m_Reglages.distanceMinimale || EstVisible(candidat.Sol, presse ? 0f : k_VuePeripherique))
                     continue;
                 if (!m_Map.Trajet(candidat.Sol, proche.Pose.Pieds, out var longueur) || longueur > trajetMaximal)
                     continue;
@@ -218,7 +223,8 @@ namespace ZombieSurvivor.Partie
         }
 
         /// <summary>Vrai si un joueur en vie pourrait voir un corps debout à cet endroit.</summary>
-        bool EstVisible(Vector3 pieds)
+        /// <param name="alentour">Jusqu'à cette distance, ce qui est dans le dos du joueur compte aussi.</param>
+        bool EstVisible(Vector3 pieds, float alentour = k_VuePeripherique)
         {
             foreach (var joueur in m_Joueurs)
             {
@@ -227,15 +233,18 @@ namespace ZombieSurvivor.Partie
 
                 var yeux = joueur.Pose.Yeux;
                 var vers = pieds + Vector3.up - yeux;
-                if (vers.sqrMagnitude > k_VuePeripherique * k_VuePeripherique
+                if (vers.sqrMagnitude > alentour * alentour
                     && Vector3.Angle(joueur.Pose.RotationTete * Vector3.forward, vers) > 75f)
                     continue;
-                if (m_Map.LigneDeVue(yeux, pieds + Vector3.up * 1.7f) || m_Map.LigneDeVue(yeux, pieds + Vector3.up)
-                    || m_Map.LigneDeVue(yeux, pieds + Vector3.up * 0.25f))
+                if (CorpsDecouvert(yeux, pieds))
                     return true;
             }
             return false;
         }
+
+        /// <summary>Vrai si le décor ne cache pas entièrement un corps debout à cet endroit.</summary>
+        bool CorpsDecouvert(Vector3 yeux, Vector3 pieds) => m_Map.LigneDeVue(yeux, pieds + Vector3.up * 1.7f)
+            || m_Map.LigneDeVue(yeux, pieds + Vector3.up) || m_Map.LigneDeVue(yeux, pieds + Vector3.up * 0.25f);
 
         /// <summary>
         /// Les ennemis bloqués ou loin de tous réapparaissent ailleurs, avec la vie qui leur restait.

@@ -234,6 +234,8 @@ namespace ZombieSurvivor.Jeu
             Cursor.lockState = souris ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !souris;
 
+            if (EstHote && ReglagesEssai == null)
+                Liaison.Serveur.PlafondVivants = Mathf.RoundToInt(Options.zombiesMaximum);
             Liaison.Avancer(Time.timeAsDouble, Time.deltaTime);
             if (Etat == EtatJeu.EnPartie) // un message a pu arrêter la partie
                 Joueur.Avancer(Time.timeAsDouble, Time.deltaTime, !MenuOuvert);
@@ -250,6 +252,7 @@ namespace ZombieSurvivor.Jeu
             Autres.Afficher(heure, dt);
             m_SonsPartie.Avancer(dt);
             var pose = Joueur.Montrer(heure, dt);
+            Monde.Effets.SuivreLesCanons();
             if (heure < m_ProchainePose || !Joueur.EnVie)
                 return;
             m_ProchainePose = Math.Max(m_ProchainePose + ServeurPartie.PeriodePoses, heure);
@@ -415,6 +418,7 @@ namespace ZombieSurvivor.Jeu
 
         void CreerJoueur(Vector3 pieds, float lacet)
         {
+            var arme = Joueur != null ? Joueur.DerniereArme : -1;
             if (Joueur != null)
             {
                 Joueur.gameObject.SetActive(false); // il ne disparaît qu'à la fin de l'image
@@ -424,7 +428,7 @@ namespace ZombieSurvivor.Jeu
                 ? Instantiate(m_Contenu.joueurVr, m_Racine)
                 : new GameObject("Joueur").AddComponent<JoueurPlat>();
             Joueur.transform.SetParent(m_Racine, false);
-            Joueur.Entrer(Monde, m_Origine, pieds, lacet);
+            Joueur.Entrer(Monde, m_Origine, pieds, lacet, arme);
         }
 
         void SuivreLaVr(EtatVr etat)

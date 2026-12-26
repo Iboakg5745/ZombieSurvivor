@@ -298,6 +298,30 @@ namespace ZombieSurvivor.Tests.EditMode
             Assert.AreEqual(2, m_Partie.Serveur.Connectes);
         }
 
+        /// <summary>Le jeu d'un ami plante et redémarre avant que l'hôte ait vu la coupure : son horloge repart de zéro.</summary>
+        [Test]
+        public void UnJoueurRevenuTresViteBougeEncoreChezLesAutres()
+        {
+            Commencer(2);
+            m_Partie.Zombie.degats = 0f;
+            m_Partie.Pistolet.degats = 1000f;
+            var (reste, ancien) = (m_Partie.Postes[0], m_Partie.Postes[1]);
+            m_Partie.Avancer(1f);
+            Assert.IsTrue(reste.Jeu.Pose(1, m_Partie.Heure, out _));
+
+            var revenu = m_Partie.Revenir(ancien);
+            revenu.Decalage = -80d;
+            m_Partie.FinirLeRound();
+            m_Partie.JusquAuRound(2);
+            m_Partie.Avancer(0.3f);
+            Assert.AreEqual(SituationJoueur.Debout, revenu.Fiche.Situation);
+
+            revenu.Pose.Pieds += Vector3.left * 1.5f;
+            m_Partie.Avancer(0.5f);
+            Assert.IsTrue(reste.Jeu.Pose(1, m_Partie.Heure, out var vue), "Il est de nouveau visible.");
+            Assert.Less((vue.Pieds - revenu.Pose.Pieds).magnitude, 0.05f, "Il n'est pas figé à son ancienne place.");
+        }
+
         [Test]
         public void LesEntreesImpossiblesSontRefuseesAvecUneRaison()
         {

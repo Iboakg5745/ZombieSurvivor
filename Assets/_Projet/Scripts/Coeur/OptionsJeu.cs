@@ -21,6 +21,9 @@ namespace ZombieSurvivor.Coeur
         /// <summary>Dernières adresses rejointes, la plus récente en premier.</summary>
         public List<string> adresses = new();
 
+        /// <summary>Quand ce PC héberge : zombies vivants en même temps, au plus. À baisser si le PC peine.</summary>
+        [Range(16f, 64f)] public float zombiesMaximum = 64f;
+
         [Header("Écran plat")]
         [Range(0.1f, 5f)] public float sensibiliteSouris = 1f;
         [Range(0.1f, 5f)] public float sensibiliteManette = 1f;
@@ -55,8 +58,8 @@ namespace ZombieSurvivor.Coeur
         /// <summary>Bords assombris pendant les déplacements au joystick, de 0 (jamais) à 1.</summary>
         [Range(0f, 1f)] public float vignette = 0.6f;
 
-        /// <summary>Tremblements et reculs de la vue, de 0 à 1. La caméra ne bouge jamais sans la tête.</summary>
-        [Range(0f, 1f)] public float secousses = 0.3f;
+        /// <summary>Recul de l'arme dans les mains et marques de blessure, de 0 à 1. La caméra ne bouge jamais sans la tête.</summary>
+        [Range(0f, 1f)] public float forceSecousses = 1f;
         public bool assis;
 
         /// <summary>Ajouté à la hauteur du casque, en mètres. Réglé par le recalibrage.</summary>

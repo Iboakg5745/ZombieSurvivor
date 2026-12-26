@@ -29,6 +29,10 @@ namespace ZombieSurvivor.Ennemis
         const double k_PeriodeHistorique = 1d / 30d;
         const float k_DifferenceHauteur = 1.7f;
 
+        /// <summary>Hauteurs d'un coup, au-dessus des pieds : par-dessus un muret, mais pas à travers un mur ou une porte.</summary>
+        const float k_CoupBas = 1.2f;
+        const float k_CoupHaut = 1.7f;
+
         /// <summary>Distance parcourue en deçà de laquelle un ennemi en poursuite est considéré comme bloqué.</summary>
         const float k_Progres = 0.6f;
 
@@ -244,7 +248,7 @@ namespace ZombieSurvivor.Ennemis
             }
 
             var versCible = cibles[cible].Pieds - ennemi.Position;
-            if (APortee(ennemi, versCible))
+            if (APortee(ennemi, versCible) && SansMur(m_Map, ennemi.Position, cibles[cible].Pieds))
             {
                 ennemi.Marcheur.Arreter();
                 ennemi.CoupPorte = false;
@@ -287,7 +291,7 @@ namespace ZombieSurvivor.Ennemis
                 {
                     ennemi.CoupPorte = true;
                     // Un peu plus de portée qu'au départ du coup : reculer d'un pas ne suffit pas, s'écarter suffit.
-                    if (APortee(ennemi, versCible, 0.35f))
+                    if (APortee(ennemi, versCible, 0.35f) && SansMur(m_Map, ennemi.Position, cibles[cible].Pieds))
                         Frappe?.Invoke(cibles[cible].Joueur, ennemi.Donnees.degats, versCible.normalized);
                 }
             }
@@ -305,6 +309,11 @@ namespace ZombieSurvivor.Ennemis
             var portee = ennemi.Donnees.rayon + 0.3f + ennemi.Donnees.porteeAttaque + marge;
             return hauteur < k_DifferenceHauteur && versCible.sqrMagnitude <= portee * portee;
         }
+
+        /// <summary>Vrai si le décor laisse passer un coup entre deux corps debout à ces endroits.</summary>
+        public static bool SansMur(IMap map, Vector3 pieds, Vector3 cible) =>
+            map.LigneDeVue(pieds + Vector3.up * k_CoupBas, cible + Vector3.up * k_CoupBas)
+            || map.LigneDeVue(pieds + Vector3.up * k_CoupHaut, cible + Vector3.up * k_CoupHaut);
 
         static void Tourner(Ennemi ennemi, Vector3 direction, float dt)
         {

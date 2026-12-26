@@ -77,6 +77,38 @@ namespace ZombieSurvivor.Tests.EditMode
         }
 
         [Test]
+        public void LancerDepuisLeSalonAttendAussiCeluiQuiChargeEncore()
+        {
+            m_Partie = new PartieDeTest(1, true);
+            m_Partie.Avancer(30f); // longtemps dans le salon, puis un ami arrive au dernier moment
+            var lent = m_Partie.Arriver("Lent");
+            lent.Envoyes.Retard = 5d;
+            m_Partie.Serveur.Lancer();
+            m_Partie.Avancer(4f);
+            Assert.AreEqual(0d, m_Partie.Serveur.Round.Echeance, "Le compte à rebours attend l'ami.");
+
+            m_Partie.Avancer(3f);
+            Assert.AreEqual(1, m_Partie.Serveur.Round.Numero);
+            Assert.AreEqual(SituationJoueur.Debout, lent.Fiche.Situation);
+        }
+
+        [Test]
+        public void AucunRoundNeCommenceSansPersonneSurLaMap()
+        {
+            m_Partie = new PartieDeTest(2);
+            var (hote, invite) = (m_Partie.Postes[0], m_Partie.Postes[1]);
+            hote.Envoyes.Retard = 40d; // l'hôte charge encore quand son ami, seul prêt, s'en va
+            m_Partie.AvancerJusqua(() => m_Partie.Serveur.Round.Echeance > 0d, 35f);
+            m_Partie.Partir(invite);
+            m_Partie.Avancer(5f);
+            Assert.AreEqual(0, m_Partie.Serveur.Round.Numero);
+
+            m_Partie.Avancer(15f);
+            Assert.AreEqual(1, m_Partie.Serveur.Round.Numero);
+            Assert.AreEqual(SituationJoueur.Debout, hote.Fiche.Situation, "Il joue au lieu de regarder un round sans fin.");
+        }
+
+        [Test]
         public void LesFormulesDonnentLesValeursDeLaSpecification()
         {
             var r = ScriptableObject.CreateInstance<ReglagesPartie>();
@@ -121,13 +153,34 @@ namespace ZombieSurvivor.Tests.EditMode
             m_Partie.Reglages.intervalle = 0.05f;
             m_Partie.Reglages.vie = 1000000;
             m_Partie.JusquAuRound(1);
+            Assert.AreEqual(5, VivantsAuPlus());
+        }
+
+        [Test]
+        public void LHoteChoisitUnPlafondPlusBasEtLeChangeEnCoursDePartie()
+        {
+            m_Partie = new PartieDeTest();
+            m_Partie.Reglages.intervalle = 0.05f;
+            m_Partie.Reglages.vie = 1000000;
+            m_Partie.Serveur.PlafondVivants = 3;
+            m_Partie.JusquAuRound(1);
+            Assert.AreEqual(3, VivantsAuPlus());
+            Assert.AreEqual(12, m_Partie.Serveur.Round.Total, "Il en reste autant à tuer.");
+
+            m_Partie.Serveur.PlafondVivants = 7;
+            Assert.AreEqual(7, VivantsAuPlus());
+        }
+
+        /// <summary>Plus grand nombre d'ennemis vivants vu pendant dix secondes.</summary>
+        int VivantsAuPlus()
+        {
             var maximum = 0;
             for (var i = 0; i < 600; i++)
             {
                 m_Partie.UneImage();
                 maximum = Mathf.Max(maximum, m_Partie.Serveur.EnnemisVivants);
             }
-            Assert.AreEqual(5, maximum);
+            return maximum;
         }
 
         [Test]
@@ -146,6 +199,19 @@ namespace ZombieSurvivor.Tests.EditMode
             m_Partie.Postes[0].Pose.Pieds = new Vector3(2f, 0f, 18f); // derrière le rideau, tout près des points
             m_Partie.Avancer(5f);
             Assert.AreEqual(1, m_Partie.Serveur.EnnemisVivants, "Personne n'apparaît collé au joueur.");
+        }
+
+        [Test]
+        public void SansPointCacheUnEnnemiFinitParArriverDansLeDos()
+        {
+            m_Partie = new PartieDeTest();
+            m_Partie.Map.Rideau = false;
+            m_Partie.JusquAuRound(1);
+            m_Partie.Postes[0].Pose = PartieDeTest.Debout(Vector3.zero, 180f); // à 20 m des points, dos tourné
+            m_Partie.Avancer(5f);
+            Assert.AreEqual(0, m_Partie.Serveur.EnnemisVivants, "Il pourrait se retourner : on attend un meilleur point.");
+            m_Partie.Avancer(2f);
+            Assert.AreEqual(1, m_Partie.Serveur.EnnemisVivants, "Le round ne reste pas en panne.");
         }
 
         [Test]
@@ -207,6 +273,46 @@ namespace ZombieSurvivor.Tests.EditMode
                 poste.Jeu.Poignarder(m_Partie.Viser(poste), m_Partie.Heure);
             m_Partie.Avancer(0.2f);
             Assert.AreEqual(points + 8, poste.Fiche.Points, "Un seul coup compte.");
+        }
+
+        /// <summary>Joueur collé au rideau, un ennemi arrêté juste de l'autre côté, à portée de main.</summary>
+        PartieDeTest.Poste SeparerParLeRideau()
+        {
+            var poste = Commencer();
+            poste.Pose.Pieds = new Vector3(0f, 0f, 4.6f);
+            m_Partie.AvancerJusqua(() => m_Partie.Map.Marcheurs.Any(m => m.Actif && m.Position.z < 5.6f), 60f);
+            foreach (var marcheur in m_Partie.Map.Marcheurs)
+                marcheur.Coince = true;
+            m_Partie.Avancer(2f);
+            return poste;
+        }
+
+        [Test]
+        public void UnEnnemiNeFrappePasATraversUnMur()
+        {
+            var poste = SeparerParLeRideau();
+            Assert.AreEqual(100, poste.Fiche.Vie);
+            m_Partie.Map.Rideau = false;
+            m_Partie.Avancer(2f);
+            Assert.Less(poste.Fiche.Vie, 100, "Sans le mur, le même ennemi frappe.");
+        }
+
+        [Test]
+        public void LeCouteauNeTraversePasUnMur()
+        {
+            var poste = SeparerParLeRideau();
+            m_Partie.Zombie.degats = 0f;
+            m_Partie.Map.Rideau = false;
+            var coup = m_Partie.Viser(poste);
+            m_Partie.Map.Rideau = true;
+            poste.Jeu.Poignarder(coup, m_Partie.Heure);
+            m_Partie.Avancer(0.2f);
+            Assert.AreEqual(0, poste.Fiche.Eliminations);
+
+            m_Partie.Map.Rideau = false;
+            poste.Jeu.Poignarder(m_Partie.Viser(poste), m_Partie.Heure);
+            m_Partie.Avancer(0.2f);
+            Assert.AreEqual(1, poste.Fiche.Eliminations, "Sans le mur, le même coup tue.");
         }
 
         [Test]

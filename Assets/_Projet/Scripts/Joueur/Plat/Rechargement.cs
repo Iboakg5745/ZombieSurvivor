@@ -1,5 +1,6 @@
 using UnityEngine;
 using ZombieSurvivor.Armes;
+using ZombieSurvivor.Coeur;
 using ZombieSurvivor.Partie;
 
 namespace ZombieSurvivor.Joueur
@@ -27,6 +28,7 @@ namespace ZombieSurvivor.Joueur
         Pose m_Depart;
         float m_Retour;
         bool m_MainGauche;
+        bool m_Munitions;
 
         public bool EnCours => m_Action != null;
 
@@ -40,7 +42,10 @@ namespace ZombieSurvivor.Joueur
         public bool Commencer(int emplacement, ArmeVue vue, bool culasseSeule)
         {
             if (EnCours)
+            {
+                m_CulasseSeule &= culasseSeule; // recharger pendant le verrou : la lame-chargeur suit l'ouverture
                 return true;
+            }
             m_Vue = vue;
             m_Emplacement = emplacement;
             m_CulasseSeule = culasseSeule;
@@ -50,8 +55,11 @@ namespace ZombieSurvivor.Joueur
             return Continuer();
         }
 
-        /// <summary>Referme le verrou dès que possible au lieu de finir de remplir : le joueur veut tirer.</summary>
-        public void Abreger() => m_CulasseSeule = true;
+        /// <summary>
+        /// Referme le verrou dès que possible au lieu de finir de remplir : le joueur veut tirer. Un pistolet, lui,
+        /// finit son rechargement, déjà court.
+        /// </summary>
+        public void Abreger() => m_CulasseSeule |= m_Vue.Donnees.mecanisme == Mecanisme.VerrouLameChargeur;
 
         public void Interrompre()
         {
@@ -94,6 +102,7 @@ namespace ZombieSurvivor.Joueur
         /// <param name="ceintureGauche">Où prendre les munitions, dans le monde.</param>
         public void PlacerMains(ref Pose gauche, ref Pose droite, Pose ceintureGauche, Pose ceintureDroite)
         {
+            m_Munitions = false;
             ref var main = ref m_MainGauche ? ref gauche : ref droite;
             if (m_Action is { } action)
             {
@@ -103,6 +112,13 @@ namespace ZombieSurvivor.Joueur
             else if (m_Retour > 0f)
                 main = Melanger(main, VersMonde(m_Main), Mathf.SmoothStep(0f, 1f, m_Retour));
         }
+
+        /// <summary>Ce que chaque main tient, d'après le dernier <see cref="PlacerMains"/>, pour les autres joueurs.</summary>
+        /// <param name="arme">L'arme, tenue par la main droite sauf quand celle-ci va chercher une lame-chargeur.</param>
+        public (ObjetTenu Gauche, ObjetTenu Droite) Tenir(ObjetTenu arme) =>
+            !m_Munitions ? (ObjetTenu.AvantMain, arme)
+            : m_MainGauche ? (ObjetTenu.Munitions, arme)
+            : (arme, ObjetTenu.Munitions);
 
         bool Continuer()
         {
@@ -197,6 +213,7 @@ namespace ZombieSurvivor.Joueur
         /// <summary>Le chargeur reste dans la main comme il y était en place dans l'arme.</summary>
         void MontrerMunitions(Pose main, Pose enPlace)
         {
+            m_Munitions = true;
             var chargeur = m_Vue.Modele.chargeur;
             var tourne = main.rotation * Quaternion.Inverse(enPlace.rotation);
             m_Vue.MontrerMunitions(main.position + tourne * (chargeur.position - enPlace.position), tourne * chargeur.rotation);

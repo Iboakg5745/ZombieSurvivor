@@ -36,3 +36,13 @@ Toutes datées du 2026-12-25 sauf mention contraire.
 | Corps | Placement des bras par un calcul maison à deux os | Même code pour soi, les autres et la VR, sans graphe d'animation par joueur. |
 | Fichiers du jeu | Images, modèles, sons et polices de `Assets/_Projet`, et icône du modèle Unity, hors Git LFS | Quota LFS du compte GitHub dépassé. Commits locaux réécrits le 26/12/2026, avec accord, pour retirer les 3 fichiers LFS. LFS reste pour les gros packs. |
 | Essais automatiques | Un robot remplace seulement le clavier (`-robot`) | Il passe par le même chemin qu'un vrai joueur et peut jouer à plusieurs sur un PC. |
+| Coups à travers le décor | Un zombie ne frappe que si rien ne bloque à 1,2 m ou à 1,7 m de haut. Le couteau, vérifié par l'hôte, demande de voir une partie du corps | Rien ne passe un mur ni une porte fermée, mais un muret ou une caisse n'est pas un abri sûr. |
+| Apparitions | Point caché de tous. Après 6 s sans en trouver, un point dans le dos des joueurs, à 9 m au moins, jamais dans leur champ de vision | Seul, il reste toujours au moins 3 points cachés. À 8 joueurs dispersés, porte fermée, il n'y en avait aucun dans 10 % des positions tirées au hasard, et le round attendait. Il en reste 6 %, le temps que quelqu'un bouge. |
+| Double appui sur « utiliser » | Une seule demande à la fois, et 0,5 s entre deux | Un rebond achetait l'arme, puis des munitions pour elle. |
+| Zombies en même temps | L'hôte peut baisser le plafond de 64 à 16 (Options, Multijoueur), même en pleine partie. Le nombre à tuer ne change pas | Demandé par la spec, pour les PC modestes. |
+| Heure de l'hôte chez les invités | Réestimée après 8 messages de suite très en retard | Après un blocage du PC de l'hôte, les tirs des invités étaient refusés pendant environ 3 s. |
+| Éclair d'un tir | Suit la sortie du canon pendant ses quelques images | En tournant vite, il restait derrière l'arme. |
+| Visée au fusil sur écran plat | L'œil est 20 cm derrière la mire, au lieu de 8 | La main couvrait presque la moitié de l'image. |
+| Changement de mode | L'arme en main est gardée en passant de la VR à l'écran plat, et retour | On reprenait toujours la première arme. |
+| Mesures à plusieurs sur un seul PC | Un seul programme affiche le jeu, les autres tournent sans carte graphique | À 8 programmes affichés, l'hôte se fige 0,2 à 0,8 s quand les autres chargent la map. L'à-coup disparaît quand ils tournent sans affichage : il vient du partage du PC, pas du jeu. |
+| Option VR « Secousses » | Agit sur le recul de l'arme dans les mains et sur les marques de blessure. 100 % au départ | Elle était affichée mais ne faisait rien. La vue ne bouge jamais sans la tête. |

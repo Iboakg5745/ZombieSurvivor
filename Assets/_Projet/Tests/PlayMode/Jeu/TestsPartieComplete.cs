@@ -35,6 +35,7 @@ namespace ZombieSurvivor.Tests.PlayMode
             m_Jeu.JouerSeul();
             yield return Attendre(() => m_Jeu.Etat == EtatJeu.EnPartie, 20f, "chargement");
             Assert.IsFalse(m_Jeu.Liaison.EstOuverte, "Une partie solo n'ouvre aucun port.");
+            Assert.AreEqual(Mathf.RoundToInt(m_Jeu.Options.zombiesMaximum), m_Jeu.Liaison.Serveur.PlafondVivants, "Option de l'hôte.");
 
             var joueur = (JoueurPlat)m_Jeu.Joueur;
             joueur.Source = new Robot(m_Jeu.Monde, joueur, true).Decider;

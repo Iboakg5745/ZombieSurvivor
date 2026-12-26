@@ -68,6 +68,9 @@ namespace ZombieSurvivor.Partie
         public FicheJoueur Moi => m_Fiches[Numero];
         public EnnemisVus Ennemis { get; } = new();
 
+        /// <summary>Une demande faite par <see cref="Utiliser"/> attend encore la réponse du serveur.</summary>
+        public bool DemandeEnCours { get; private set; }
+
         /// <summary>Le round a changé de numéro ou de phase. Reçoit l'état précédent.</summary>
         public event Action<EtatRound> RoundChange;
 
@@ -149,8 +152,12 @@ namespace ZombieSurvivor.Partie
 
         /// <summary>Demande d'utiliser une porte ou d'acheter une arme. La réponse arrive par <see cref="Reponse"/>.</summary>
         /// <param name="emplacement">Arme en main, remplacée si tous les emplacements sont pris.</param>
-        public void Utiliser(int objet, int emplacement) => m_Lien.Envoyer(Message(VersServeur.Utiliser)
-            .Court(++m_DerniereDemande).Octet((byte)objet).Octet((byte)emplacement), true);
+        public void Utiliser(int objet, int emplacement)
+        {
+            DemandeEnCours = true;
+            m_Lien.Envoyer(Message(VersServeur.Utiliser)
+                .Court(++m_DerniereDemande).Octet((byte)objet).Octet((byte)emplacement), true);
+        }
 
         /// <summary>Commence ou arrête de réanimer un joueur à terre. Le serveur mesure la durée.</summary>
         public void Reanimer(int joueur, bool debut) =>
@@ -218,6 +225,7 @@ namespace ZombieSurvivor.Partie
                 case VersClient.Reponse:
                     var reponse = (ReponseServeur)message.Octet();
                     var utilise = message.Octet();
+                    DemandeEnCours = false;
                     Reponse?.Invoke(reponse, utilise, message.Octet());
                     break;
             }
@@ -250,10 +258,10 @@ namespace ZombieSurvivor.Partie
         {
             m_FicheRecue.Lire(message);
             var fiche = Fiche(m_FicheRecue.Numero);
-            var revient = m_FicheRecue.Connecte && !fiche.Connecte;
+            var change = m_FicheRecue.EnVie != fiche.EnVie;
             fiche.Copier(m_FicheRecue);
-            if (revient)
-                m_JoueursVus[fiche.Numero] = new JoueurVu(); // son jeu a redémarré, son horloge aussi
+            if (change)
+                m_JoueursVus[fiche.Numero] = new JoueurVu(); // son jeu a pu redémarrer entre-temps, et son horloge avec
             if (fiche.Numero == Numero)
                 AccorderArmes();
             FicheChangee?.Invoke(fiche);

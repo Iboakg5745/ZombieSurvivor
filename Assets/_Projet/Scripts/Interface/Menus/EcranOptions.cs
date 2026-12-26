@@ -147,7 +147,7 @@ namespace ZombieSurvivor.Interface
             Nombre(nameof(OptionsJeu.vitesseRotation), "Vitesse de la rotation continue", null, 10f, v => $"{v:0}°/s");
             Choix(nameof(OptionsJeu.directionMain), "Avancer dans la direction", null, "De la main", "Du regard");
             Pourcent(nameof(OptionsJeu.vignette), "Bords assombris en bougeant", "Réduit le mal des transports.");
-            Pourcent(nameof(OptionsJeu.secousses), "Secousses", "Effets de recul et de blessure. La vue ne bouge jamais sans ta tête.");
+            Pourcent(nameof(OptionsJeu.forceSecousses), "Secousses", "Recul de l'arme dans tes mains et marques de blessure. La vue, elle, ne bouge jamais sans ta tête.");
 
             Section("Position");
             Choix(nameof(OptionsJeu.assis), "Tu joues", "S'accroupir passe alors par un bouton.", "Assis", "Debout");
@@ -178,6 +178,8 @@ namespace ZombieSurvivor.Interface
                     Options.port = numero;
                 m_Note.text = correct ? string.Empty : Textes.PortInvalide;
             });
+            Nombre(nameof(OptionsJeu.zombiesMaximum), "Zombies en même temps, au plus",
+                "Quand tu héberges ou joues seul. Baisse ce nombre si ton PC ralentit : il en vient toujours autant par round, mais moins vite.", 4f, v => $"{v:0}");
             Action("Oublier les dernières adresses", $"{Textes.Compter(Options.adresses.Count, "adresse retenue", "adresses retenues")}.", () =>
             {
                 Options.adresses.Clear();

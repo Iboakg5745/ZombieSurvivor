@@ -73,8 +73,12 @@ namespace ZombieSurvivor.Tests.PlayMode
         public ClientPartie Client => m_Postes[0].Jeu;
         public ClientPartie Ami => m_Postes[1].Jeu;
 
-        /// <summary>Position de l'ami, envoyée au serveur.</summary>
+        /// <summary>Le troisième joueur, quand il y en a un.</summary>
+        public ClientPartie Autre => m_Postes[2].Jeu;
+
+        /// <summary>Position de l'ami, envoyée au serveur. Le troisième joueur a la sienne.</summary>
         public Vector3 PiedsAmi = new(1f, 0f, -1f);
+        public Vector3 PiedsAutre = new(0f, 0f, -40f);
 
         public BancVr(int joueurs = 1)
         {
@@ -143,6 +147,7 @@ namespace ZombieSurvivor.Tests.PlayMode
         /// <summary>Remplace le joueur, comme le fait le jeu en changeant de mode.</summary>
         public void Entrer(bool vr, Vector3 pieds, float lacet)
         {
+            var arme = Joueur != null ? Joueur.DerniereArme : -1;
             if (Joueur != null)
             {
                 Joueur.gameObject.SetActive(false);
@@ -151,12 +156,15 @@ namespace ZombieSurvivor.Tests.PlayMode
             Origine.SuivreLeCasque(vr);
             Joueur = vr ? Object.Instantiate(Contenu.joueurVr) : new GameObject("Plat").AddComponent<JoueurPlat>();
             Joueur.transform.SetParent(m_Racine, false);
-            Joueur.Entrer(Monde, Origine, pieds, lacet);
+            Joueur.Entrer(Monde, Origine, pieds, lacet, arme);
             if (vr)
                 Vr.Source = Lire;
             else
                 ((JoueurPlat)Joueur).Source = () => EntreesJoueur.Aucune;
         }
+
+        /// <summary>Éloigne le joueur du serveur : retard ajouté à chaque message, dans les deux sens.</summary>
+        public void Retarder(double retard) => m_Postes[0].Recus.Retard = m_Postes[0].Envoyes.Retard = retard;
 
         /// <summary>Met les deux mains devant soi, vides.</summary>
         public void Reposer()
@@ -262,7 +270,7 @@ namespace ZombieSurvivor.Tests.PlayMode
                 if (poste != m_Postes[0] && poste.Jeu is { Moi: { EnVie: true } })
                     poste.Jeu.EnvoyerPose(new PoseJoueur
                     {
-                        Pieds = PiedsAmi, Tete = Vector3.up * Yeux, RotationTete = Quaternion.identity,
+                        Pieds = poste == m_Postes[1] ? PiedsAmi : PiedsAutre, Tete = Vector3.up * Yeux, RotationTete = Quaternion.identity,
                         RotationGauche = Quaternion.identity, RotationDroite = Quaternion.identity, RotationArme = Quaternion.identity
                     }, Heure);
             }

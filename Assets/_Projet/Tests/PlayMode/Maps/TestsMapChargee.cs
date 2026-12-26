@@ -9,6 +9,7 @@ using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using ZombieSurvivor.Coeur;
+using ZombieSurvivor.Ennemis;
 using ZombieSurvivor.Maps;
 
 namespace ZombieSurvivor.Tests.PlayMode
@@ -279,7 +280,8 @@ namespace ZombieSurvivor.Tests.PlayMode
                     var pres = pieds + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * distance;
                     for (var bas = 0f; bas < k_HauteurTouchee; bas += 0.4f)
                     {
-                        if (m_Map.AuSol(pres + Vector3.down * bas, 0.3f, out var sol) && Mathf.Abs(sol.y - pieds.y) < k_HauteurTouchee)
+                        if (m_Map.AuSol(pres + Vector3.down * bas, 0.3f, out var sol) && Mathf.Abs(sol.y - pieds.y) < k_HauteurTouchee
+                            && SimulationEnnemis.SansMur(m_Map, sol, pieds))
                             return true;
                     }
                 }

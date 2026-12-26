@@ -11,24 +11,25 @@ automatiques réussis, build Windows lancé, documents à jour, commit, push, li
 **Validé si** le build se lance et revient proprement au bureau (à confirmer par l'utilisateur).
 
 ## Phase 1 - Jouer ensemble
-- [ ] Service réseau : héberger, rejoindre (pseudo, IP ou nom, port), quitter, messages d'erreur
-- [ ] Contrôle à la connexion : version du jeu, partie pleine, partie fermée
-- [ ] Partie solo = hôte fermé, puis « Ouvrir aux amis »
-- [ ] Joueur écran plat : déplacement, saut, accroupi, course, clavier/souris et manette
-- [ ] Joueur VR : tête, mains, joystick, rotation, taille ; menu utilisable dans le casque
-- [ ] Corps IK simple, visible par les autres
-- [ ] Tests à plusieurs instances et au simulateur XR
+- [x] Service réseau : héberger, rejoindre (pseudo, IP ou nom, port), quitter, messages d'erreur
+- [x] Contrôle à la connexion : version du jeu, partie pleine, partie fermée
+- [x] Partie solo = hôte fermé, puis « Ouvrir aux amis »
+- [x] Joueur écran plat : déplacement, saut, accroupi, course, clavier/souris et manette
+- [x] Joueur VR : tête, mains, joystick, rotation, taille ; menu utilisable dans le casque
+- [x] Corps IK simple, visible par les autres
+- [x] Tests à plusieurs instances et au simulateur XR
 
-**Validé si** un joueur VR et un joueur écran plat se voient et bougent ensemble depuis deux réseaux différents.
+**Validé si** un joueur VR et un joueur écran plat se voient et bougent ensemble depuis deux réseaux différents
+(à confirmer par l'utilisateur).
 
 ## Phase 2 - Première boucle de jeu
-- [ ] `MapDefinition` JSON versionnée, catalogue de pièces, chargement et NavMesh à l'exécution, validateur
-- [ ] Deux armes (chargeur amovible et verrou), rechargement VR manuel, tir validé par le serveur
-- [ ] Un zombie, messages compacts à 10-15 Hz, pool, rounds, points
-- [ ] À terre, réanimation, mort, fin de partie, relance
+- [x] `MapDefinition` JSON versionnée, catalogue de pièces, chargement et NavMesh à l'exécution, validateur
+- [x] Deux armes (chargeur amovible et verrou), rechargement VR manuel, tir validé par le serveur
+- [x] Un zombie, messages compacts à 10-15 Hz, pool, rounds, points
+- [x] À terre, réanimation, mort, fin de partie, relance
 - [ ] Mesure à 64 ennemis et 8 joueurs simulés, hôte et client séparés
 
-**Validé si** une partie complète est jouable et relançable, de manière stable.
+**Validé si** une partie complète est jouable et relançable, de manière stable (à confirmer par l'utilisateur).
 
 ## Phase 3 - Robustesse réseau
 - [ ] Arrivée en cours, spectateur, reconnexion par (matchId, playerId), ancienne connexion non expirée

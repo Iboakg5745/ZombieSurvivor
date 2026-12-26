@@ -64,5 +64,6 @@ Build : `Builds/Windows/ZombieSurvivor.exe`. Arguments :
 - `-playerId joueur2` : autre identité, pour lancer plusieurs instances ;
 - `-testDemarrage [-testVr] [-capture fichier.png]` : contrôle automatique, code de sortie 0 ou 1 ;
 - `-robot [passif]` : partie jouée par un robot, avec `-heberger [port] -joueurs N` ou `-rejoindre ip:port`, `-duree s`,
-  `-rapport fichier.json`, `-relance s`, `-charge ennemis`, `-latence ms`, `-perte %`, `-pseudo nom` ;
+  `-rapport fichier.json`, `-relance s`, `-charge ennemis`, `-imagesLibres` (sans attendre l'écran), `-latence ms`,
+  `-perte %`, `-pseudo nom` ;
 - `-logFile chemin`, `-screen-fullscreen 0 -screen-width 1280 -screen-height 720` (Unity).

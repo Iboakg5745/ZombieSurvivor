@@ -10,7 +10,11 @@ namespace ZombieSurvivor.Armes
     /// </summary>
     public sealed class EffetsCombat : MonoBehaviour
     {
+        /// <summary>Dure un peu plus longtemps que l'éclair lui-même.</summary>
         const float k_DureeLumiere = 0.06f;
+
+        /// <summary>Un éclair plus loin que ça d'un canon vient d'une autre arme.</summary>
+        const float k_AuBoutDuCanon = 0.15f;
 
         /// <summary>Longueur du trait d'une balle pour une vitesse donnée. Doit rester égal au réglage des particules.</summary>
         public const float EtirementTrainee = 0.018f;
@@ -40,6 +44,9 @@ namespace ZombieSurvivor.Armes
         Transform[] m_PlacesLumiere; // gardées d'avance : la première lecture de « transform » alloue
         float[] m_ResteLumiere;
         float[] m_ForceLumiere;
+        Transform[] m_Canons;
+        Pose[] m_PosesCanons;
+        ParticleSystem.Particle[] m_Particules;
         int m_ProchaineLumiere;
 
         void Awake()
@@ -47,6 +54,9 @@ namespace ZombieSurvivor.Armes
             m_ResteLumiere = new float[m_Lumieres.Length];
             m_ForceLumiere = new float[m_Lumieres.Length];
             m_PlacesLumiere = new Transform[m_Lumieres.Length];
+            m_Canons = new Transform[m_Lumieres.Length];
+            m_PosesCanons = new Pose[m_Lumieres.Length];
+            m_Particules = new ParticleSystem.Particle[Mathf.Max(m_Eclairs.main.maxParticles, m_Flammes.main.maxParticles)];
             for (var i = 0; i < m_Lumieres.Length; i++)
             {
                 m_PlacesLumiere[i] = m_Lumieres[i].transform;
@@ -67,12 +77,48 @@ namespace ZombieSurvivor.Armes
             }
         }
 
+        /// <summary>
+        /// Garde les éclairs au bout des canons pendant leurs quelques images, même si l'arme tourne vite.
+        /// À appeler une fois par image, quand toutes les armes sont en place.
+        /// </summary>
+        public void SuivreLesCanons()
+        {
+            for (var i = 0; i < m_Canons.Length; i++)
+            {
+                if (m_ResteLumiere[i] <= 0f || m_Canons[i] == null)
+                    continue;
+                var avant = m_PosesCanons[i];
+                var apres = m_PosesCanons[i] = new Pose(m_Canons[i].position, m_Canons[i].rotation);
+                m_PlacesLumiere[i].position = Suivre(m_PlacesLumiere[i].position, avant, apres);
+                Suivre(m_Eclairs, avant, apres);
+                Suivre(m_Flammes, avant, apres);
+            }
+        }
+
+        void Suivre(ParticleSystem systeme, in Pose avant, in Pose apres)
+        {
+            var nombre = systeme.GetParticles(m_Particules);
+            for (var i = 0; i < nombre; i++)
+            {
+                var place = m_Particules[i].position;
+                if ((place - avant.position).sqrMagnitude > k_AuBoutDuCanon * k_AuBoutDuCanon)
+                    continue;
+                m_Particules[i].position = Suivre(place, avant, apres);
+                m_Particules[i].velocity = apres.rotation * (Quaternion.Inverse(avant.rotation) * m_Particules[i].velocity);
+            }
+            systeme.SetParticles(m_Particules, nombre);
+        }
+
+        static Vector3 Suivre(Vector3 place, in Pose avant, in Pose apres) =>
+            apres.position + apres.rotation * (Quaternion.Inverse(avant.rotation) * (place - avant.position));
+
         /// <summary>Éclair, fumée et trait de la balle.</summary>
-        /// <param name="bouche">Sortie du canon.</param>
+        /// <param name="canon">Sortie du canon.</param>
         /// <param name="direction">Direction du tir, de longueur 1.</param>
         /// <param name="distance">Trajet de la balle jusqu'à l'impact, ou jusqu'à la portée de l'arme.</param>
-        public void Tir(DonneesArme arme, Vector3 bouche, Vector3 direction, float distance)
+        public void Tir(DonneesArme arme, Transform canon, Vector3 direction, float distance)
         {
+            var bouche = canon.position;
             var fusil = arme != null && arme.famille == FamilleArme.Fusil;
             var taille = fusil ? 1.55f : 1f;
 
@@ -87,7 +133,7 @@ namespace ZombieSurvivor.Armes
                     Random.Range(0.07f, 0.13f) * taille, Random.Range(0.8f, 1.5f), Random.Range(0f, 360f));
 
             Trainee(bouche, direction, distance);
-            Eclairer(bouche + direction * 0.12f, fusil ? m_IntensiteFusil : m_IntensitePistolet);
+            Eclairer(canon, bouche + direction * 0.12f, fusil ? m_IntensiteFusil : m_IntensitePistolet);
         }
 
         /// <summary>Balle dans un mur ou dans le sol : poussière, fragments et trou.</summary>
@@ -165,7 +211,7 @@ namespace ZombieSurvivor.Armes
             Emettre(m_Trainees, bouche + direction * longueur, direction * vitesse, 0.022f, (distance - longueur) / vitesse, 0f);
         }
 
-        void Eclairer(Vector3 position, float force)
+        void Eclairer(Transform canon, Vector3 position, float force)
         {
             if (m_Lumieres.Length == 0)
                 return;
@@ -173,6 +219,8 @@ namespace ZombieSurvivor.Armes
             m_ProchaineLumiere = (i + 1) % m_Lumieres.Length;
             m_ResteLumiere[i] = k_DureeLumiere;
             m_ForceLumiere[i] = force;
+            m_Canons[i] = canon;
+            m_PosesCanons[i] = new Pose(canon.position, canon.rotation);
             m_PlacesLumiere[i].position = position;
             m_Lumieres[i].intensity = force;
             m_Lumieres[i].enabled = true;

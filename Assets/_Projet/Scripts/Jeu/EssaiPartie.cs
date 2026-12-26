@@ -51,6 +51,9 @@ namespace ZombieSurvivor.Jeu
             public float centile95;
             public float centile99;
             public float pireMs;
+
+            /// <summary>Les cinq images les plus lentes et leur moment, pour retrouver ce qui a figé le jeu.</summary>
+            public string pires = string.Empty;
         }
 
         readonly Resultat m_Resultat = new();
@@ -78,6 +81,8 @@ namespace ZombieSurvivor.Jeu
             m_Jeu.Liaison.Reseau.Retard = m_Arguments.Nombre(ArgumentsLancement.Latence, 0f) / 1000d;
             m_Jeu.Liaison.Reseau.Gigue = m_Jeu.Liaison.Reseau.Retard * 0.3d;
             m_Jeu.Liaison.Reseau.Perte = m_Arguments.Nombre(ArgumentsLancement.Perte, 0f) / 100d;
+            if (m_Arguments.Contient(ArgumentsLancement.ImagesLibres))
+                QualitySettings.vSyncCount = 0;
             if (m_Arguments.Contient(ArgumentsLancement.Charge))
                 m_Jeu.ReglagesEssai = Charge(m_Jeu.Contenu.reglages, (int)m_Arguments.Nombre(ArgumentsLancement.Charge, 64f));
             yield return null;
@@ -199,6 +204,9 @@ namespace ZombieSurvivor.Jeu
                 m_Resultat.centile95 = tri[(int)(tri.Length * 0.95f)];
                 m_Resultat.centile99 = tri[(int)(tri.Length * 0.99f)];
                 m_Resultat.pireMs = tri[^1];
+                var ecoule = 0f;
+                m_Resultat.pires = string.Join(" ; ", m_Durees.Select(d => (Duree: d, Fin: ecoule += d / 1000f))
+                    .OrderByDescending(i => i.Duree).Take(5).Select(i => $"{i.Duree:0} ms à {i.Fin:0.0} s"));
             }
             var texte = JsonUtility.ToJson(m_Resultat, true);
             Debug.Log($"[Essai] {texte}");

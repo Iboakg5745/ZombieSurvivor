@@ -37,6 +37,9 @@ namespace ZombieSurvivor.Coeur
         /// <summary>Avec -robot chez l'hôte : garde ce nombre d'ennemis en vie, avec des joueurs increvables.</summary>
         public const string Charge = "charge";
 
+        /// <summary>Avec -robot : n'attend plus l'écran entre deux images, pour mesurer ce que le PC sait vraiment faire.</summary>
+        public const string ImagesLibres = "imagesLibres";
+
         /// <summary>Avec -robot : relance une partie neuve après ce nombre de secondes.</summary>
         public const string Relance = "relance";
 

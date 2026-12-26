@@ -44,6 +44,12 @@ namespace ZombieSurvivor.Partie
         public EtatRound Round => m_Round;
         public int EnnemisVivants => m_Ennemis.Vivants;
 
+        /// <summary>
+        /// Plafond d'ennemis vivants choisi par l'hôte selon son PC, en plus de celui des règles. Peut changer en
+        /// pleine partie. Le nombre d'ennemis à tuer reste le même : ils arrivent seulement moins vite.
+        /// </summary>
+        public int PlafondVivants { get; set; } = int.MaxValue;
+
         /// <summary>Tirs refusés par les contrôles, pour les tests et le journal.</summary>
         public int TirsRefuses { get; private set; }
 
@@ -83,6 +89,7 @@ namespace ZombieSurvivor.Partie
             if (m_Round.Phase != PhaseRound.Salon)
                 return;
             m_Round.Phase = PhaseRound.Attente;
+            m_DebutChargement = m_Heure;
             DiffuserRound();
         }
 

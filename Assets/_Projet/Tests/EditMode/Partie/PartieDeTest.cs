@@ -25,6 +25,9 @@ namespace ZombieSurvivor.Tests.EditMode
             public ClientPartie Jeu;
             public PoseJoueur Pose;
             public bool Bouge = true;
+
+            /// <summary>Avance de l'horloge de ce PC sur celle de l'hôte, en secondes. Ne sert qu'aux positions.</summary>
+            public double Decalage;
             public string RaisonDepart;
             public readonly List<ReponseServeur> Reponses = new();
             public readonly List<EnnemiTue> Morts = new();
@@ -140,7 +143,7 @@ namespace ZombieSurvivor.Tests.EditMode
             foreach (var poste in Postes)
             {
                 if (poste.Jeu != null && poste.Bouge)
-                    poste.Jeu.EnvoyerPose(poste.Pose, Heure);
+                    poste.Jeu.EnvoyerPose(poste.Pose, Heure + poste.Decalage);
             }
             Livrer();
             Serveur.Avancer(Heure, Image);

@@ -77,9 +77,11 @@ namespace ZombieSurvivor.Partie
             var touche = m_Tir.Touches[0];
             if (!m_Ennemis.EstVivant(touche.Ennemi, touche.Generation))
                 return;
-            var ecart = m_Ennemis.PositionA(touche.Ennemi, HeureVue()) - joueur.Pose.Pieds;
+            var pieds = m_Ennemis.PositionA(touche.Ennemi, HeureVue());
+            var ecart = pieds - joueur.Pose.Pieds;
             var portee = m_Reglages.porteeCouteau + m_Reglages.toleranceTir;
-            if (Mathf.Abs(ecart.y) > 2f || ecart.x * ecart.x + ecart.z * ecart.z > portee * portee)
+            if (Mathf.Abs(ecart.y) > 2f || ecart.x * ecart.x + ecart.z * ecart.z > portee * portee
+                || !CorpsDecouvert(joueur.Pose.Yeux, pieds))
                 return;
 
             joueur.DernierCouteau = m_Tir.Heure;

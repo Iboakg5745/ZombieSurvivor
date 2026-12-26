@@ -16,8 +16,8 @@ namespace ZombieSurvivor.Maps
         Vector3 PositionObjet(int objet);
 
         /// <summary>
-        /// Repère où poser le modèle d'une arme murale : +Z vers la bouche du canon, +Y vers le haut, contre le mur.
-        /// Null pour les autres objets.
+        /// Repère où montrer ce que l'objet présente. Pour une arme murale : +Z vers la bouche du canon, +Y vers le haut,
+        /// contre le mur. Null pour une porte.
         /// </summary>
         Transform AncreObjet(int objet);
 

@@ -39,6 +39,12 @@ MonoBehaviour:
   zoomVisee: 0.62
   prix: 750
   prixMunitions: 300
+  chanceCaisse: 1
+  degatsParNiveau:
+  - 2
+  - 3.5
+  - 6
+  reserveParNiveau: 0.25
   prefab: {fileID: 4888841266269664843, guid: 6551fc8b934997242879e3ac599ece9e, type: 3}
   sonTir: {fileID: 8300000, guid: 3580dfc81b1996a459a931b1db23336e, type: 3}
   sonVide: {fileID: 8300000, guid: 1f285c58cb4d2f44f9f17401b99168a1, type: 3}

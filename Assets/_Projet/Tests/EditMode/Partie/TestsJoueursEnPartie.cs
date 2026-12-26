@@ -369,7 +369,7 @@ namespace ZombieSurvivor.Tests.EditMode
                     Assert.IsTrue(fiche.Armes[1].EstVide);
                     Assert.AreEqual(SituationJoueur.Debout, fiche.Situation);
                 }
-                Assert.IsFalse(poste.Jeu.EstUtilise(MapFactice.Porte));
+                Assert.IsFalse((poste.Jeu.Monde.Objets[MapFactice.Porte].Etat == EtatObjet.Fait));
             }
             Assert.AreEqual(0, m_Partie.Serveur.EnnemisVivants);
         }

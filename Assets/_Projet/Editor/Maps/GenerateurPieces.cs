@@ -19,6 +19,9 @@ namespace ZombieSurvivor.Editeur.Maps
         const string k_Textures = "Assets/_Projet/Modeles/Maps/Textures/";
         const string k_Modeles = "Assets/_Projet/Modeles/Maps/";
         const string k_Prefabs = "Assets/_Projet/Prefabs/Maps/";
+
+        /// <summary>Dossier des petits objets : choses lancées, bonus.</summary>
+        public const string Objets = "Assets/_Projet/Prefabs/Objets/";
         const string k_Materiaux = "Assets/_Projet/Materiaux/";
 
         /// <summary>La texture de terre couvre 2 m, sa variation 16 m.</summary>
@@ -35,6 +38,7 @@ namespace ZombieSurvivor.Editeur.Maps
             public Material Lueur;
             public Material Flamme;
             public Material Ciel;
+            public Material Cable;
 
             public Material Pour(Matiere matiere) => matiere switch
             {
@@ -48,7 +52,9 @@ namespace ZombieSurvivor.Editeur.Maps
         static void GenererDepuisMenu()
         {
             var fichiers = PiecesMap.Toutes().Select(piece => k_Prefabs + piece.Id + ".prefab")
-                .Concat(new[] { "MapDecor", "MapTerre", "MapLueur", "MapFlamme", "MapCiel" }.Select(nom => k_Materiaux + nom + ".mat"))
+                .Concat(PiecesMap.Objets().Concat(PiecesMap.Reperes().Select(repere => repere.Modele)).Select(objet => Objets + objet.Id + ".prefab"))
+                .Concat(new[] { "MapDecor", "MapTerre", "MapLueur", "MapFlamme", "MapCiel", "MapCable" }
+                    .Concat(PiecesMap.Reperes().Select(repere => repere.Modele.Id)).Select(nom => k_Materiaux + nom + ".mat"))
                 .Append(Catalogue);
             var session = SessionGeneration.DepuisMenu(fichiers);
             if (session != null)
@@ -69,15 +75,24 @@ namespace ZombieSurvivor.Editeur.Maps
                     id = modele.Id,
                     nom = modele.Nom,
                     praticable = modele.Praticable,
-                    prefab = CreerPrefab(modele, materiaux, session, out var triangles),
+                    prefab = CreerPrefab(modele, k_Prefabs, materiaux, session, out var triangles),
                     triangles = triangles
                 });
+            }
+            foreach (var objet in PiecesMap.Objets())
+                CreerPrefab(objet, Objets, materiaux, session, out _);
+            foreach (var (modele, couleur, traverse) in PiecesMap.Reperes())
+            {
+                var unique = session.Materiau($"{k_Materiaux}{modele.Id}.mat", couleur, 0f, materiau =>
+                    materiau.SetFloat("_ZTest", (float)(traverse ? CompareFunction.Always : CompareFunction.LessEqual)), "ZombieSurvivor/Repere");
+                CreerPrefab(modele, Objets, new Materiaux { Decor = unique }, session, out _);
             }
             session.Donnees<CataloguePieces>(Catalogue, catalogue =>
             {
                 catalogue.pieces = pieces.ToArray();
                 catalogue.continus = new[] { materiaux.Terre };
                 catalogue.ciel = materiaux.Ciel;
+                catalogue.cable = materiaux.Cable;
             });
             Debug.Log($"{pieces.Count} pièces de map prêtes, {pieces.Sum(piece => piece.triangles)} triangles.");
         }
@@ -106,7 +121,8 @@ namespace ZombieSurvivor.Editeur.Maps
                 materiau.SetTexture("_BaseMap", Texture("MapFlamme"));
                 Additif(materiau);
             }, "Universal Render Pipeline/Particles/Unlit"),
-            Ciel = session.Materiau(k_Materiaux + "MapCiel.mat", Color.white, 0f, null, "ZombieSurvivor/Ciel de nuit")
+            Ciel = session.Materiau(k_Materiaux + "MapCiel.mat", Color.white, 0f, null, "ZombieSurvivor/Ciel de nuit"),
+            Cable = session.Materiau(k_Materiaux + "MapCable.mat", new Color(0.03f, 0.03f, 0.035f), 0f, null, "Universal Render Pipeline/Unlit")
         };
 
         /// <summary>Le lissage est rangé dans la transparence de la texture de couleur : une texture de moins à lire.</summary>
@@ -163,23 +179,10 @@ namespace ZombieSurvivor.Editeur.Maps
             return SessionGeneration.Charger<Texture2D>(chemin);
         }
 
-        static GameObject CreerPrefab(ModelePiece modele, Materiaux materiaux, SessionGeneration session, out int triangles)
+        static GameObject CreerPrefab(ModelePiece modele, string dossier, Materiaux materiaux, SessionGeneration session, out int triangles)
         {
             var racine = new GameObject(modele.Id) { layer = Couches.Map };
-            for (var i = 0; i < modele.Collisions.Length; i++)
-            {
-                var boite = modele.Collisions[i];
-                var porteur = racine;
-                if (boite.Angles != Vector3.zero)
-                {
-                    porteur = Enfant($"Collision {i + 1}", racine.transform);
-                    porteur.transform.localRotation = Quaternion.Euler(boite.Angles);
-                    porteur.transform.localPosition = boite.Centre;
-                }
-                var collision = porteur.AddComponent<BoxCollider>();
-                collision.center = porteur == racine ? boite.Centre : Vector3.zero;
-                collision.size = boite.Taille;
-            }
+            Heurter(racine, modele.Collisions);
 
             triangles = 0;
             if (modele.Dessin != null)
@@ -207,7 +210,81 @@ namespace ZombieSurvivor.Editeur.Maps
 
             if (modele.Flamme is { } flamme)
                 AllumerFlamme(Enfant("Flamme", racine.transform), flamme, materiaux.Flamme);
-            return session.Prefab(racine, k_Prefabs + modele.Id + ".prefab");
+            if (modele.Machine != null)
+                triangles += Animer(racine, modele, materiaux, session);
+            return session.Prefab(racine, dossier + modele.Id + ".prefab");
+        }
+
+        static void Heurter(GameObject objet, Boite[] boites)
+        {
+            for (var i = 0; i < boites.Length; i++)
+            {
+                var boite = boites[i];
+                var porteur = objet;
+                if (boite.Angles != Vector3.zero)
+                {
+                    porteur = Enfant($"Collision {i + 1}", objet.transform);
+                    porteur.transform.localRotation = Quaternion.Euler(boite.Angles);
+                    porteur.transform.localPosition = boite.Centre;
+                }
+                var collision = porteur.AddComponent<BoxCollider>();
+                collision.center = porteur == objet ? boite.Centre : Vector3.zero;
+                collision.size = boite.Taille;
+            }
+        }
+
+        /// <summary>Ajoute les parties qui bougent, s'allument ou disparaissent, et le composant qui les commande.</summary>
+        static int Animer(GameObject racine, ModelePiece modele, Materiaux materiaux, SessionGeneration session)
+        {
+            var machine = modele.Machine;
+            var anime = racine.AddComponent<ObjetAnime>();
+            var triangles = 0;
+            GameObject Partie(string nom, Transform parent, Vector3 place, System.Action<Sculpteur> dessin)
+            {
+                var partie = Enfant(nom, parent);
+                partie.transform.localPosition = place;
+                triangles += Montrer(partie, modele, $"{modele.Id}-{nom.ToLowerInvariant().Replace(' ', '-').Replace('é', 'e')}", dessin, materiaux, session);
+                return partie;
+            }
+
+            var ancre = Enfant("Ancre", racine.transform).transform;
+            ancre.localPosition = machine.Ancre;
+            Relier(anime, "m_Ancre", ancre);
+
+            var porteur = racine.transform;
+            if (machine.Present != null)
+            {
+                var present = Partie("Présent", racine.transform, Vector3.zero, machine.Present);
+                Heurter(present, machine.CollisionsPresent);
+                Relier(anime, "m_Present", present);
+                porteur = present.transform;
+            }
+            if (machine.Mobile != null)
+                Relier(anime, "m_Mobile", Partie("Mobile", porteur, machine.Pivot, machine.Mobile).transform);
+            if (machine.Lueur != null)
+            {
+                var lueur = Partie("Lueur", porteur, Vector3.zero, machine.Lueur);
+                lueur.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+                if (machine.Flamme is { } flamme)
+                    AllumerFlamme(Enfant("Flamme", lueur.transform), flamme, materiaux.Flamme);
+                Relier(anime, "m_Lueur", lueur);
+            }
+            Relier(anime, "m_Elements", machine.Elements.Select((element, i) =>
+                (Object)Partie($"Élément {i + 1}", racine.transform, element.Place, element.Dessin).transform).ToArray());
+            if (machine.Barrieres.Length > 0)
+            {
+                var barriere = Enfant("Barrière", racine.transform);
+                barriere.layer = Couches.Barriere;
+                Heurter(barriere, machine.Barrieres);
+            }
+
+            var champs = new SerializedObject(anime);
+            champs.FindProperty("m_Angles").vector3Value = machine.Angles;
+            champs.FindProperty("m_Course").vector3Value = machine.Course;
+            champs.FindProperty("m_Duree").floatValue = machine.Duree;
+            champs.FindProperty("m_Teinte").colorValue = machine.Teinte;
+            champs.ApplyModifiedPropertiesWithoutUndo();
+            return triangles;
         }
 
         static GameObject Enfant(string nom, Transform parent)
@@ -242,7 +319,7 @@ namespace ZombieSurvivor.Editeur.Maps
             return graine;
         }
 
-        static void Relier(Component composant, string champ, params Transform[] valeurs)
+        static void Relier(Component composant, string champ, params Object[] valeurs)
         {
             var objet = new SerializedObject(composant);
             var propriete = objet.FindProperty(champ);

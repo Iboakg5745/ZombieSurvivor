@@ -84,6 +84,7 @@ namespace ZombieSurvivor.Joueur
             m_Tenue = new TenueVr(m_Mesures, m_Mains);
             m_Manipulation = new ManipulationVr(Monde, m_Mesures, Vibrations, m_Tenue, transform);
             m_Etuis = new EtuisVr(Monde, m_Mesures, m_Buste);
+            PreparerExplosifs();
             m_Couteau = new CouteauVr(Instantiate(Monde.Contenu.couteau, transform), m_Mesures);
             m_Pas = new BruitsDePas(Monde.Sons, Monde.Contenu.sons);
             m_Montre.Creer(transform);
@@ -113,6 +114,13 @@ namespace ZombieSurvivor.Joueur
             m_Voile.Blesser(direction, degats / 30f * Monde.Options.forceSecousses);
             Vibrations.Vibrer(true, 0.8f, 0.12f);
             Vibrations.Vibrer(false, 0.8f, 0.12f);
+        }
+
+        /// <summary>Dans les mains seulement : en VR, rien ne bouge la vue à la place de la tête.</summary>
+        protected override void Trembler(float force)
+        {
+            Vibrations.Vibrer(true, force, 0.25f);
+            Vibrations.Vibrer(false, force, 0.25f);
         }
 
         public override void Avancer(double heure, float dt, bool actif)
@@ -150,7 +158,14 @@ namespace ZombieSurvivor.Joueur
             {
                 foreach (var main in m_Mains)
                     Saisir(main, heure, dt);
+                Maintenir(heure, dt);
                 Manier(heure, dt);
+                Marquer();
+            }
+            else
+            {
+                m_MainMaintien = null;
+                Actions.Utiliser(default, false, false, -1, heure);
             }
             Actions.Reanimer(combat ? m_Allie : -1, heure);
             Emplacement = m_Tenue.Emplacement;
@@ -230,7 +245,7 @@ namespace ZombieSurvivor.Joueur
             {
                 foreach (var main in m_Mains)
                 {
-                    if (main.Tient is PriseVr.Couteau or PriseVr.Allie)
+                    if (main.Tient is PriseVr.Couteau or PriseVr.Allie or PriseVr.Grenade or PriseVr.Equipement)
                         main.Tient = PriseVr.Rien;
                 }
                 m_Allie = -1;
@@ -378,6 +393,7 @@ namespace ZombieSurvivor.Joueur
                 TenueArme.Accrocher(couteau, main.Monde);
             else
                 m_Etuis.Ranger(couteau);
+            RangerExplosifs();
         }
 
         /// <summary>Halo sur le prochain geste du rechargement, seulement quand l'arme n'est pas prête.</summary>
@@ -430,6 +446,7 @@ namespace ZombieSurvivor.Joueur
             PriseVr.Couteau => ObjetTenu.Couteau,
             PriseVr.Munitions => ObjetTenu.Munitions,
             PriseVr.Rien or PriseVr.Allie => ObjetTenu.Rien,
+            PriseVr.Grenade or PriseVr.Equipement => Explosif(main.Tient),
             _ => main == porteuse ? ObjetsTenus.DeLArme(m_Tenue.Emplacement) : ObjetTenu.AvantMain
         };
 

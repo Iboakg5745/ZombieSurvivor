@@ -4,6 +4,7 @@ using UnityEngine;
 using ZombieSurvivor.Armes;
 using ZombieSurvivor.Coeur;
 using ZombieSurvivor.Joueur;
+using ZombieSurvivor.Partie;
 
 namespace ZombieSurvivor.Tests.PlayMode
 {
@@ -36,7 +37,7 @@ namespace ZombieSurvivor.Tests.PlayMode
             m_Banc.UneImage();
             m_Entrees.Regard = Vector2.zero;
             m_Banc.Images(3);
-            Assert.AreEqual(TypeInteraction.ArmeMurale, m_Banc.Joueur.Interaction.Type);
+            Assert.AreEqual(ActionObjet.AcheterArme, m_Banc.Joueur.Interaction.Offre.Action);
         }
 
         void AcheterLeFusil()

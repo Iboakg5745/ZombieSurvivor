@@ -7,6 +7,7 @@ using System.Threading;
 using UnityEngine;
 using ZombieSurvivor.Coeur;
 using ZombieSurvivor.Joueur;
+using ZombieSurvivor.Maps;
 using ZombieSurvivor.Partie;
 using ZombieSurvivor.Reseau;
 
@@ -42,6 +43,19 @@ namespace ZombieSurvivor.Jeu
             public int portes;
             public int armesJetees;
             public int armesRamassees;
+            public int grenades;
+            public int equipements;
+            public int explosions;
+            public int bonus;
+            public int dons;
+            public int atouts;
+            public int niveauMaximum;
+
+            /// <summary>Ce que ce joueur a utilisé, et combien de fois.</summary>
+            public string utilisations = string.Empty;
+
+            /// <summary>Annonces reçues : les mêmes chez tous les joueurs présents.</summary>
+            public string annonces = string.Empty;
             public int tirsRefuses;
             public int ennemisMaximum;
             public int autresVisibles;
@@ -60,6 +74,8 @@ namespace ZombieSurvivor.Jeu
 
         readonly Resultat m_Resultat = new();
         readonly List<float> m_Durees = new(100000);
+        readonly Dictionary<string, int> m_Utilisations = new();
+        readonly Dictionary<string, int> m_Annonces = new();
         ArgumentsLancement m_Arguments;
         MaitreDuJeu m_Jeu;
         int m_Erreurs;
@@ -159,8 +175,7 @@ namespace ZombieSurvivor.Jeu
                     {
                         partie = m_Jeu.Monde.Client.Id;
                         m_Resultat.parties++;
-                        m_Jeu.Monde.Client.ChosePosee += _ => m_Resultat.armesJetees++;
-                        m_Jeu.Monde.Client.ChoseRetiree += (_, joueur) => m_Resultat.armesRamassees += joueur != ServeurPartie.Personne ? 1 : 0;
+                        Compter(m_Jeu.Monde.Client, m_Jeu.Monde.Map.Definition);
                     }
                     if (m_Jeu.Joueur is JoueurPlat { Source: null } joueur)
                         joueur.Source = new Robot(m_Jeu.Monde, joueur, m_Combat).Decider;
@@ -169,6 +184,46 @@ namespace ZombieSurvivor.Jeu
                 yield return null;
             }
         }
+
+        void Compter(ClientPartie client, MapDefinition map)
+        {
+            client.ChosePosee += chose => m_Resultat.armesJetees += chose.Genre == GenreAuSol.Arme ? 1 : 0;
+            client.ChoseRetiree += (chose, joueur) =>
+            {
+                if (joueur == ServeurPartie.Personne)
+                    return;
+                if (chose.Genre == GenreAuSol.Arme)
+                    m_Resultat.armesRamassees++;
+                else
+                    m_Resultat.bonus++;
+            };
+            client.ProjectileLance += projectile =>
+            {
+                if (projectile.Joueur != client.Numero)
+                    return;
+                if (projectile.Genre == GenreProjectile.Grenade)
+                    m_Resultat.grenades++;
+                else if (!projectile.EstObus)
+                    m_Resultat.equipements++;
+            };
+            client.ProjectileFini += (_, explosion) => m_Resultat.explosions += explosion.HasValue ? 1 : 0;
+            client.Reponse += (reponse, objet, _) =>
+            {
+                if (reponse == ReponseServeur.Accepte && objet >= 0 && objet < map.objets.Length)
+                    Ajouter(m_Utilisations, map.objets[objet].type);
+            };
+            client.AnnonceRecue += annonce =>
+            {
+                Ajouter(m_Annonces, annonce.Genre.ToString());
+                if (annonce.Genre == GenreAnnonce.Don)
+                    m_Resultat.dons++;
+            };
+        }
+
+        static void Ajouter(Dictionary<string, int> comptes, string nom) => comptes[nom] = comptes.GetValueOrDefault(nom) + 1;
+
+        static string Ecrire(Dictionary<string, int> comptes) =>
+            string.Join(", ", comptes.OrderBy(c => c.Key, StringComparer.Ordinal).Select(c => $"{c.Key} {c.Value}"));
 
         void Mesurer()
         {
@@ -184,7 +239,9 @@ namespace ZombieSurvivor.Jeu
             m_Resultat.chutes = moi.Chutes;
             m_Resultat.reanimations = moi.Reanimations;
             m_Resultat.armes = moi.Armes.Count(a => !a.EstVide);
-            m_Resultat.portes = Enumerable.Range(0, m_Jeu.Monde.Map.Definition.objets.Length).Count(client.EstUtilise);
+            m_Resultat.atouts = Mathf.Max(m_Resultat.atouts, moi.NombreAtouts);
+            m_Resultat.niveauMaximum = Mathf.Max(m_Resultat.niveauMaximum, moi.Armes.Max(a => a.EstVide ? 0 : a.Niveau));
+            m_Resultat.portes = m_Jeu.Monde.Map.Definition.objets.Where((o, i) => o.type == ObjetMap.Porte && client.Monde.Objets[i].Etat == EtatObjet.Fait).Count();
             m_Resultat.tirsRefuses = m_Jeu.EstHote ? m_Jeu.Liaison.Serveur.TirsRefuses : 0;
             m_Resultat.ennemisMaximum = Mathf.Max(m_Resultat.ennemisMaximum, m_Jeu.Monde.Ennemis.Visibles);
             m_Resultat.autresVisibles = Mathf.Max(m_Resultat.autresVisibles,
@@ -198,6 +255,8 @@ namespace ZombieSurvivor.Jeu
             m_Resultat.joueur = m_Jeu.Options.pseudo;
             m_Resultat.message = m_Jeu.Message;
             m_Resultat.erreurs = m_Erreurs;
+            m_Resultat.utilisations = Ecrire(m_Utilisations);
+            m_Resultat.annonces = Ecrire(m_Annonces);
             m_Resultat.images = m_Durees.Count;
             if (m_Durees.Count > 0)
             {

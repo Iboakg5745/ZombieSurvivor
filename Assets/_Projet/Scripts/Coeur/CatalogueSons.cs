@@ -38,6 +38,39 @@ namespace ZombieSurvivor.Coeur
         public AudioClip finRound;
         public AudioClip finPartie;
 
+        [Header("Explosifs")]
+        public AudioClip[] explosions = Array.Empty<AudioClip>();
+        public AudioClip[] rebonds = Array.Empty<AudioClip>();
+        public AudioClip obusChute;
+        public AudioClip mortier;
+
+        [Header("Machines")]
+        public AudioClip levier;
+        public AudioClip caisseOuverture;
+        public AudioClip caisseTirage;
+        public AudioClip caisseArme;
+        public AudioClip caisseDepart;
+
+        [Tooltip("Une à deux secondes, rejouées tant que le piège est sous tension.")]
+        public AudioClip[] pieges = Array.Empty<AudioClip>();
+        public AudioClip[] planches = Array.Empty<AudioClip>();
+        public AudioClip[] planchesArrachees = Array.Empty<AudioClip>();
+        public AudioClip ramasser;
+        public AudioClip fabriquer;
+
+        [Header("Équipe, en stéréo")]
+        public AudioClip courant;
+        public AudioClip forge;
+        public AudioClip cable;
+        public AudioClip atout;
+        public AudioClip bonus;
+        public AudioClip defiReussi;
+        public AudioClip defiManque;
+        public AudioClip marchand;
+        public AudioClip repere;
+        public AudioClip brume;
+        public AudioClip alerte;
+
         [Header("Map")]
         public AudioClip porte;
 

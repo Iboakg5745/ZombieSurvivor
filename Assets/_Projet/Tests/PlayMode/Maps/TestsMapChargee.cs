@@ -59,9 +59,13 @@ namespace ZombieSurvivor.Tests.PlayMode
         MapDefinition Definition => m_Map.Definition;
         int Porte => System.Array.FindIndex(Definition.objets, o => o.type == ObjetMap.Porte);
 
-        IEnumerator OuvrirLaPorte()
+        IEnumerator OuvrirLesPortes()
         {
-            m_Map.Ouvrir(Porte);
+            for (var i = 0; i < Definition.objets.Length; i++)
+            {
+                if (Definition.objets[i].type == ObjetMap.Porte)
+                    m_Map.Ouvrir(i);
+            }
             yield return null;
             yield return null;
         }
@@ -84,7 +88,7 @@ namespace ZombieSurvivor.Tests.PlayMode
         [UnityTest]
         public IEnumerator ApparitionsCacheesDePresquePartout()
         {
-            yield return OuvrirLaPorte();
+            yield return OuvrirLesPortes();
             var yeux = new List<Vector3>();
             for (var x = -20f; x <= 24f; x += 1.5f)
             {
@@ -103,25 +107,39 @@ namespace ZombieSurvivor.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator PorteCoupePuisRelieLaTranchee()
+        public IEnumerator ChaquePorteCoupePuisRelieSaZone()
         {
             var depart = Definition.departs[0].Monde;
-            foreach (var apparition in Definition.apparitions)
-                Assert.AreEqual(apparition.zone == "camp", m_Map.Trajet(apparition.Monde, depart, out _), $"Porte fermée, {apparition.Monde}");
+            var ouvertes = new HashSet<string>(Definition.zones.Where(z => z.ouverte).Select(z => z.id));
+            VerifierLesTrajets(depart, ouvertes);
+            for (var i = 0; i < Definition.objets.Length; i++)
+            {
+                var porte = Definition.objets[i];
+                if (porte.type != ObjetMap.Porte)
+                    continue;
+                var milieu = m_Map.PositionObjet(i);
+                var travers = Quaternion.Euler(0f, porte.rotation, 0f) * Vector3.forward * 1.5f;
+                Assert.IsFalse(m_Map.LigneDeVue(milieu - travers, milieu + travers), porte.id);
+                m_Map.Ouvrir(i);
+                Assert.IsTrue(m_Map.LigneDeVue(milieu - travers, milieu + travers), $"La collision de {porte.id} part tout de suite.");
+                yield return null;
+                yield return null;
+                ouvertes.UnionWith(porte.ouvre);
+                VerifierLesTrajets(depart, ouvertes);
+                m_Map.Ouvrir(i); // sans effet
+            }
+            Assert.AreEqual(Definition.zones.Length, ouvertes.Count, "Toutes les zones s'ouvrent.");
+        }
 
-            var milieu = m_Map.PositionObjet(Porte);
-            Assert.IsFalse(m_Map.LigneDeVue(milieu + Vector3.left * 1.5f, milieu + Vector3.right * 1.5f));
-            m_Map.Ouvrir(Porte);
-            Assert.IsTrue(m_Map.LigneDeVue(milieu + Vector3.left * 1.5f, milieu + Vector3.right * 1.5f), "La collision part tout de suite.");
-            yield return null;
-            yield return null;
-
+        void VerifierLesTrajets(Vector3 depart, HashSet<string> ouvertes)
+        {
             foreach (var apparition in Definition.apparitions)
             {
-                Assert.IsTrue(m_Map.Trajet(apparition.Monde, depart, out var longueur), $"Porte ouverte, {apparition.Monde}");
-                Assert.That(longueur, Is.InRange(3f, 90f));
+                var ouverte = ouvertes.Contains(apparition.zone);
+                Assert.AreEqual(ouverte, m_Map.Trajet(apparition.Monde, depart, out var longueur), $"{apparition.zone}, {apparition.Monde}");
+                if (ouverte)
+                    Assert.That(longueur, Is.InRange(3f, 90f), $"{apparition.Monde}");
             }
-            m_Map.Ouvrir(Porte); // sans effet
         }
 
         [UnityTest]
@@ -146,7 +164,7 @@ namespace ZombieSurvivor.Tests.PlayMode
         [UnityTest, Timeout(90000)]
         public IEnumerator FouleTraverseLaPorteEtArrive()
         {
-            yield return OuvrirLaPorte();
+            yield return OuvrirLesPortes();
             var departs = Definition.apparitions.Where(a => a.zone == "camp").ToArray();
             var but = new Vector3(18f, -1f, -13f);
             var marcheurs = new List<IMarcheur>();
@@ -192,7 +210,7 @@ namespace ZombieSurvivor.Tests.PlayMode
             }
             Assert.IsTrue(marcheur.CheminCoupe);
 
-            yield return OuvrirLaPorte();
+            yield return OuvrirLesPortes();
             for (var i = 0; i < 30 && marcheur.CheminCoupe; i++)
             {
                 marcheur.Aller(new Vector3(18f, -1f, 0f), 3f);
@@ -209,7 +227,7 @@ namespace ZombieSurvivor.Tests.PlayMode
         [UnityTest, Timeout(120000)]
         public IEnumerator NiSortieNiPerchoir()
         {
-            yield return OuvrirLaPorte();
+            yield return OuvrirLesPortes();
             const float pas = 0.5f;
             const int cote = 110; // de -27,5 à 27,5 m
             const int portee = 4;
@@ -310,7 +328,7 @@ namespace ZombieSurvivor.Tests.PlayMode
                 yield return Charger(true);
                 Assert.IsNotEmpty(NavMesh.CalculateTriangulation().indices);
                 Assert.AreNotEqual(brouillard, RenderSettings.fogDensity);
-                yield return OuvrirLaPorte();
+                yield return OuvrirLesPortes();
                 Object.Destroy(m_Map.gameObject);
                 yield return null;
                 yield return null;

@@ -73,5 +73,43 @@ MonoBehaviour:
   debutRound: {fileID: 8300000, guid: a03357a14edf9d2439231d6970795ab0, type: 3}
   finRound: {fileID: 8300000, guid: a4982a88900a0a34991fffde84ac9db7, type: 3}
   finPartie: {fileID: 8300000, guid: 41826afc94c68ee48a24006d04bdd6fa, type: 3}
+  explosions:
+  - {fileID: 8300000, guid: c660fcb2f62e7f846832762412fd2c21, type: 3}
+  - {fileID: 8300000, guid: 9d842af4897d18c46bb192e8c8b24a3d, type: 3}
+  - {fileID: 8300000, guid: f1df21180e5c59c4993425489dde387a, type: 3}
+  rebonds:
+  - {fileID: 8300000, guid: a05a25922baee0d48b84203cf4414596, type: 3}
+  - {fileID: 8300000, guid: f3d43fa1d7e85304a82c7ec4b013915a, type: 3}
+  obusChute: {fileID: 8300000, guid: 14b74cff1412908419a2b865d431041f, type: 3}
+  mortier: {fileID: 8300000, guid: 6b01cd035434a9843bcb5aae4d6ff763, type: 3}
+  levier: {fileID: 8300000, guid: 4412a0ac8f8fec44b986faccf3e0aa3c, type: 3}
+  caisseOuverture: {fileID: 8300000, guid: cda48161f369a5a4d8cdfa52dc36c1d5, type: 3}
+  caisseTirage: {fileID: 8300000, guid: 8511f96943005ff4f9510c0ed0f587ca, type: 3}
+  caisseArme: {fileID: 8300000, guid: 4607cf2f2a77a1642a0400d431249510, type: 3}
+  caisseDepart: {fileID: 8300000, guid: 1a60a8826e398d145ac4e8d5ddd73fd2, type: 3}
+  pieges:
+  - {fileID: 8300000, guid: ecf7da0f7cd78e14d88897fe9735650b, type: 3}
+  - {fileID: 8300000, guid: e27a22e09b904e34ea6b699a00e91688, type: 3}
+  planches:
+  - {fileID: 8300000, guid: 1fea35f5f0da6fd4aa4203b18b05dae8, type: 3}
+  - {fileID: 8300000, guid: ca0b32bdc22e07847883bf1c294b6a24, type: 3}
+  - {fileID: 8300000, guid: 146559973b6dd584a859e94e90429466, type: 3}
+  planchesArrachees:
+  - {fileID: 8300000, guid: f6fe1f248191e6c42a88b0bee65fc6d2, type: 3}
+  - {fileID: 8300000, guid: 126a733dab6f20b428307a807d4ee017, type: 3}
+  - {fileID: 8300000, guid: 60d2775430f9e27478fdb06ad5020aa1, type: 3}
+  ramasser: {fileID: 8300000, guid: f379c389a43fbb84cb65f2a82888840c, type: 3}
+  fabriquer: {fileID: 8300000, guid: 9160a10063d2806488c7c966141085b7, type: 3}
+  courant: {fileID: 8300000, guid: f35e2d936585a3145a335ad90ffeb134, type: 3}
+  forge: {fileID: 8300000, guid: 66766ced9aa88fb4e97b9ba93b73f6c1, type: 3}
+  cable: {fileID: 8300000, guid: 755a56c0a87b1d34e88634f5f83abf4c, type: 3}
+  atout: {fileID: 8300000, guid: f1e409fad65319c46968e8e74e4c6c23, type: 3}
+  bonus: {fileID: 8300000, guid: 0dd766439d5ffb945b099fd78c4f1501, type: 3}
+  defiReussi: {fileID: 8300000, guid: f59a02405f921244dae79654742ef1c1, type: 3}
+  defiManque: {fileID: 8300000, guid: e94861e3f48ba404ca6004da8c39d3f1, type: 3}
+  marchand: {fileID: 8300000, guid: 0fb52fc6c4934aa4e80ac9324866df88, type: 3}
+  repere: {fileID: 8300000, guid: a565d417b4cea7942b4564a3d0146e40, type: 3}
+  brume: {fileID: 8300000, guid: 9981c2c5ee75fdd40a7ceb62ad8bb682, type: 3}
+  alerte: {fileID: 8300000, guid: c014f1f07450f73498c86e201ec6e9e0, type: 3}
   porte: {fileID: 8300000, guid: 87116ca717209d34389027ec5fd440b2, type: 3}
   ambiance: {fileID: 8300000, guid: 053556f7ced4ca74aa801e83d880fec3, type: 3}

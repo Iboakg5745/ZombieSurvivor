@@ -15,7 +15,14 @@ namespace ZombieSurvivor.Partie
         Utiliser,
         Reanimer,
         Jeter,
-        Ramasser
+        Ramasser,
+
+        /// <summary>Lance une grenade ou un équipement.</summary>
+        Lancer,
+
+        /// <summary>Donne des points à un joueur.</summary>
+        Donner,
+        Marquer
     }
 
     /// <summary>Messages du serveur vers un joueur. Premier octet de chaque message.</summary>
@@ -36,7 +43,17 @@ namespace ZombieSurvivor.Partie
 
         /// <summary>Une chose est tombée au sol, puis n'y est plus.</summary>
         SolPose,
-        SolRetire
+        SolRetire,
+
+        /// <summary>Courant, bonus, défi et brouillard.</summary>
+        Monde,
+        Annonce,
+
+        /// <summary>Un projectile part, puis explose ou disparaît.</summary>
+        Projectile,
+        Explosion,
+        ProjectileRetire,
+        Marque
     }
 
     /// <summary>Réponse à une demande d'achat ou d'utilisation.</summary>
@@ -50,7 +67,26 @@ namespace ZombieSurvivor.Partie
         Impossible,
 
         /// <summary>Un autre joueur a été plus rapide, ou la chose a disparu.</summary>
-        DejaPris
+        DejaPris,
+
+        /// <summary>Porte qu'aucun achat n'ouvre.</summary>
+        Verrouille,
+        SansCourant,
+
+        /// <summary>L'arme de la caisse est à celui qui a payé.</summary>
+        PasAToi,
+        DejaPossede,
+        TropDAtouts,
+        MainVide,
+        NiveauMaximal,
+
+        /// <summary>Piège ou mortier en marche, ou qui se recharge.</summary>
+        PasPret,
+        PiecesManquantes,
+        ProchainRound,
+
+        /// <summary>Le mortier ne voit aucun ennemi loin des joueurs.</summary>
+        SansCible
     }
 
     public enum PhaseRound : byte
@@ -95,7 +131,7 @@ namespace ZombieSurvivor.Partie
     public sealed class DemandeConnexion
     {
         /// <summary>À augmenter à chaque changement des messages.</summary>
-        public const int Protocole = 2;
+        public const int Protocole = 3;
         public const int PseudoMaximum = 20;
 
         public string Version;

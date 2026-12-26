@@ -447,7 +447,7 @@ namespace ZombieSurvivor.Tests.PlayMode
             Vr.Placer(new Vector3(-1.5f, 0f, 0f), -90f);
             m_Banc.Attendre(0.3f);
             m_Banc.Aller(m_Banc.Droite, MapDeTest.PlaceArme + Vector3.right * 0.1f, Quaternion.Euler(0f, -90f, 0f));
-            Assert.AreEqual(TypeInteraction.ArmeMurale, Vr.Interaction.Type);
+            Assert.AreEqual(ActionObjet.AcheterArme, Vr.Interaction.Offre.Action);
             Assert.AreEqual(-1, Vr.Emplacement, "Rien sans serrer.");
             m_Banc.Serrer(m_Banc.Droite);
             m_Banc.Attendre(0.2f);
@@ -463,10 +463,10 @@ namespace ZombieSurvivor.Tests.PlayMode
             m_Banc.Attendre(0.3f);
             m_Banc.Serrer(m_Banc.Gauche);
             m_Banc.Attendre(0.2f);
-            Assert.IsFalse(m_Banc.Client.EstUtilise(MapDeTest.Porte), "Main le long du corps.");
+            Assert.IsFalse((m_Banc.Client.Monde.Objets[MapDeTest.Porte].Etat == EtatObjet.Fait), "Main le long du corps.");
             m_Banc.Saisir(m_Banc.Gauche, new Vector3(2.1f, 1.3f, 0f));
             m_Banc.Attendre(0.2f);
-            Assert.IsTrue(m_Banc.Client.EstUtilise(MapDeTest.Porte));
+            Assert.IsTrue((m_Banc.Client.Monde.Objets[MapDeTest.Porte].Etat == EtatObjet.Fait));
         }
 
         [Test]

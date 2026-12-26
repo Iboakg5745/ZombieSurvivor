@@ -17,11 +17,12 @@ namespace ZombieSurvivor.Interface
         [SerializeField] MaitreDuJeu m_Jeu;
 
         VisualElement m_Racine, m_BlocArme, m_BlocJoueur, m_LigneAide, m_ZoneReanimation, m_PleinReanimation, m_PleinVie;
-        VisualElement m_ZoneSituation, m_Salon, m_ActionSalon, m_Scores, m_AideRecharger;
+        VisualElement m_ZoneSituation, m_Salon, m_ActionSalon, m_Scores, m_AideRecharger, m_LigneGrenades, m_LigneEquipement;
         Label m_Points, m_Vie, m_Chargees, m_Reserve, m_Arme, m_Round, m_Restants, m_Annonce, m_SousAnnonce;
         Label m_TexteAide, m_PrixAide, m_Refus, m_TexteReanimation, m_TitreSituation, m_TexteSituation;
         Label m_TitreSalon, m_TexteSalon, m_JoueursSalon, m_TexteRecharger;
-        IconeCommande m_IconeAide, m_IconeRecharger;
+        Label m_Grenades, m_Equipement, m_Atouts, m_Bonus, m_Defi;
+        IconeCommande m_IconeAide, m_IconeRecharger, m_IconeGrenade, m_IconeEquipement;
         BordsRouges m_Bords;
         Viseur m_Viseur;
         NomsAllies m_Noms;
@@ -59,6 +60,15 @@ namespace ZombieSurvivor.Interface
             m_Scores.Add(m_Tableau = new TableauJoueurs());
             m_AideRecharger = m_Racine.Q("aideRecharger");
             m_AideRecharger.Insert(0, m_IconeRecharger = new IconeCommande());
+            m_LigneGrenades = m_Racine.Q("ligneGrenades");
+            m_LigneGrenades.Insert(0, m_IconeGrenade = new IconeCommande());
+            m_LigneEquipement = m_Racine.Q("ligneEquipement");
+            m_LigneEquipement.Insert(0, m_IconeEquipement = new IconeCommande());
+            m_Grenades = m_Racine.Q<Label>("grenades");
+            m_Equipement = m_Racine.Q<Label>("equipement");
+            m_Atouts = m_Racine.Q<Label>("atouts");
+            m_Bonus = m_Racine.Q<Label>("bonus");
+            m_Defi = m_Racine.Q<Label>("defi");
             m_Points = m_Racine.Q<Label>("points");
             m_Vie = m_Racine.Q<Label>("vie");
             m_Chargees = m_Racine.Q<Label>("chargees");
@@ -147,6 +157,11 @@ namespace ZombieSurvivor.Interface
             m_Reserve.text = infos.Reserve;
             m_Chargees.EnableInClassList("munitions__chargees--peu", infos.PeuChargee);
             MontrerRechargement(infos);
+            MontrerPorte(m_LigneGrenades, m_IconeGrenade, Commandes.NomGrenade, m_Grenades, fini ? string.Empty : infos.Grenades);
+            MontrerPorte(m_LigneEquipement, m_IconeEquipement, Commandes.NomEquipement, m_Equipement, fini ? string.Empty : infos.Equipement);
+            Ecrire(m_Atouts, infos.Atouts);
+            Ecrire(m_Bonus, fini ? string.Empty : infos.Bonus);
+            Ecrire(m_Defi, fini ? string.Empty : infos.Defi);
             MontrerAide(infos, fini);
 
             Voir(m_ZoneSituation, infos.Situation.Length > 0);
@@ -188,6 +203,17 @@ namespace ZombieSurvivor.Interface
             if (commande != null)
                 m_IconeRecharger.Montrer(commande);
             m_TexteRecharger.text = infos.SansMunitions ? "Plus de munitions" : "Recharger";
+        }
+
+        /// <summary>Ce que le joueur porte, avec la touche pour s'en servir.</summary>
+        void MontrerPorte(VisualElement ligne, IconeCommande icone, string nom, Label texte, string valeur)
+        {
+            Voir(ligne, valeur.Length > 0);
+            if (valeur.Length == 0)
+                return;
+            texte.text = valeur;
+            if (m_Jeu.Commandes.Trouver(nom) is { } commande)
+                icone.Montrer(commande);
         }
 
         void MontrerAide(InfosPartie infos, bool fini)
@@ -255,6 +281,13 @@ namespace ZombieSurvivor.Interface
         void MontrerCoup(int degats, Vector3 direction) => m_Viseur.Blesser(direction);
 
         static void Voir(VisualElement element, bool visible) => element.EnableInClassList("cache", !visible);
+
+        /// <summary>Un texte vide ne prend pas de place.</summary>
+        static void Ecrire(Label label, string texte)
+        {
+            label.text = texte;
+            Voir(label, texte.Length > 0);
+        }
 
         /// <summary>Largeur par échelle : la mise en page n'est pas refaite.</summary>
         static void Remplir(VisualElement jauge, float part) => jauge.style.scale = new Scale(new Vector3(Mathf.Clamp01(part), 1f, 1f));

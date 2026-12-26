@@ -34,6 +34,8 @@ namespace ZombieSurvivor.Joueur
         public const string NomUtiliser = "Utiliser, acheter, réanimer";
         public const string NomRecharger = "Recharger";
         public const string NomScores = "Tableau des scores";
+        public const string NomGrenade = "Lancer une grenade";
+        public const string NomEquipement = "Poser l'équipement";
 
         readonly InputActionMap m_Carte = new("Jeu");
         readonly List<CommandeReglable> m_Reglables = new();
@@ -50,6 +52,9 @@ namespace ZombieSurvivor.Joueur
         readonly InputAction m_Utiliser;
         readonly InputAction m_Couteau;
         readonly InputAction m_Jeter;
+        readonly InputAction m_Grenade;
+        readonly InputAction m_Equipement;
+        readonly InputAction m_Marquer;
         readonly InputAction m_ArmeSuivante;
         readonly InputAction[] m_Armes = new InputAction[3];
         bool m_CourseManette;
@@ -88,6 +93,9 @@ namespace ZombieSurvivor.Joueur
             m_Accroupir = Bouton("S'accroupir", "<Keyboard>/leftCtrl", "<Gamepad>/buttonEast");
             m_ArmeSuivante = Bouton("Arme suivante", "<Keyboard>/q", "<Gamepad>/buttonNorth");
             m_Jeter = Bouton("Jeter l'arme", "<Keyboard>/x", "<Gamepad>/dpad/down");
+            m_Grenade = Bouton(NomGrenade, "<Keyboard>/g", "<Gamepad>/leftShoulder");
+            m_Equipement = Bouton(NomEquipement, "<Keyboard>/t", "<Gamepad>/dpad/left");
+            m_Marquer = Bouton("Marquer un endroit", "<Mouse>/middleButton", "<Gamepad>/dpad/up");
             m_Armes[0] = Bouton("Première arme", "<Keyboard>/1");
             m_Armes[1] = Bouton("Deuxième arme", "<Keyboard>/2");
             m_Armes[2] = Bouton("Troisième arme", "<Keyboard>/3");
@@ -128,6 +136,9 @@ namespace ZombieSurvivor.Joueur
                 Recharger = m_Recharger.WasPressedThisFrame(),
                 Couteau = m_Couteau.WasPressedThisFrame(),
                 Jeter = m_Jeter.WasPressedThisFrame(),
+                Grenade = m_Grenade.WasPressedThisFrame(),
+                Equipement = m_Equipement.WasPressedThisFrame(),
+                Marquer = m_Marquer.WasPressedThisFrame(),
                 Utiliser = m_Utiliser.IsPressed(),
                 DebutUtiliser = m_Utiliser.WasPressedThisFrame(),
                 Arme = Array.FindIndex(m_Armes, a => a.WasPressedThisFrame()),

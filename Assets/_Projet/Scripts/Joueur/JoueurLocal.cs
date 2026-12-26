@@ -1,5 +1,6 @@
 using UnityEngine;
 using ZombieSurvivor.Coeur;
+using ZombieSurvivor.Maps;
 using ZombieSurvivor.Partie;
 
 namespace ZombieSurvivor.Joueur
@@ -10,6 +11,8 @@ namespace ZombieSurvivor.Joueur
     /// </summary>
     public abstract class JoueurLocal : MonoBehaviour
     {
+        const float k_PorteeSouffle = 18f;
+
         protected MondePartie Monde { get; private set; }
         protected OrigineJoueur Origine { get; private set; }
         protected ReglagesJoueur Reglages => Monde.Contenu.joueur;
@@ -80,13 +83,48 @@ namespace ZombieSurvivor.Joueur
         public virtual void Blesser(int degats, Vector3 direction) =>
             Monde.Sons.Jouer(Monde.Contenu.sons.blessures, Pieds + Vector3.up * 1.4f, 0.8f);
 
+        /// <summary>Une explosion vient de se produire ici : plus elle est proche, plus le joueur la sent.</summary>
+        public void Ebranler(Vector3 centre)
+        {
+            var force = 1f - Vector3.Distance(centre, Pieds) / k_PorteeSouffle;
+            if (force > 0f)
+                Trembler(force);
+        }
+
+        /// <param name="force">De 0 à 1.</param>
+        protected abstract void Trembler(float force);
+
         /// <summary>Une arme vient d'être achetée ou ramassée : la prendre en main.</summary>
         protected abstract void Prendre(int emplacement);
 
+        /// <summary>Une tyrolienne emmène le joueur jusqu'à ce point.</summary>
+        protected abstract void Glisser(Vector3 arrivee, float lacet);
+
+        /// <summary>Vitesse d'un lancer, selon la chose lancée. Une mine se pose devant soi, une grenade part loin.</summary>
+        protected static float VitesseLancer(GenreProjectile genre) => genre switch
+        {
+            GenreProjectile.Grenade => 14f,
+            GenreProjectile.Leurre => 9f,
+            _ => 3.5f
+        };
+
+        /// <summary>Équipement porté, sous la forme qu'il prend une fois lancé. Null si le joueur n'en a pas.</summary>
+        protected GenreProjectile? EquipementPorte => Monde.Client.Moi.Equipement switch
+        {
+            GenreEquipement.Leurre => GenreProjectile.Leurre,
+            GenreEquipement.Mine => GenreProjectile.Mine,
+            _ => null
+        };
+
         void Repondre(ReponseServeur reponse, int objet, int emplacement)
         {
-            if (reponse == ReponseServeur.Accepte && emplacement >= 0)
+            if (reponse != ReponseServeur.Accepte)
+                return;
+            if (emplacement >= 0)
                 Prendre(emplacement);
+            var definition = objet >= 0 ? Monde.Map.Definition.objets[objet] : null;
+            if (definition?.type == ObjetMap.Tyrolienne)
+                Glisser(definition.arrivee.Monde, definition.arrivee.rotation);
         }
     }
 }

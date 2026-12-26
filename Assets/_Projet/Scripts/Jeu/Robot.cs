@@ -9,8 +9,8 @@ using ZombieSurvivor.Partie;
 namespace ZombieSurvivor.Jeu
 {
     /// <summary>
-    /// Joue à la place de quelqu'un, pour les essais automatiques : vise, tire, recharge, achète, ouvre, jette, ramasse,
-    /// réanime, recule.
+    /// Joue à la place de quelqu'un, pour les essais automatiques : vise, tire, recharge, lance des grenades, se sert des
+    /// machines de la map, jette et ramasse des armes, partage ses points, réanime, recule.
     /// Il remplace seulement le clavier : ce qu'il réussit passe par le même chemin que les actions d'un vrai joueur.
     /// </summary>
     public sealed class Robot
@@ -24,6 +24,15 @@ namespace ZombieSurvivor.Jeu
 
         /// <summary>Un robot jette une de ses armes de temps en temps, en secondes : les autres la ramassent.</summary>
         static readonly Vector2 k_EntreDeuxJets = new(12f, 35f);
+        static readonly Vector2 k_EntreDeuxLancers = new(4f, 9f);
+        static readonly Vector2 k_EntreDeuxReperes = new(8f, 25f);
+        static readonly Vector2 k_EntreDeuxDons = new(15f, 40f);
+
+        /// <summary>Distances d'un lancer utile et sans danger, et rayon d'un groupe qui en vaut la peine.</summary>
+        static readonly Vector2 k_DistancesLancer = new(6.5f, 18f);
+        const float k_RayonGroupe = 3.5f;
+        const float k_DureeDon = 1.5f;
+        const int k_PointsGardes = 2000;
 
         readonly MondePartie m_Monde;
         readonly JoueurPlat m_Joueur;
@@ -35,6 +44,10 @@ namespace ZombieSurvivor.Jeu
         Vector3 m_Etape;
         float m_FinBut;
         float m_ProchainJet;
+        float m_ProchainLancer;
+        float m_ProchainRepere;
+        float m_ProchainDon;
+        float m_FinDon;
         bool m_Appuye;
 
         /// <param name="combat">Faux : il se promène sans se battre, pour garder un maximum d'ennemis en vie.</param>
@@ -43,8 +56,11 @@ namespace ZombieSurvivor.Jeu
             m_Monde = monde;
             m_Joueur = joueur;
             m_Combat = combat;
-            m_ProchainJet = Time.time + Random.Range(k_EntreDeuxJets.x, k_EntreDeuxJets.y);
+            m_ProchainJet = Dans(k_EntreDeuxJets);
+            m_ProchainRepere = Dans(k_EntreDeuxReperes);
         }
+
+        static float Dans(Vector2 secondes) => Time.time + Random.Range(secondes.x, secondes.y);
 
         public EntreesJoueur Decider()
         {
@@ -56,6 +72,11 @@ namespace ZombieSurvivor.Jeu
             var dt = Time.deltaTime;
             var cible = PlusProche(out var distance, out var point);
             var debout = moi.Situation == SituationJoueur.Debout;
+            if (Time.time > m_ProchainRepere)
+            {
+                m_ProchainRepere = Dans(k_EntreDeuxReperes);
+                entrees.Marquer = true;
+            }
             var regard = point;
             if (debout && Blesse(out var allie) && (cible < 0 || distance > k_DistancePeur))
             {
@@ -78,12 +99,36 @@ namespace ZombieSurvivor.Jeu
             }
 
             var ecart = Regarder(ref entrees, regard, dt);
+            if (debout && ecart < 15f)
+                Lancer(ref entrees, moi, distance, point);
             entrees.Viser = distance > 6f;
             entrees.Couteau = distance < k_DistanceCouteau && ecart < 20f;
             // La détente d'une arme à répétition doit être relâchée entre deux tirs.
             m_Appuye = !m_Appuye && ecart < Mathf.Rad2Deg * Mathf.Atan2(0.12f, distance);
             entrees.Tirer = entrees.DebutTir = m_Appuye;
             return entrees;
+        }
+
+        /// <summary>Une grenade dans un groupe, sinon ce qu'il porte d'autre.</summary>
+        void Lancer(ref EntreesJoueur entrees, FicheJoueur moi, float distance, Vector3 cible)
+        {
+            if (Time.time < m_ProchainLancer || distance < k_DistancesLancer.x || distance > k_DistancesLancer.y)
+                return;
+            entrees.Grenade = moi.Grenades > 0 && Groupe(cible) > 1;
+            entrees.Equipement = !entrees.Grenade && moi.NombreEquipement > 0;
+            if (entrees.Grenade || entrees.Equipement)
+                m_ProchainLancer = Dans(k_EntreDeuxLancers);
+        }
+
+        int Groupe(Vector3 centre)
+        {
+            var nombre = 0;
+            for (var id = 0; id < SimulationEnnemis.Places; id++)
+            {
+                if (m_Monde.Ennemis.Position(id, out var pieds) && (pieds - centre).sqrMagnitude < k_RayonGroupe * k_RayonGroupe)
+                    nombre++;
+            }
+            return nombre;
         }
 
         /// <summary>Ennemi visible le plus proche, ou -1.</summary>
@@ -127,13 +172,28 @@ namespace ZombieSurvivor.Jeu
         void Explorer(ref EntreesJoueur entrees, FicheJoueur moi, bool ennemi)
         {
             var interaction = m_Joueur.Interaction;
-            if (interaction.Type is TypeInteraction.Porte or TypeInteraction.ArmeMurale && interaction.Prix <= moi.Points
-                && Utile(interaction.Numero, moi) && !ennemi
+            if (interaction.Type == TypeInteraction.Objet && interaction.Offre.Possible && Utile(interaction.Offre, moi) && !ennemi
                 || interaction.Type == TypeInteraction.ArmeAuSol && !interaction.Echange)
-                entrees.Utiliser = entrees.DebutUtiliser = Random.value < 0.05f; // pas à chaque image : la réponse met du temps
+            {
+                entrees.Utiliser = true;
+                entrees.DebutUtiliser = Random.value < 0.05f; // pas à chaque image : la réponse met du temps
+                if (interaction.Offre.Maintien > 0f)
+                    return; // il reste devant jusqu'au bout
+            }
+            else if (interaction.Type == TypeInteraction.Donner && moi.Points > k_PointsGardes && !ennemi
+                && (Time.time < m_FinDon || Time.time > m_ProchainDon))
+            {
+                if (Time.time > m_FinDon)
+                {
+                    m_FinDon = Time.time + k_DureeDon;
+                    m_ProchainDon = Dans(k_EntreDeuxDons);
+                }
+                entrees.Utiliser = true;
+                return;
+            }
             if (Time.time > m_ProchainJet && !ennemi)
             {
-                m_ProchainJet = Time.time + Random.Range(k_EntreDeuxJets.x, k_EntreDeuxJets.y);
+                m_ProchainJet = Dans(k_EntreDeuxJets);
                 entrees.Jeter = moi.EmplacementLibre() < 0;
             }
 
@@ -152,29 +212,26 @@ namespace ZombieSurvivor.Jeu
                 m_But = auSol[Random.Range(0, auSol.Count)].Position;
                 return;
             }
-            var objet = Random.Range(0, map.objets.Length);
-            if (map.objets.Length > 0 && Prix(objet) <= moi.Points && Utile(objet, moi))
+            m_But = map.departs[Random.Range(0, map.departs.Length)].Monde;
+            for (var essai = 0; essai < 12 && map.objets.Length > 0; essai++)
+            {
+                var objet = Random.Range(0, map.objets.Length);
+                var offre = m_Monde.Offres.Lire(objet, moi, m_Joueur.Emplacement, m_Monde.Client.Round.Numero);
+                if (!offre.Possible || !Utile(offre, moi) || !Accessible(m_Monde.Map.PositionObjet(objet)))
+                    continue;
                 m_But = m_Monde.Map.PositionObjet(objet);
-            else
-                m_But = map.departs[Random.Range(0, map.departs.Length)].Monde;
+                return;
+            }
         }
 
-        int Prix(int objet)
-        {
-            var definition = m_Monde.Map.Definition.objets[objet];
-            return definition.prix > 0 || definition.type == ObjetMap.Porte
-                ? definition.prix
-                : m_Monde.Contenu.armes[m_Monde.Contenu.armes.Numero(definition.arme)].prix;
-        }
+        /// <summary>Aucune porte fermée sur le chemin. Un invité n'a pas de NavMesh : il essaie quand même.</summary>
+        bool Accessible(Vector3 but) =>
+            !NavMesh.SamplePosition(m_Joueur.Pieds, out var ici, 2f, m_Filtre) || !NavMesh.SamplePosition(but, out var labas, 3f, m_Filtre)
+            || NavMesh.CalculatePath(ici.position, labas.position, m_Filtre, m_Chemin) && m_Chemin.status == NavMeshPathStatus.PathComplete;
 
-        bool Utile(int objet, FicheJoueur moi)
-        {
-            var definition = m_Monde.Map.Definition.objets[objet];
-            if (definition.type == ObjetMap.Porte)
-                return !m_Monde.Client.EstUtilise(objet);
-            var emplacement = moi.EmplacementDe(m_Monde.Contenu.armes.Numero(definition.arme));
-            return emplacement < 0 || moi.Armes[emplacement].Reserve < 10;
-        }
+        /// <summary>Il achète tout ce qui est permis, sauf des munitions dont il n'a pas besoin.</summary>
+        static bool Utile(in Offre offre, FicheJoueur moi) =>
+            offre.Action != ActionObjet.AcheterMunitions || moi.Armes[moi.EmplacementDe(offre.Valeur)].Reserve < 10;
 
         bool Chargee()
         {

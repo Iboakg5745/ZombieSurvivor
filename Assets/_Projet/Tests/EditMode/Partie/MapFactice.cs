@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using ZombieSurvivor.Maps;
@@ -43,13 +44,17 @@ namespace ZombieSurvivor.Tests.EditMode
 
         static PointMap Point(float x, float z, string zone = null) => new() { x = x, z = z, zone = zone };
 
-        public Vector3 PositionObjet(int objet) => new(0f, 1.2f, objet);
+        /// <summary>Tous à portée de quelqu'un qui se tient près du centre.</summary>
+        public Vector3 PositionObjet(int objet) => new(0f, 1.2f, Mathf.Min(objet, 2));
 
         public Transform AncreObjet(int objet) => null;
 
         public void Ouvrir(int objet) => Ouverts.Add(objet);
 
-        public int ZoneA(Vector3 point) => 0;
+        /// <summary>Zone d'un point. Sans réglage : toujours la première.</summary>
+        public Func<Vector3, int> Zones;
+
+        public int ZoneA(Vector3 point) => Zones?.Invoke(point) ?? 0;
 
         public bool LigneDeVue(Vector3 de, Vector3 vers) => !Rideau || de.z < 5f == vers.z < 5f;
 

@@ -46,6 +46,9 @@ namespace ZombieSurvivor.Editeur.Maps
         /// <summary>Endroit où une flamme brûle.</summary>
         public Vector3? Flamme;
 
+        /// <summary>Parties animées d'une machine, ou null.</summary>
+        public ModeleMachine Machine;
+
         public ModelePiece(string id, string nom, Action<Sculpteur> dessin, params Boite[] collisions)
         {
             Id = id;

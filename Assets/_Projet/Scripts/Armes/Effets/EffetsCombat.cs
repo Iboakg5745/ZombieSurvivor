@@ -4,8 +4,8 @@ using Random = UnityEngine.Random;
 namespace ZombieSurvivor.Armes
 {
     /// <summary>
-    /// Tout ce qui se voit d'un combat : éclairs, fumée, balles, impacts, sang et douilles. Un seul exemplaire suffit
-    /// pour toute la partie. Le nombre d'objets est fixé au départ : rien n'est créé ni détruit pendant le jeu.
+    /// Tout ce qui se voit d'un combat : éclairs, fumée, balles, impacts, explosions, sang et douilles. Un seul exemplaire
+    /// suffit pour toute la partie. Le nombre d'objets est fixé au départ : rien n'est créé ni détruit pendant le jeu.
     /// Purement visuel, aucune règle n'en dépend. Le prefab vient de Tools/Projet/Générer les armes/Effets.
     /// </summary>
     public sealed class EffetsCombat : MonoBehaviour
@@ -43,7 +43,9 @@ namespace ZombieSurvivor.Armes
 
         Transform[] m_PlacesLumiere; // gardées d'avance : la première lecture de « transform » alloue
         float[] m_ResteLumiere;
+        float[] m_DureeLumiere;
         float[] m_ForceLumiere;
+        float m_PorteeTir;
         Transform[] m_Canons;
         Pose[] m_PosesCanons;
         ParticleSystem.Particle[] m_Particules;
@@ -52,7 +54,9 @@ namespace ZombieSurvivor.Armes
         void Awake()
         {
             m_ResteLumiere = new float[m_Lumieres.Length];
+            m_DureeLumiere = new float[m_Lumieres.Length];
             m_ForceLumiere = new float[m_Lumieres.Length];
+            m_PorteeTir = m_Lumieres.Length > 0 ? m_Lumieres[0].range : 0f;
             m_PlacesLumiere = new Transform[m_Lumieres.Length];
             m_Canons = new Transform[m_Lumieres.Length];
             m_PosesCanons = new Pose[m_Lumieres.Length];
@@ -71,7 +75,7 @@ namespace ZombieSurvivor.Armes
                 if (m_ResteLumiere[i] <= 0f)
                     continue;
                 m_ResteLumiere[i] -= Time.deltaTime;
-                var part = Mathf.Max(0f, m_ResteLumiere[i] / k_DureeLumiere);
+                var part = Mathf.Max(0f, m_ResteLumiere[i] / m_DureeLumiere[i]);
                 m_Lumieres[i].intensity = m_ForceLumiere[i] * part * part;
                 m_Lumieres[i].enabled = part > 0f;
             }
@@ -133,7 +137,7 @@ namespace ZombieSurvivor.Armes
                     Random.Range(0.07f, 0.13f) * taille, Random.Range(0.8f, 1.5f), Random.Range(0f, 360f));
 
             Trainee(bouche, direction, distance);
-            Eclairer(canon, bouche + direction * 0.12f, fusil ? m_IntensiteFusil : m_IntensitePistolet);
+            Eclairer(canon, bouche + direction * 0.12f, fusil ? m_IntensiteFusil : m_IntensitePistolet, m_PorteeTir, k_DureeLumiere);
         }
 
         /// <summary>Balle dans un mur ou dans le sol : poussière, fragments et trou.</summary>
@@ -177,6 +181,76 @@ namespace ZombieSurvivor.Armes
             }
         }
 
+        /// <summary>Éclair, gerbe de terre, éclats et fumée.</summary>
+        /// <param name="taille">1 pour une grenade.</param>
+        public void Exploser(Vector3 centre, float taille)
+        {
+            var haut = centre + Vector3.up * (0.35f * taille);
+            Emettre(m_Eclairs, haut, Vector3.zero, 3.4f * taille, 0.07f, Random.Range(0f, 360f));
+            for (var i = 0; i < 5; i++)
+                Emettre(m_Eclairs, haut + Hasard(0.5f * taille), Vector3.up * Random.Range(1f, 4f) + Hasard(2f),
+                    Random.Range(0.9f, 1.7f) * taille, Random.Range(0.10f, 0.22f), Random.Range(0f, 360f));
+            for (var i = 0; i < 9; i++)
+                Emettre(m_Fumee, haut + Hasard(0.6f * taille), (Vector3.up * Random.Range(1.5f, 5f) + Hasard(3.2f)) * taille,
+                    Random.Range(0.35f, 0.6f) * taille, Random.Range(1.4f, 2.8f), Random.Range(0f, 360f));
+            for (var i = 0; i < 14; i++)
+            {
+                // Une couronne de poussière part au ras du sol.
+                var angle = i * Mathf.PI / 7f + Random.Range(-0.2f, 0.2f);
+                var sens = new Vector3(Mathf.Cos(angle), Random.Range(0.1f, 0.9f), Mathf.Sin(angle));
+                Emettre(m_Poussiere, centre + sens * 0.4f, sens * (Random.Range(3f, 8f) * taille), Random.Range(0.25f, 0.45f) * taille,
+                    Random.Range(0.9f, 1.8f), Random.Range(0f, 360f));
+            }
+            for (var i = 0; i < 26; i++)
+                Emettre(m_Eclats, haut, Vector3.up * Random.Range(2.5f, 8f) + Hasard(4.5f), Random.Range(0.03f, 0.09f),
+                    Random.Range(0.8f, 1.5f), Random.Range(0f, 360f));
+            for (var i = 0; i < 18; i++)
+                Emettre(m_Etincelles, haut, Vector3.up * Random.Range(1f, 5f) + Hasard(9f), Random.Range(0.015f, 0.03f), Random.Range(0.25f, 0.6f), 0f);
+            Eclairer(null, haut + Vector3.up * 0.5f, 26f * taille, 16f * taille, 0.22f);
+        }
+
+        /// <summary>Coup qui part d'un tube fixe : mortier, fusil d'un leurre.</summary>
+        /// <param name="taille">1 pour un canon.</param>
+        public void Souffle(Vector3 bouche, Vector3 direction, float taille)
+        {
+            Emettre(m_Eclairs, bouche + direction * (0.1f * taille), Vector3.zero, Random.Range(0.9f, 1.2f) * taille, Random.Range(0.04f, 0.06f), Random.Range(0f, 360f));
+            Emettre(m_Flammes, bouche, direction, Random.Range(0.4f, 0.5f) * taille, Random.Range(0.04f, 0.06f), 0f);
+            for (var i = 1; i <= 4; i++)
+                Emettre(m_Fumee, bouche + direction * (0.15f * i * taille), direction * (Random.Range(1f, 3.5f) * taille) + Hasard(0.5f * taille),
+                    Random.Range(0.2f, 0.35f) * taille, Random.Range(1f, 1.8f), Random.Range(0f, 360f));
+            Eclairer(null, bouche + direction * 0.3f, 16f * taille, m_PorteeTir, k_DureeLumiere);
+        }
+
+        /// <summary>Une bouffée qui s'élève : mèche, fusée.</summary>
+        public void Fumer(Vector3 position, float taille) => Emettre(m_Fumee, position, Vector3.up * 0.3f + Hasard(0.15f), taille,
+            Random.Range(0.6f, 1.1f), Random.Range(0f, 360f));
+
+        /// <summary>Quelque chose apparaît ou disparaît ici.</summary>
+        public void Nuage(Vector3 position, float taille)
+        {
+            for (var i = 0; i < 8; i++)
+                Emettre(m_Fumee, position + Hasard(0.4f * taille), Vector3.up * 0.6f + Hasard(1.2f * taille), Random.Range(0.2f, 0.35f) * taille,
+                    Random.Range(1f, 1.8f), Random.Range(0f, 360f));
+        }
+
+        /// <summary>Planche arrachée : éclats de bois et poussière.</summary>
+        public void Briser(Vector3 position)
+        {
+            for (var i = 0; i < 10; i++)
+                Emettre(m_Eclats, position + Hasard(0.35f), Vector3.up * Random.Range(0.2f, 1.6f) + Hasard(2.2f), Random.Range(0.02f, 0.06f),
+                    Random.Range(0.5f, 0.9f), Random.Range(0f, 360f));
+            for (var i = 0; i < 3; i++)
+                Emettre(m_Poussiere, position + Hasard(0.3f), Hasard(0.7f), Random.Range(0.08f, 0.15f), Random.Range(0.5f, 1f), Random.Range(0f, 360f));
+        }
+
+        /// <summary>Étincelles d'un arc électrique ou d'un coup de marteau, avec leur lueur.</summary>
+        public void Etinceler(Vector3 position, int nombre)
+        {
+            for (var i = 0; i < nombre; i++)
+                Emettre(m_Etincelles, position, Vector3.up * Random.Range(0.3f, 2f) + Hasard(2.6f), Random.Range(0.008f, 0.016f), Random.Range(0.15f, 0.4f), 0f);
+            Eclairer(null, position, 2.5f, 5f, 0.05f);
+        }
+
         /// <summary>Jette l'étui tiré hors de l'arme. Sans effet si le modèle n'en a pas.</summary>
         public void Douille(ModeleArme modele, Vector3 vitesseDuTireur) => m_Douilles.Ejecter(modele, vitesseDuTireur);
 
@@ -211,17 +285,20 @@ namespace ZombieSurvivor.Armes
             Emettre(m_Trainees, bouche + direction * longueur, direction * vitesse, 0.022f, (distance - longueur) / vitesse, 0f);
         }
 
-        void Eclairer(Transform canon, Vector3 position, float force)
+        /// <param name="canon">Canon que la lumière suit, ou null si elle reste en place.</param>
+        void Eclairer(Transform canon, Vector3 position, float force, float portee, float duree)
         {
             if (m_Lumieres.Length == 0)
                 return;
             var i = m_ProchaineLumiere;
             m_ProchaineLumiere = (i + 1) % m_Lumieres.Length;
-            m_ResteLumiere[i] = k_DureeLumiere;
+            m_ResteLumiere[i] = m_DureeLumiere[i] = duree;
             m_ForceLumiere[i] = force;
             m_Canons[i] = canon;
-            m_PosesCanons[i] = new Pose(canon.position, canon.rotation);
+            if (canon != null)
+                m_PosesCanons[i] = new Pose(canon.position, canon.rotation);
             m_PlacesLumiere[i].position = position;
+            m_Lumieres[i].range = portee;
             m_Lumieres[i].intensity = force;
             m_Lumieres[i].enabled = true;
         }

@@ -274,27 +274,27 @@ namespace ZombieSurvivor.Tests.PlayMode
             m_Menus.Options.Choisir(1);
             yield return null;
 
-            yield return ChangerTouche(Commandes.NomRecharger, Key.T);
-            StringAssert.EndsWith("/t", Ligne(Commandes.NomRecharger).Commande.Action.bindings[0].effectivePath);
+            yield return ChangerTouche(Commandes.NomRecharger, Key.K);
+            StringAssert.EndsWith("/k", Ligne(Commandes.NomRecharger).Commande.Action.bindings[0].effectivePath);
             Assert.IsEmpty(Conflit(Commandes.NomRecharger));
 
-            InputSystem.QueueStateEvent(m_Clavier, new KeyboardState(Key.T));
+            InputSystem.QueueStateEvent(m_Clavier, new KeyboardState(Key.K));
             yield return null;
             Assert.IsTrue(m_Jeu.Commandes.Lire(m_Jeu.Options, 0.01f).Recharger);
             InputSystem.QueueStateEvent(m_Clavier, new KeyboardState());
             yield return null;
 
-            yield return ChangerTouche(Commandes.NomUtiliser, Key.T);
+            yield return ChangerTouche(Commandes.NomUtiliser, Key.K);
             StringAssert.Contains(Commandes.NomRecharger, Conflit(Commandes.NomUtiliser));
             StringAssert.Contains(Commandes.NomUtiliser, Conflit(Commandes.NomRecharger));
 
             yield return ChangerTouche(Commandes.NomUtiliser, Key.Escape);
-            StringAssert.EndsWith("/t", Ligne(Commandes.NomUtiliser).Commande.Action.bindings[0].effectivePath, "Échap annule.");
+            StringAssert.EndsWith("/k", Ligne(Commandes.NomUtiliser).Commande.Action.bindings[0].effectivePath, "Échap annule.");
             Assert.IsInstanceOf<EcranOptions>(m_Menus.Actuel, "Échap n'a pas fermé les options.");
 
             m_Menus.Options.Retour();
             using var autres = new Commandes(JsonUtility.FromJson<OptionsJeu>(File.ReadAllText(m_FichierOptions)));
-            StringAssert.EndsWith("/t", autres.Trouver(Commandes.NomRecharger).Action.bindings[0].effectivePath);
+            StringAssert.EndsWith("/k", autres.Trouver(Commandes.NomRecharger).Action.bindings[0].effectivePath);
         }
 
         [UnityTest]

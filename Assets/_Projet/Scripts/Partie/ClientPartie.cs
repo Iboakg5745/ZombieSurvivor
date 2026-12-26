@@ -46,7 +46,6 @@ namespace ZombieSurvivor.Partie
         readonly List<FicheJoueur> m_Fiches = new();
         readonly List<JoueurVu> m_JoueursVus = new();
         readonly HorlogeServeur m_Horloge = new();
-        readonly bool[] m_ObjetsUtilises;
         readonly TirJoueur m_TirRecu = new();
         byte m_Placement;
         ushort m_DerniereDemande;
@@ -92,9 +91,6 @@ namespace ZombieSurvivor.Partie
         /// </summary>
         public event Action<ReponseServeur, int, int> Reponse;
 
-        /// <summary>Un objet de la map a servi, par exemple une porte ouverte : objet, joueur.</summary>
-        public event Action<int, byte> ObjetUtilise;
-
         public static bool EstBienvenue(byte[] octets, int longueur) =>
             longueur > 0 && octets[0] == (byte)VersClient.Bienvenue;
 
@@ -119,16 +115,14 @@ namespace ZombieSurvivor.Partie
             int nombre = message.Octet();
             for (var i = 0; i < nombre; i++)
                 Fiche(i).Lire(message);
-            m_ObjetsUtilises = new bool[message.Octet()];
-            for (var i = 0; i < m_ObjetsUtilises.Length; i++)
-                m_ObjetsUtilises[i] = message.Booleen();
+            Monde = new EtatMonde(message);
             for (int i = message.Octet(); i > 0; i--)
                 m_AuSol.Add(ChoseAuSol.Lire(message));
+            for (int i = message.Octet(); i > 0; i--)
+                m_Projectiles.Add(Projectile.Lire(message));
             Fiche(Numero);
             AccorderArmes();
         }
-
-        public bool EstUtilise(int objet) => objet < m_ObjetsUtilises.Length && m_ObjetsUtilises[objet];
 
         /// <summary>Heure du serveur, estimée.</summary>
         public double HeureServeur(double heure) => m_Horloge.Maintenant(heure);
@@ -154,7 +148,7 @@ namespace ZombieSurvivor.Partie
             m_Lien.Envoyer(m_Message, false);
         }
 
-        /// <summary>Demande d'utiliser une porte ou d'acheter une arme. La réponse arrive par <see cref="Reponse"/>.</summary>
+        /// <summary>Demande d'acheter ou d'utiliser un objet de la map. La réponse arrive par <see cref="Reponse"/>.</summary>
         /// <param name="emplacement">Arme en main, remplacée si tous les emplacements sont pris.</param>
         public void Utiliser(int objet, int emplacement) =>
             m_Lien.Envoyer(Demander(VersServeur.Utiliser).Octet((byte)objet).Octet((byte)emplacement), true);
@@ -197,13 +191,30 @@ namespace ZombieSurvivor.Partie
                     RoundChange?.Invoke(ancien);
                     break;
                 case VersClient.Objet:
-                    var objet = message.Octet();
-                    var acheteur = message.Octet();
-                    if (objet < m_ObjetsUtilises.Length)
+                    RecevoirObjet(message);
+                    break;
+                case VersClient.Monde:
+                    RecevoirMonde(message);
+                    break;
+                case VersClient.Annonce:
+                    AnnonceRecue?.Invoke(new Annonce
                     {
-                        m_ObjetsUtilises[objet] = true;
-                        ObjetUtilise?.Invoke(objet, acheteur);
-                    }
+                        Genre = (GenreAnnonce)message.Octet(), Valeur = message.Court(), Texte = message.Texte()
+                    });
+                    break;
+                case VersClient.Projectile:
+                    RecevoirProjectile(message);
+                    break;
+                case VersClient.Explosion:
+                    var projectile = message.Court();
+                    message.Octet();
+                    RecevoirFin(projectile, message.Exact());
+                    break;
+                case VersClient.ProjectileRetire:
+                    RecevoirFin(message.Court(), null);
+                    break;
+                case VersClient.Marque:
+                    MarquePosee?.Invoke(Marque.Lire(message));
                     break;
                 case VersClient.EnnemiMort:
                     var ennemi = new EnnemiTue { Ennemi = message.Octet() };

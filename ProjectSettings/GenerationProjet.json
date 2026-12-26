@@ -246,7 +246,7 @@
         },
         {
             "chemin": "Assets/_Projet/Donnees/Maps/CataloguePieces.asset",
-            "empreinte": "CCBE8A37B663C7B653D835DB757FB241EE23E40585F7085ACD532BD811E29231"
+            "empreinte": "4A246EA181358616161BD4724DCF30FCBED1286B6DE5B42DA1F841F282B7F82C"
         },
         {
             "chemin": "Assets/_Projet/Modeles/Maps/porte-debris-1.asset",
@@ -302,7 +302,7 @@
         },
         {
             "chemin": "Assets/StreamingAssets/Maps/camp-de-la-plage.json",
-            "empreinte": "ACD55E27F0F16A2E47215709CFD20EA063AE97014611215F9EC755D97DEE6F3E"
+            "empreinte": "A522F7A6FAC44FCC0B8F98CB9E89D5080AB5283B32AD5F2865C05EA099EB23F8"
         },
         {
             "chemin": "Assets/_Projet/Modeles/Armes/Munitions.fbx.meta",
@@ -686,15 +686,15 @@
         },
         {
             "chemin": "Assets/_Projet/Donnees/CatalogueSons.asset",
-            "empreinte": "29A83325761254D174E173BE40BB1B6FE41DDE88FCA27F9DD73C8F1D59CD5E9B"
+            "empreinte": "2FDD630C44590D4EFE0347963B59D096D2F8204D57B426CCA2D98AAD78841C51"
         },
         {
             "chemin": "Assets/_Projet/Donnees/Armes/BrowningM1903.asset",
-            "empreinte": "734E15DA56C5D07B45EF10B373F95C4099A9522A56635F4239A4837277EA7C55"
+            "empreinte": "D718F5A64B6541722461D733213DA09D56032F47FFEEBCEA6F86BFE3F8E2C264"
         },
         {
             "chemin": "Assets/_Projet/Donnees/Armes/MauserM1903.asset",
-            "empreinte": "A2580E7EDA16AC55D4F2C789F3CC3C45CA6408FED012A628EB75BF210D67E0DC"
+            "empreinte": "04FDE1BC852B4AFC40D85401F0F400D4498DBAC46BA666E48AB04D7FA4B02594"
         },
         {
             "chemin": "Assets/_Projet/Donnees/Armes/CatalogueArmes.asset",
@@ -810,7 +810,7 @@
         },
         {
             "chemin": "Assets/_Projet/Donnees/Partie/ReglagesPartie.asset",
-            "empreinte": "1ED15BE1EFB545CA2F85E2F0E6D464F3E999EA95EC1646A07352341BECCF4611"
+            "empreinte": "6FE0A41095AC7B10F82039A95C34EB4E92B37D8B1AFD2ECB86D6AC22CA0EE9DB"
         },
         {
             "chemin": "Assets/_Projet/Donnees/Partie/ReglagesJoueur.asset",
@@ -818,7 +818,543 @@
         },
         {
             "chemin": "Assets/_Projet/Donnees/ContenuJeu.asset",
-            "empreinte": "06E00DAEA885B8EAEFC924290078017F282EE75E46B1CEB8C53022F1A50970C0"
+            "empreinte": "DAB76CB732DB790FFE6514555A5E229F10BA5A18FF8FB9D16CAE2C8E1F4E9585"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/tableau-electrique.asset",
+            "empreinte": "51264528393AD2844C9C5C4D1C545DD175A0291C30DE4381EC6D32FA4907FC11"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/tableau-electrique-mobile.asset",
+            "empreinte": "23D86AC4A6845CDA78F04FF356507FBB8F2E2F4A148677ECF3A7F5F7AD8631E0"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/tableau-electrique-lueur.asset",
+            "empreinte": "670DA021272AEA3D91BFDBCFE158AF21A4CF8620D9460D8224B32ECD372FD6C6"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Maps/tableau-electrique.prefab",
+            "empreinte": "06B70AC0CDBD39EAFFB8CC508075BB97B6F559C2105520A1559F38935CEEC55C"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/levier-signal.asset",
+            "empreinte": "65ED07903C68CE358841A15D1CE86EDA25D4AE684EE0318B9864568E6D244722"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/levier-signal-mobile.asset",
+            "empreinte": "BBB74E2538EDB3F9B43BEC70F29A092F520446F59A35F1CA44D5775F583BF902"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/levier-signal-lueur.asset",
+            "empreinte": "42C1D9DF510C9EDB7D98FB33B5C88780108CF75D0F84A9BA5813D05D2195A5F6"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Maps/levier-signal.prefab",
+            "empreinte": "2825589D2C5907E566B8120466A3A5A00DB755A47E9CF443C678896F25AFFFA2"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/caisse-surprise.asset",
+            "empreinte": "9760C9358E3B3C1EB2A8A78475998865D03F97FDD41F5E382CCF52AC6DB0F3F9"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/caisse-surprise-present.asset",
+            "empreinte": "0FE808F8E7C3286165CF115599E388B93E8460BE6B4071F6FBF7785993B3A84F"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/caisse-surprise-mobile.asset",
+            "empreinte": "DF7EA1D3A7F9FD88FE757EAE8BCB0AD1EB53057CBDB292E6BE46EAB03232B152"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/caisse-surprise-lueur.asset",
+            "empreinte": "620B07078955AC15A9FA9CD4AC94F3AEC30B583CB0C92C345B9E12954A371C31"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Maps/caisse-surprise.prefab",
+            "empreinte": "CEFEEF008103E48529624D3DE3096A99606FA7EC27E9A9A0276AC5CAF117320D"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/comptoir-atout.asset",
+            "empreinte": "18341F5B6BD148487CAE3676BDFAF78EA0987C2175EC1AFDDBC863BB012540B4"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/comptoir-atout-lueur.asset",
+            "empreinte": "1700AE698DDAA30C21C7EC198A2F7BDF8C6FE31C6DC59311C3AAA509ED7EDA8C"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Maps/comptoir-atout.prefab",
+            "empreinte": "96127ECFDCAEE13C0644F8250C227C7C31B5F51D752D95ADC2F265D18C4A2006"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/forge.asset",
+            "empreinte": "551C9A6808EB78DE180FEFAA82BEDB7A7E40E2BEF6B421618D3537F9310A92B0"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/forge-lueur.asset",
+            "empreinte": "125440CFDA1F0E75FD8E2AFDCFBA1396CF5775D2935854272F0A121ED0B34B4E"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Maps/forge.prefab",
+            "empreinte": "6D793028BE6321B75348C43285F9BC95E403F44DAB4423AA9469A6EFFA895BF6"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/piege-barbeles.asset",
+            "empreinte": "5C9B523155FBFC5DEE5D60FD2AA9C6072901BF4B92896DA3D7D8B1EFA984E560"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/piege-barbeles-mobile.asset",
+            "empreinte": "BB3946D3FF3930FA664AA80C8DCC7219696C7AA052C76A15A9217C0B28B472CD"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/piege-barbeles-lueur.asset",
+            "empreinte": "14FF0536A321C20EF6653A2D1D9C1ADA5582613FE7CFE5879E4FDF7116FBA65A"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Maps/piege-barbeles.prefab",
+            "empreinte": "88C91E3E560E9E11010388A01E432B7F7D870110D991EC11EA740CEEA80300B4"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/barricade.asset",
+            "empreinte": "247025DB67589AD707FD14E73924C6D6C0FC3B51CDB95C682A1C8DC7BB226344"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/barricade-element-1.asset",
+            "empreinte": "C4CD4E9EA16209EE7156AF25E4125611E9DB6E86A285402F44D68039140D22A7"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/barricade-element-2.asset",
+            "empreinte": "9BAC1AF70076FA806773069EB5B89C2AF872C3F010748B4DA09E4EABB03FF1CB"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/barricade-element-3.asset",
+            "empreinte": "A4E5C0217A30DECA1C08833B95B902945433FDD390AA439B33F1138ED2B188BC"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/barricade-element-4.asset",
+            "empreinte": "A9813E099ED6386B806E86DF79E16509E7A1E2E53E8814D83A10C180013F8AAE"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/barricade-element-5.asset",
+            "empreinte": "A7DE2E797ECBDDB80DBD3512A3860AB5DA8592DBF3FE4B03B924E90749A5E22E"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Maps/barricade.prefab",
+            "empreinte": "86A8D8AA2FCF6BEDE4C61483451E60014EB4306BC3BAB40198DF413466EE142C"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/etabli.asset",
+            "empreinte": "E0C998272B7456466E418DFCA6F32CCB2820706210854291E67673DE35086EA2"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/etabli-lueur.asset",
+            "empreinte": "7A70DEE06AE34BA584DDB4D31FD7CF7263B19946949CE40E804D5FC19FCF16CB"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Maps/etabli.prefab",
+            "empreinte": "FF0A3CD88BEF9B96EFE2252B9DF65E8ECB443B35EDCA47203C729AA940D4966C"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/composant-fusil-present.asset",
+            "empreinte": "C75BACCA1BE722C8CBCA8F44DE57A35BE8C88E7E3EA9041044052D8DDBD74FB4"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Maps/composant-fusil.prefab",
+            "empreinte": "F9BC89EFA1BAF4113C366E79F1F6485884D9384CE70A34A2F0291A5AAEFD00FC"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/composant-gamelles-present.asset",
+            "empreinte": "31AB0889E02AC98E0D07482B8C545987C5EDB2890526FF5065F7CC71458E86FE"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Maps/composant-gamelles.prefab",
+            "empreinte": "02FD2621C0F65762AF646B488DB2A18F02EE884446962A05067A98E35DA863E1"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/composant-ficelle-present.asset",
+            "empreinte": "BFD4A031D7780E73C8D36A11C4B1E4D36AF971CF3D05691B966FFB88CFE0EAEC"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Maps/composant-ficelle.prefab",
+            "empreinte": "3BA3D8221147C792981B88FF683DBD35AF44F846AEC82AAB3F2D6A61EA2E03DF"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/composant-bidon-present.asset",
+            "empreinte": "06A9E2FE98070C135F334A28E1CEE3FC363AB083CEE672208A2559A7D6752D23"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Maps/composant-bidon.prefab",
+            "empreinte": "C9C12A7C5EF436EB085B876D583EA0AA7646F3B9B1C40C7507003D00A0ADE135"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/composant-poudre-present.asset",
+            "empreinte": "5F3DD614417B0B62BC929407DE34DC8F53A189B59910220CB7029D7A442F416B"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Maps/composant-poudre.prefab",
+            "empreinte": "BAB0AB618AEB5E843B5A8D39DF324FCE9D0C14DA483D10B10A9753CAE11984E9"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/caisse-grenades.asset",
+            "empreinte": "1A398C114A0EFD90A14CB33CC3521701007960251A2EEDEE67A40019CDBE2A69"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Maps/caisse-grenades.prefab",
+            "empreinte": "26EDBF79118BE28AC4FE8F106BDC859141F8E3422199D864ECEB428CD5DCE324"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/mortier.asset",
+            "empreinte": "CFC2CFA098AACA34A38EE8CD21AF96B214C6AD7FFB51CB2FA769704AC7F3C362"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/mortier-mobile.asset",
+            "empreinte": "CB640C16C8E3C8EBA7416A8B95987962B18FA08E2401B225FEC369A0370A8948"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Maps/mortier.prefab",
+            "empreinte": "EF595CFA5B6E05E66DEBD36978EDC36067B2BB22C967FC6AA91A9BC1AE79E562"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/tyrolienne.asset",
+            "empreinte": "A03628644E4D753FC29AEDE0DDB8A8EE814B12D0C8F0652112CCCC3658350886"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/tyrolienne-element-1.asset",
+            "empreinte": "09374BC76103E8A722CD09D6D2A0C31D5F6257CB462D93AFA837AD8B0B0CD2FB"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Maps/tyrolienne.prefab",
+            "empreinte": "85262E12972075D7F75CF398CCAF92E92C2121D2C8F553F14D53372806B01408"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/tyrolienne-arrivee.asset",
+            "empreinte": "E459DA72F5BCD3F0341818AAE05AE6D0EC3BD4E330156C4BB4B8984ACEDC624D"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Maps/tyrolienne-arrivee.prefab",
+            "empreinte": "B46A09C39F36C81A1DA6B3B84A2D2EDA7130AD9CC45874FBFB25F749AD8F13BD"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/etal-marchand.asset",
+            "empreinte": "BDDFCD920528A87D5452D567EBF31038D6919D50014FAE22552878E69EC3364C"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/etal-marchand-present.asset",
+            "empreinte": "8BAC27FEB73AE008C474AF1C9370B158381B386CA89680EE007D2D71D540D136"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/etal-marchand-lueur.asset",
+            "empreinte": "D613CF1E041DFBC5EEC89CCE2AB12BA552C7A1BCA6AE2377851FE246F9825343"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Maps/etal-marchand.prefab",
+            "empreinte": "22EACA4439187BD942B4C08EE17A9597F877E6741AF42CE591C0F74193B3F000"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/lampe-electrique.asset",
+            "empreinte": "039DE277912C912624EE8E413765CCA3F203850DBBED0E9FCD01EFB0CD87AE55"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Maps/lampe-electrique.prefab",
+            "empreinte": "CA536D444B173A96587A11D2953BD9E395A254EC5B3C1294C204AE46DE9142C6"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/grenade.asset",
+            "empreinte": "ADE25F3F4353F2F8C47B0B5F56DBF540772E9AA5A95731F9A81CCE5B9B34EC96"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Objets/grenade.prefab",
+            "empreinte": "7DE97C3A6A48FCF7536DABB49CA5DE7BD564BE03BF3FF94E350324C20D1DC069"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/leurre.asset",
+            "empreinte": "A32BE5C958A18B5878B5F4BD4EF117F31D582DEB137F5D3189FADD7FE6E322CF"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Objets/leurre.prefab",
+            "empreinte": "912E367EFB6B7D156150E280344A3E17E196BA733569677D9DD32D6C0386796B"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/mine.asset",
+            "empreinte": "D5084B514D36B3F1CD380E46C3CB8A523F98427911B33C4DE6605A2275D1B201"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Objets/mine.prefab",
+            "empreinte": "3A1C1A3926167772F7D0C397BB54F0A58D4CF51E3B74CD80FE7A73BCFB8546E9"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/obus.asset",
+            "empreinte": "55848A31F68831F89A519C19300EB32F20A3D86EF4ED3A6DAD463A8FDA256CF6"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Objets/obus.prefab",
+            "empreinte": "B53561CD7A1F7499E0578A681849181FBC830E994754EF1D902004DBBBE2BA9F"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/flacon.asset",
+            "empreinte": "6841FE8A7D3490449B312757E4A82BB1628E13E60F9EC06FA3F01BD711307958"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/flacon-lueur.asset",
+            "empreinte": "966D9D7E8C9D301C18249DA345C031CF12074BC278E6260F0214BCF053C9668A"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Objets/flacon.prefab",
+            "empreinte": "11DB43A072EB72188A598890BF4E3F932D54300E0958FACC8640656076E783A8"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/bonus-ravitaillement.asset",
+            "empreinte": "7DFCAE1D1F640D86B68CD77176211B7F68C47A728FB3D482636F5522ABD91E3A"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/bonus-ravitaillement-lueur.asset",
+            "empreinte": "D089617EAC9293492F96A7F28D0D465DFF675C772C42BDF0A913B45E1C594D90"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Objets/bonus-ravitaillement.prefab",
+            "empreinte": "06299C62E4B8704A7401D8441D51D67D67E4035A764AA6AC3380C7EE6914E5DF"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/bonus-colere.asset",
+            "empreinte": "08C36162E70215E0A2A6091B58646EF734CE3F4E76346BF22F5EBEB198113E27"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/bonus-colere-lueur.asset",
+            "empreinte": "6FF29C98C462FEE7E05EA96C45A1B13FDE7031A1B41A8B17194130C03B90D6AA"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Objets/bonus-colere.prefab",
+            "empreinte": "7880CE695BF20A3EF12E8564509316C9422A4EE107DB80C91271A06BE054BC89"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/bonus-double-solde.asset",
+            "empreinte": "5B6194E478F02738ABFCC67AD397639E5A6D6EB9831A50F18DDDD4045631B872"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/bonus-double-solde-lueur.asset",
+            "empreinte": "58FB74E6D48BA4A24B347AC2B9FD129C033469B1F6AFD21EE50B0A9030AC7D0F"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Objets/bonus-double-solde.prefab",
+            "empreinte": "B1627E000B6C257E25B69C13B722E28E9DADEEA7325E931383C0904C01DE9DF8"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/bonus-salve.asset",
+            "empreinte": "11DAD4C97EFA44A486325BD24A0EA59072A04A0C038E614CD7B13072092CC48A"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/bonus-salve-lueur.asset",
+            "empreinte": "EC68F82EE32A573CAE0F0D5A98C70CB69E4F03FE7C4BCEC335FE92C156160B0A"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Objets/bonus-salve.prefab",
+            "empreinte": "3DD03695168D0DD723CC77E194764D28AD4EB72B4B975FA0D747B3E7AE8E8DFF"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/bonus-planches.asset",
+            "empreinte": "ED2557641C9833F2D753C7B40185F2A3E478F0B7247FF764B422AD0C62C1FD68"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/bonus-planches-lueur.asset",
+            "empreinte": "664F1F510542D91EA518090558540CD754EFE949C63DED35159318431AF73BCF"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Objets/bonus-planches.prefab",
+            "empreinte": "EC5A58C036BDAAC358CD80B8B5B1A3DF030287789BABA4534CB8460A2D59A234"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/bonus-trousse.asset",
+            "empreinte": "0E2E3875346EEDFF8417A07E43230FD8C63C470C42C6EADBE2032037EAD147D3"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/bonus-trousse-lueur.asset",
+            "empreinte": "46A43AB7149635D63B80C4507525E11182E7956BC799485CEF0512E52C552D3E"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Objets/bonus-trousse.prefab",
+            "empreinte": "4023EA25C44C78829C56D9FC56A9CF26CD42697AAF7F3C40622CC729BB122B13"
+        },
+        {
+            "chemin": "Assets/_Projet/Materiaux/MapCable.mat",
+            "empreinte": "1B6D2F53F50B2FE448FD6E42C8D47FF6AEFC455B7D6E9D8A47614EEC52C36E0D"
+        },
+        {
+            "chemin": "Assets/_Projet/Materiaux/repere-lieu.mat",
+            "empreinte": "F2F3504244436A42C4505920F9FB34310A10E7D0071349B08A1A160987081618"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/repere-lieu.asset",
+            "empreinte": "46DAE23ACDF4FF537A6B84D4EEE96869C868C1370D9E85ABF2ED38D6BCA4D5B9"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Objets/repere-lieu.prefab",
+            "empreinte": "9DBD2E036F52771C6259C13914897A333984BFC531DE3F0356F4E12811D13DA5"
+        },
+        {
+            "chemin": "Assets/_Projet/Materiaux/repere-danger.mat",
+            "empreinte": "A5FB65FDE47459AE733DE714BA4B88426D864033AD0D5646438467675AD5865B"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/repere-danger.asset",
+            "empreinte": "2FF64F42203C3E8C2C8E98E64F721EED85FB7B953D2DC6A56991CCB8637ECF2A"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Objets/repere-danger.prefab",
+            "empreinte": "B8F06BA78786119ECD07DE8541E188875B6F6D4572CDDE59612279406070DCF3"
+        },
+        {
+            "chemin": "Assets/_Projet/Materiaux/repere-objet.mat",
+            "empreinte": "0321EC41B4A70A6080D67D70A1C1D3D93378D1CE5805C3384F0994682B7725FB"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/repere-objet.asset",
+            "empreinte": "BD5C5D1B086EF10DA26F68D212A7A883F4A47A92FC1053F11652554253BE72F0"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Objets/repere-objet.prefab",
+            "empreinte": "F8973F125FD664D692F09F3C3381E4CC1B3FEA1C770DC74518A6DE839093CC78"
+        },
+        {
+            "chemin": "Assets/_Projet/Materiaux/cible-obus.mat",
+            "empreinte": "BAFC98D366F47AB10C1D4B933DEF527580B51DCF209E8D7D581CC871632C40FA"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Maps/cible-obus.asset",
+            "empreinte": "F7C871F844393BBCE628631A56A8D9ED03CD6D2C549D554AA1AFED8DD73775E1"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Objets/cible-obus.prefab",
+            "empreinte": "AA2912C88CE8FAE9E824FDA2CBD5A1AB04C2E1ECF6A7BDA816C8BA5352A58B96"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Equipe/Alerte.wav.meta",
+            "empreinte": "EF7F8DE97F8337B50C6E29EAB8E788399E3185DA6220350B354C408A3A8E6498"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Equipe/Atout.wav.meta",
+            "empreinte": "1E32A7582AFDF5C5F7214120C5488D996C7B84B3F030C547A9D10E1D459A245B"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Equipe/Bonus.wav.meta",
+            "empreinte": "A84D443BA9C75E72F6C8C6B4BE97BBE6D849CC9D5714FEA83876FACB5EA3F1BB"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Equipe/Brume.wav.meta",
+            "empreinte": "48907F1C2750EEC3824B8AA649C01B754387B10A5B68D64CCAF270E63BAA40D9"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Equipe/DefiManque.wav.meta",
+            "empreinte": "4568DAEA5B82CD71E3E0B71E3E7A6EEC67996451C9E5A524F7A75347E686D3C0"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Equipe/DefiReussi.wav.meta",
+            "empreinte": "4358A0A59E478EDAFC5D55C2E99918FCF32EF4DD277C1F609D50FA182863B849"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Equipe/Marchand.wav.meta",
+            "empreinte": "F9F70993BC5FFC833766A5818CC37E0DD8D546E8AB6F6B29B46457204D76EDD2"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Equipe/Repere.wav.meta",
+            "empreinte": "8D7C2B78DF8ACC13D23D53C5DE2A0122C6C57C07BAF8F051C42EDADB2D9C5805"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Explosifs/Explosion1.wav.meta",
+            "empreinte": "19EE5505010C8032710A1B762BE4DE17A384E5D5F06CF45EFBA56BCB0E9F47B0"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Explosifs/Explosion2.wav.meta",
+            "empreinte": "C5F2D9951DFDA98A6AFCA60013244F0475B7C2823564DBC7F18F601FD2C41394"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Explosifs/Explosion3.wav.meta",
+            "empreinte": "D52381B287D1C2AD81E66F73EC915A58777B336071D06FC49FF49480C3EC047E"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Explosifs/Mortier.wav.meta",
+            "empreinte": "EE8BE2DD79ED4CD5F97675D08E3EFBEAFA689F699F21D8F2D991598D270282A8"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Explosifs/ObusChute.wav.meta",
+            "empreinte": "D4048B5395CAB742BE9AB4B0A2B61041D0E84986475668784C98DB6FFB89900B"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Explosifs/Rebond1.wav.meta",
+            "empreinte": "BA8F1666C4CDFD36BFCDDE9CB11017836287C10C1F166AACB60D04CE3CFA5AEE"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Explosifs/Rebond2.wav.meta",
+            "empreinte": "526837874EC690B65F91C31A62B5412F5C72C4EFF6EC8D0F372DC93BC800C9C8"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Machines/Cable.wav.meta",
+            "empreinte": "9DAD3D14DCCE2C8248AA82A563597181DD7FF5A8345DFECDE2B917C21D16053C"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Machines/CaisseArme.wav.meta",
+            "empreinte": "9BC624DD115AA2363E8F893E4104783F8AE04574805FD1A3AE96FE6A6BB60E84"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Machines/CaisseDepart.wav.meta",
+            "empreinte": "011F35E1E12D443381B5910563D680E6E5A45173B4EBDE3E76EE2CF3403CC7C8"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Machines/CaisseOuverture.wav.meta",
+            "empreinte": "00B031199C1FDB0B030E5DC7A63B7CD73B70C508D6333C9EC6ED96431BCB4C5E"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Machines/CaisseTirage.wav.meta",
+            "empreinte": "B282F9282CA5842D8F73A5E8836D4C136B2A7D197939F87CA3A3C2BB60E90700"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Machines/Courant.wav.meta",
+            "empreinte": "9BA9A77713244497D529F51367847B89137C57820779EBA30E9E7AFEA315BB7D"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Machines/Fabriquer.wav.meta",
+            "empreinte": "C0981289702BAC13AB6ECD29DF963EE15D1BEFF83AC764F1E263ED906F293B4B"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Machines/Forge.wav.meta",
+            "empreinte": "6507AE412F22CC77C022BB75A0B1AA8810DCE9CB50A6D25FD6C474DA71D102FE"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Machines/Levier.wav.meta",
+            "empreinte": "A21C65A0D7A1C031176D07F1C193ADF40463F07CCDAF30189F3D80CA657145D5"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Machines/Piege1.wav.meta",
+            "empreinte": "7CCD61B6239BFC36EC7F7685EA1300F6B3D970FBB89DE367679C96A8C9008F43"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Machines/Piege2.wav.meta",
+            "empreinte": "8D8727F07B01EE3EEFB1A1C34931C172A692E3D294C6EB678297B6E46005345B"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Machines/Planche1.wav.meta",
+            "empreinte": "FF5F883BB045F654D4134512F6F85F8D139D83624544FB7AE0085B058951214E"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Machines/Planche2.wav.meta",
+            "empreinte": "AD05CD831DBA5B6AD5BD37A7A6FE19271CA021B5C3ED89923EEDAA93894877C7"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Machines/Planche3.wav.meta",
+            "empreinte": "49FD554BD989F17D67AA96146FD9F513E79AB5CB16FCC4754647945D5AEDDA22"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Machines/PlancheArrachee1.wav.meta",
+            "empreinte": "2B9587A705AE72419EDB30EF11C4EB703C8A0F91062490DCE3522C33ABB5FBDC"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Machines/PlancheArrachee2.wav.meta",
+            "empreinte": "0815CF1A6D14FC3130161A3791682A4433C79ED802ECD39AD881C89EF6D512BA"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Machines/PlancheArrachee3.wav.meta",
+            "empreinte": "11008CC09D594E3F1C283392B232F4942C76C3CEE8262109223EFF66E9EFF747"
+        },
+        {
+            "chemin": "Assets/_Projet/Sons/Machines/Ramasser.wav.meta",
+            "empreinte": "328E983682B37C63D45F7B482F1F2AFAD66B2B9F21B9A25F57765A2DA19CB2C5"
         }
     ]
 }

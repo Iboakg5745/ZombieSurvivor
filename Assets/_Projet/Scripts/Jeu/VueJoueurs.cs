@@ -20,6 +20,8 @@ namespace ZombieSurvivor.Jeu
 
             /// <summary>Une par arme du catalogue, créée la première fois qu'il la tient.</summary>
             public ArmeVue[] Armes;
+            public ExplosifTenu Gauche;
+            public ExplosifTenu Droite;
             public bool Visible;
         }
 
@@ -91,6 +93,8 @@ namespace ZombieSurvivor.Jeu
                 var paume = vue.Corps.Paume(couteauGauche);
                 TenueArme.Accrocher(vue.Couteau, new Pose(paume.position, paume.rotation));
             }
+            vue.Gauche.Montrer(pose.TenuGauche, vue.Corps.Paume(true).position, pose.RotationGauche);
+            vue.Droite.Montrer(pose.TenuDroite, vue.Corps.Paume(false).position, pose.RotationDroite);
         }
 
         ArmeVue Arme(Vue vue, FicheJoueur fiche, ObjetTenu objet)
@@ -134,6 +138,8 @@ namespace ZombieSurvivor.Jeu
         static void Desarmer(Vue vue)
         {
             vue.Couteau.gameObject.SetActive(false);
+            vue.Gauche.Cacher();
+            vue.Droite.Cacher();
             foreach (var arme in vue.Armes)
                 arme?.Montrer(false);
         }
@@ -167,7 +173,9 @@ namespace ZombieSurvivor.Jeu
                 Corps = Object.Instantiate(m_Monde.Contenu.corps, m_Racine),
                 Couteau = Object.Instantiate(m_Monde.Contenu.couteau, m_Racine),
                 Pas = new BruitsDePas(m_Monde.Sons, m_Monde.Contenu.sons),
-                Armes = new ArmeVue[m_Monde.Contenu.armes.armes.Length]
+                Armes = new ArmeVue[m_Monde.Contenu.armes.armes.Length],
+                Gauche = new ExplosifTenu(m_Monde, m_Racine),
+                Droite = new ExplosifTenu(m_Monde, m_Racine)
             };
             vue.Corps.Preparer(false, numero);
             vue.Corps.gameObject.SetActive(false);

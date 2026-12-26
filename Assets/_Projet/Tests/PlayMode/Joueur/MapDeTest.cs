@@ -55,7 +55,10 @@ namespace ZombieSurvivor.Tests.PlayMode
             return boite;
         }
 
-        public Vector3 PositionObjet(int objet) => objet == Porte ? PlacePorte : PlaceArme;
+        /// <summary>Où tendre la main, pour les objets ajoutés par un test.</summary>
+        public readonly Dictionary<int, Vector3> Places = new() { [Porte] = PlacePorte, [ArmeAuMur] = PlaceArme };
+
+        public Vector3 PositionObjet(int objet) => Places[objet];
         public Transform AncreObjet(int objet) => null;
         public void Ouvrir(int objet) => Ouvertes.Add(objet);
         public int ZoneA(Vector3 point) => 0;

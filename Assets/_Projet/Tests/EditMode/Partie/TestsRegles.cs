@@ -419,7 +419,7 @@ namespace ZombieSurvivor.Tests.EditMode
                 a.Reponses.Concat(b.Reponses));
             Assert.AreEqual(4000 - 750, a.Fiche.Points + b.Fiche.Points);
             Assert.IsTrue(partie.Map.Ouverts.Contains(MapFactice.Porte));
-            Assert.IsTrue(a.Jeu.EstUtilise(MapFactice.Porte) && b.Jeu.EstUtilise(MapFactice.Porte));
+            Assert.IsTrue((a.Jeu.Monde.Objets[MapFactice.Porte].Etat == EtatObjet.Fait) && (b.Jeu.Monde.Objets[MapFactice.Porte].Etat == EtatObjet.Fait));
         }
 
         [Test]

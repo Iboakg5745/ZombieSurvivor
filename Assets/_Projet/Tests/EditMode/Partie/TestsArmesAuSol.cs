@@ -174,9 +174,11 @@ namespace ZombieSurvivor.Tests.EditMode
                 Acheter(Premier);
                 Acheter(Second);
                 m_Partie.Map.Definition.objets[MapFactice.ArmeAuMur].arme = "autre";
-                Premier.Jeu.Utiliser(MapFactice.ArmeAuMur, 1); // remplace son fusil
+                Premier.Jeu.Utiliser(MapFactice.ArmeAuMur, 1);
                 m_Partie.Avancer(0.1f);
                 Assert.AreEqual(2, Premier.Jeu.Arme(1).Arme);
+                Assert.AreEqual(k_Fusil, Premier.Jeu.AuSol.Single().Arme.Arme, "Le fusil remplacé tombe à ses pieds.");
+                m_Partie.Avancer(m_Partie.Reglages.dureeAuSol + 0.2f);
                 Jeter(Premier, 1);
                 Assert.AreEqual(ReponseServeur.Accepte, Ramasser(Second, Second.Jeu.AuSol.Single().Numero, 1));
                 Assert.AreEqual(2, Second.Jeu.Arme(1).Arme);

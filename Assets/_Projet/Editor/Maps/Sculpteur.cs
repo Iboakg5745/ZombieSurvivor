@@ -50,6 +50,9 @@ namespace ZombieSurvivor.Editeur.Maps
 
         int Sommets => m_Morceau.Positions.Count;
 
+        /// <summary>Matière des prochaines formes, sauf les surfaces, qui choisissent la leur.</summary>
+        public void Peindre(Matiere matiere) => m_Morceau = m_Morceaux[matiere];
+
         public float Entre(float minimum, float maximum) => minimum + (float)m_Hasard.NextDouble() * (maximum - minimum);
 
         public int Tirer(int nombre) => m_Hasard.Next(nombre);

@@ -1,5 +1,49 @@
 # Tests manuels
 
+## Phase 4, économie
+Pour tout essayer sans attendre, lance le jeu avec `-points 20000 -evenements` : tu pars riche, et chaque round amène un défi, le
+marchand, et du brouillard ou des obus. Sans ces options, c'est la vraie partie.
+
+### Où trouver quoi
+| Endroit | Machines |
+|---|---|
+| Le camp (départ) | 5 barricades, Browning et Mauser au mur, grenades, mortier, établi du leurre et ses 3 pièces, comptoirs « Fiole de sursis » (marche sans courant), « Semelles » et « Thé noir », étal du marchand, levier du signal |
+| La tranchée (porte à 750) | interrupteur du courant, piège du passage, établi des mines et ses 2 pièces, comptoirs « Cuirasse », « Doigts agiles », « Œil bleu » et « Gilet », tyrolienne vers le camp, treuil qui ouvre le dépôt |
+| Le dépôt (treuil, avec le courant) | forge, comptoir « Sacoche du passeur » (troisième arme) |
+| Change de place | la caisse surprise : deux endroits au camp, un dans la tranchée, chacun marqué par une lanterne sur un piquet |
+
+### A. Sur écran plat, au clavier puis à la manette
+1. Répare une barricade en gardant E (carré ou X à la manette) : une planche à la fois, avec des points. Les zombies les arrachent.
+2. Lance une grenade (G, ou gâchette haute gauche) dans un groupe. À tes pieds, elle te blesse ; elle ne blesse jamais un ami.
+3. Ouvre la caisse surprise : des armes défilent, puis une reste. Attends sans la prendre : elle repart.
+4. Ramasse les 3 pièces du leurre, fabrique-le à l'établi (garde E), puis pose-le (T, ou croix gauche) : les zombies y vont.
+5. Descends dans la tranchée, rétablis le courant : les lampes et les comptoirs s'allument.
+6. Achète des atouts et vérifie leur effet. Quatre au plus. La mort les fait perdre, pas les points.
+7. Actionne le treuil, va à la forge et améliore ton arme jusqu'au niveau 3.
+8. Déclenche le piège quand des zombies y passent. N'y reste pas.
+9. Tire au mortier : trois obus tombent sur le plus gros groupe à ciel ouvert, loin de toi.
+10. Prends la tyrolienne. Tu dois pouvoir regarder et tirer pendant la descente.
+11. Ramasse chaque bonus en marchant dessus. Le nom et le temps restant s'affichent.
+12. Marque un endroit, un objet, puis un zombie (clic de la molette, ou croix du haut).
+13. Écoute les nouveaux sons : caisse, forge, courant, piège, mortier, explosions, fusée. Note ceux qui sonnent faux.
+14. Joue une vraie partie sans les options. Trop facile, trop dur, trop cher ? Dis-moi à quel round tu arrives.
+
+### B. À plusieurs
+1. Achetez la même porte ou la même arme de la caisse en même temps : un seul paie, un seul la reçoit.
+2. Donne 500 points à un ami : regarde-le de près et garde E.
+3. Un ami quitte puis revient : il garde ses atouts, ses grenades et son équipement.
+4. Un ami arrive en cours de partie : il voit les portes ouvertes, le courant et les planches comme toi.
+
+### C. En VR
+1. La grenade est sur ta poitrine, du côté de la main d'arme : serre la poignée, lance d'un vrai geste et ouvre la main.
+   Ouvrir la main sans élan la range. Part-elle là où tu vises, assez loin ?
+2. L'équipement est à la ceinture, derrière la hanche de la main libre.
+3. Barricade, établi, interrupteur, don de points : tends la main et garde la poignée serrée. La manette vibre de plus en plus.
+4. Achète, forge ton arme et prends celle de la caisse, à la main.
+5. Tyrolienne : l'image s'éteint puis tu es arrivé. Rien ne doit bouger tout seul devant tes yeux.
+6. Clic du joystick de la main d'arme : pose un repère là où ton arme vise.
+7. Lis la montre : grenades, équipement, bonus, défi et atouts. Est-elle trop chargée ?
+
 ## Phase 3, armes au sol
 1. Écran plat, avec deux armes : jette celle en main (X, ou croix du bas à la manette). Elle vole devant toi et reste au sol.
 2. Regarde-la et ramasse-la (E). Tes munitions doivent être les mêmes. Laisse-en une 30 s : elle clignote, puis disparaît.

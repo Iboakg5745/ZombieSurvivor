@@ -173,6 +173,102 @@ MonoBehaviour:
     prefab: {fileID: 3218996729247890147, guid: 5f36fbad1b01db5438b48f3eebeea90b, type: 3}
     praticable: 0
     triangles: 280
+  - id: tableau-electrique
+    nom: "Tableau \xE9lectrique"
+    prefab: {fileID: 1555060269775007674, guid: 9ae401276301e584b9025b85f47ef88d, type: 3}
+    praticable: 0
+    triangles: 1322
+  - id: levier-signal
+    nom: Levier de signal
+    prefab: {fileID: 8422814404017296345, guid: e6707fb19505b3a4e9cafc4d312cd2d5, type: 3}
+    praticable: 0
+    triangles: 500
+  - id: caisse-surprise
+    nom: Caisse surprise
+    prefab: {fileID: 6738224086247636863, guid: aa0224bbc4bef6a479dba8972e2da759, type: 3}
+    praticable: 0
+    triangles: 1316
+  - id: comptoir-atout
+    nom: Comptoir d'atout
+    prefab: {fileID: 1574197489262116390, guid: f63feb23c9a44ce45be7d701b4b7afcd, type: 3}
+    praticable: 0
+    triangles: 1516
+  - id: forge
+    nom: Forge de campagne
+    prefab: {fileID: 6477865928849172582, guid: 0f4bb9b921027d1469b583a47a4a4817, type: 3}
+    praticable: 0
+    triangles: 922
+  - id: piege-barbeles
+    nom: "Barbel\xE9s \xE9lectriques"
+    prefab: {fileID: 5197224743372626307, guid: 30e5e54ad19dbbb44959ca88cb686522, type: 3}
+    praticable: 0
+    triangles: 1824
+  - id: barricade
+    nom: Barricade
+    prefab: {fileID: 5952079231033451398, guid: 91af68643e939f14ab38fea8a5ef4d76, type: 3}
+    praticable: 0
+    triangles: 720
+  - id: etabli
+    nom: "\xC9tabli"
+    prefab: {fileID: 5394225931891484988, guid: 37bd4b7d56554844da9c70971f7bb4f3, type: 3}
+    praticable: 0
+    triangles: 1138
+  - id: composant-fusil
+    nom: "Fusil bris\xE9"
+    prefab: {fileID: 3404684488584487627, guid: 78a1a59563fea5f4cb689e0552014522, type: 3}
+    praticable: 0
+    triangles: 108
+  - id: composant-gamelles
+    nom: Gamelles
+    prefab: {fileID: 2104384870259091200, guid: 4f266ee84ba3a204e9e0051f1290c554, type: 3}
+    praticable: 0
+    triangles: 336
+  - id: composant-ficelle
+    nom: Bobine de ficelle
+    prefab: {fileID: 3381187162457186495, guid: db2390b6e0f1a604991be799a8120996, type: 3}
+    praticable: 0
+    triangles: 240
+  - id: composant-bidon
+    nom: Bidon de fer-blanc
+    prefab: {fileID: 3944156420057035007, guid: a89fb839a964bda4aa01d4e62157b9c3, type: 3}
+    praticable: 0
+    triangles: 168
+  - id: composant-poudre
+    nom: Sac de poudre
+    prefab: {fileID: 581661544323507062, guid: 74a16bda13ee26c4eaafeacd9a7f32d3, type: 3}
+    praticable: 0
+    triangles: 96
+  - id: caisse-grenades
+    nom: Caisse de grenades
+    prefab: {fileID: 5280164239097961066, guid: bcb54e84b1a49444295977e1af1d0df1, type: 3}
+    praticable: 0
+    triangles: 2872
+  - id: mortier
+    nom: "Mortier de tranch\xE9e"
+    prefab: {fileID: 1050130929313060835, guid: 21711c420bb72c743abffe15ba971d35, type: 3}
+    praticable: 0
+    triangles: 1534
+  - id: tyrolienne
+    nom: "C\xE2ble de ravitaillement"
+    prefab: {fileID: 2043515522556408554, guid: 888e2a04587653348bf4b671c2c90fa0, type: 3}
+    praticable: 0
+    triangles: 784
+  - id: tyrolienne-arrivee
+    nom: "M\xE2t d'arriv\xE9e du c\xE2ble"
+    prefab: {fileID: 1116704242154858954, guid: 8b817398920c45a448d59e8cf00a08e3, type: 3}
+    praticable: 0
+    triangles: 676
+  - id: etal-marchand
+    nom: "\xC9tal du marchand"
+    prefab: {fileID: 738636369535658697, guid: 0e7e56b4668c6a642a24008984121bd9, type: 3}
+    praticable: 0
+    triangles: 2008
+  - id: lampe-electrique
+    nom: "Lampe \xE9lectrique"
+    prefab: {fileID: 8953557766534679535, guid: f0e4cb6423395fe4eb99ee9069be5388, type: 3}
+    praticable: 0
+    triangles: 528
   continus:
   - {fileID: 2100000, guid: 083b8c62b55b9964984b4bc90ed96afb, type: 2}
   ciel: {fileID: 2100000, guid: d16b413f0097d024b9a615e54043fe02, type: 2}
+  cable: {fileID: 2100000, guid: 21c016040c24d8d4d86b567dc32a4f6c, type: 2}

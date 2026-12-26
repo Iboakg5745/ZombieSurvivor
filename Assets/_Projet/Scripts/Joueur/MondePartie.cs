@@ -11,6 +11,9 @@ namespace ZombieSurvivor.Joueur
         public ContenuJeu Contenu;
         public ClientPartie Client;
         public IMap Map;
+
+        /// <summary>Ce que chaque objet de la map propose, avec les mêmes règles que le serveur.</summary>
+        public Offres Offres;
         public VueEnnemis Ennemis;
         public EffetsCombat Effets;
         public EffetsTir Tirs;

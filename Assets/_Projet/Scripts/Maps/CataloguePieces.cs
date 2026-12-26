@@ -36,6 +36,9 @@ namespace ZombieSurvivor.Maps
         [Tooltip("Ciel des maps. Chaque map en règle une copie selon son ambiance.")]
         public Material ciel;
 
+        [Tooltip("Fil tendu entre les deux bouts d'une tyrolienne.")]
+        public Material cable;
+
         /// <summary>Pièce de cet identifiant, ou null.</summary>
         public PieceCatalogue Trouver(string id)
         {

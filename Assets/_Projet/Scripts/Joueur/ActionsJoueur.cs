@@ -21,6 +21,9 @@ namespace ZombieSurvivor.Joueur
         /// <summary>Une porte est large et cache son propre centre. Une arme au mur doit être vraiment visible.</summary>
         const float k_MargePorte = 1.2f;
         const float k_MargeArme = 0.12f;
+        const float k_MargeMachine = 0.6f;
+        const float k_AngleDon = 14f;
+        const float k_DistanceDon = 1.8f;
         const float k_MargeSol = 0.25f;
         const float k_HauteurAuSol = 0.1f;
         const float k_EcartVertical = 2f;
@@ -30,6 +33,11 @@ namespace ZombieSurvivor.Joueur
         int m_Reanime = -1;
         double m_DerniereDemande;
         double m_DernierAchat = double.NegativeInfinity;
+        Interaction m_Maintenue;
+        double m_DebutMaintien;
+
+        /// <summary>Avancement d'un geste à maintenir, de 0 à 1 : planche à clouer, points à donner.</summary>
+        public float Avancement { get; private set; }
 
         /// <summary>Un de mes coups a touché cette zone : retour à l'écran ou dans la manette.</summary>
         public event Action<ZoneCorps> Touche;
@@ -49,7 +57,8 @@ namespace ZombieSurvivor.Joueur
 
             var donnees = client.DonneesArme(emplacement);
             Viser(origine, direction);
-            m_Monde.Ennemis.Toucher(origine, direction, EffetsTir.Arret(origine, direction, donnees.portee, out _), donnees.penetration, m_Tir);
+            m_Monde.Ennemis.Toucher(origine, direction, EffetsTir.Arret(origine, direction, donnees.portee, out _),
+                donnees.PenetrationAuNiveau(client.Arme(emplacement).Niveau), m_Tir);
             if (!m_Monde.Map.LigneDeVue(yeux, origine))
                 RetirerLesCaches(yeux);
             if (!client.Tirer(emplacement, m_Tir, heure))
@@ -84,8 +93,9 @@ namespace ZombieSurvivor.Joueur
 
         /// <summary>Cherche ce que le joueur peut utiliser : d'abord un allié à terre, puis ce qui est le plus en face.</summary>
         /// <param name="origine">Yeux sur écran plat, main ou yeux en VR.</param>
+        /// <param name="emplacement">Arme en main, ou -1 : la forge améliore celle-là.</param>
         /// <param name="angle">Écart maximal avec la direction, en degrés.</param>
-        public Interaction Chercher(Vector3 pieds, Vector3 origine, Vector3 direction, double heure, float angle = 55f)
+        public Interaction Chercher(Vector3 pieds, Vector3 origine, Vector3 direction, int emplacement, double heure, float angle = 55f)
         {
             var client = m_Monde.Client;
             if (client.Moi.Situation != SituationJoueur.Debout)
@@ -99,17 +109,46 @@ namespace ZombieSurvivor.Joueur
             var objets = m_Monde.Map.Definition.objets;
             for (var i = 0; i < objets.Length; i++)
             {
-                var porte = objets[i].type == ObjetMap.Porte;
-                if ((!porte || !client.EstUtilise(i))
-                    && Devant(origine, direction, m_Monde.Map.PositionObjet(i), porte ? k_MargePorte : k_MargeArme, ref angle))
-                    trouvee = Decrire(i, objets[i]);
+                var marge = objets[i].type switch
+                {
+                    ObjetMap.Porte or ObjetMap.Barricade => k_MargePorte,
+                    ObjetMap.ArmeMurale => k_MargeArme,
+                    _ => k_MargeMachine
+                };
+                var ecart = angle;
+                if (!Devant(origine, direction, m_Monde.Map.PositionObjet(i), marge, ref ecart))
+                    continue;
+                var offre = m_Monde.Offres.Lire(i, client.Moi, emplacement, client.Round.Numero);
+                if (offre.Action == ActionObjet.Aucune)
+                    continue;
+                angle = ecart;
+                trouvee = new Interaction { Type = TypeInteraction.Objet, Numero = i, Position = m_Monde.Map.PositionObjet(i), Offre = offre };
             }
             for (var i = 0; i < client.AuSol.Count; i++) // foreach allouerait à chaque image, à travers l'interface
             {
-                if (Devant(origine, direction, client.AuSol[i].Position + Vector3.up * k_HauteurAuSol, k_MargeSol, ref angle))
+                if (client.AuSol[i].Genre == GenreAuSol.Arme
+                    && Devant(origine, direction, client.AuSol[i].Position + Vector3.up * k_HauteurAuSol, k_MargeSol, ref angle))
                     trouvee = Decrire(client.AuSol[i]);
             }
-            return trouvee;
+            return trouvee.Existe ? trouvee : AllieDebout(pieds, origine, direction, heure);
+        }
+
+        /// <summary>Joueur debout, tout près et juste en face, à qui donner des points.</summary>
+        Interaction AllieDebout(Vector3 pieds, Vector3 origine, Vector3 direction, double heure)
+        {
+            var client = m_Monde.Client;
+            if (client.Moi.Points < m_Monde.Contenu.reglages.pointsDon)
+                return default;
+            for (var i = 0; i < client.Joueurs.Count; i++)
+            {
+                if (i == client.Numero || !client.Joueurs[i].Connecte || client.Joueurs[i].Situation != SituationJoueur.Debout
+                    || !client.Pose(i, heure, out var pose) || (pose.Pieds - pieds).sqrMagnitude > k_DistanceDon * k_DistanceDon)
+                    continue;
+                var buste = Vector3.Lerp(pose.Pieds, pose.Yeux, 0.8f);
+                if (Vector3.Angle(direction, buste - origine) < k_AngleDon || Vector3.Angle(direction, pose.Yeux - origine) < k_AngleDon)
+                    return new Interaction { Type = TypeInteraction.Donner, Numero = i, Position = buste };
+            }
+            return default;
         }
 
         /// <summary>Ce point est à portée, visible, et plus en face que le précédent. L'écart devient alors le nouveau maximum.</summary>
@@ -128,22 +167,80 @@ namespace ZombieSurvivor.Joueur
         }
 
         /// <summary>
-        /// Demande d'ouvrir, d'acheter ou de ramasser. La réponse du serveur arrive par <see cref="ClientPartie.Reponse"/>.
-        /// Faux si rien n'est demandé : la demande précédente vient de partir ou attend encore sa réponse.
+        /// À appeler à chaque image. Un appui suffit pour acheter ou ramasser ; clouer une planche ou donner des points demande de
+        /// maintenir. La réponse du serveur arrive par <see cref="ClientPartie.Reponse"/>. Vrai si une demande est partie.
         /// </summary>
+        /// <param name="debut">Le geste commence à cette image.</param>
+        /// <param name="maintenu">Le geste continue.</param>
         /// <param name="emplacement">Arme en main, ou -1.</param>
-        public bool Utiliser(in Interaction interaction, int emplacement, double heure)
+        public bool Utiliser(in Interaction interaction, bool debut, bool maintenu, int emplacement, double heure)
+        {
+            var duree = Maintien(interaction);
+            if (duree <= 0f || !maintenu)
+            {
+                m_Maintenue = default;
+                Avancement = 0f;
+                return duree <= 0f && debut && Demander(interaction, emplacement, heure);
+            }
+
+            if (!m_Maintenue.MemeChose(interaction))
+            {
+                m_Maintenue = interaction;
+                m_DebutMaintien = heure;
+            }
+            Avancement = Mathf.Clamp01((float)(heure - m_DebutMaintien) / duree);
+            if (Avancement < 1f || !Demander(interaction, emplacement, heure))
+                return false;
+            m_DebutMaintien = heure; // une barricade se répare planche après planche, sans relâcher
+            return true;
+        }
+
+        /// <summary>Secondes à maintenir, ou zéro. Un refus se demande d'un simple appui : le serveur en donne la raison.</summary>
+        float Maintien(in Interaction interaction) => interaction.Type switch
+        {
+            TypeInteraction.Objet when interaction.Offre.Possible => interaction.Offre.Maintien,
+            TypeInteraction.Donner => m_Monde.Contenu.reglages.dureeDon,
+            _ => 0f
+        };
+
+        bool Demander(in Interaction interaction, int emplacement, double heure)
         {
             if (interaction.Type is TypeInteraction.Aucune or TypeInteraction.Reanimer
                 || m_Monde.Client.DemandeEnCours || heure < m_DernierAchat + k_EntreDeuxAchats)
                 return false;
             m_DernierAchat = heure;
-            emplacement = Mathf.Max(emplacement, 0);
+            var enMain = emplacement >= 0 ? emplacement : ServeurPartie.Personne;
             if (interaction.Type == TypeInteraction.ArmeAuSol)
-                m_Monde.Client.Ramasser(interaction.Numero, emplacement);
+                m_Monde.Client.Ramasser(interaction.Numero, Mathf.Max(emplacement, 0));
+            else if (interaction.Type == TypeInteraction.Donner)
+                m_Monde.Client.Donner(interaction.Numero);
             else
-                m_Monde.Client.Utiliser(interaction.Numero, emplacement);
+                m_Monde.Client.Utiliser(interaction.Numero, enMain);
             return true;
+        }
+
+        /// <summary>Montre aux autres ce que l'on vise : un ennemi, un objet ou un endroit.</summary>
+        public void Marquer(Vector3 origine, Vector3 direction)
+        {
+            const float portee = 60f;
+            Viser(origine, direction);
+            var arret = EffetsTir.Arret(origine, direction, portee, out _);
+            m_Monde.Ennemis.Toucher(origine, direction, arret, 1, m_Tir);
+            if (m_Tir.Nombre > 0)
+            {
+                m_Monde.Client.Marquer(GenreMarque.Danger, origine + direction * m_Tir.Touches[0].Distance);
+                return;
+            }
+            var point = origine + direction * Mathf.Max(0f, arret - 0.05f);
+            for (var i = 0; i < m_Monde.Map.Definition.objets.Length; i++)
+            {
+                if ((m_Monde.Map.PositionObjet(i) - point).sqrMagnitude > 1.2f)
+                    continue;
+                m_Monde.Client.Marquer(GenreMarque.Objet, m_Monde.Map.PositionObjet(i));
+                return;
+            }
+            if (arret < portee)
+                m_Monde.Client.Marquer(GenreMarque.Lieu, point);
         }
 
         /// <summary>À appeler à chaque image, avec le joueur à réanimer tant que le geste dure, sinon -1.</summary>
@@ -182,26 +279,6 @@ namespace ZombieSurvivor.Joueur
                 meilleur = i;
             }
             return meilleur;
-        }
-
-        Interaction Decrire(int numero, ObjetMap objet)
-        {
-            var position = m_Monde.Map.PositionObjet(numero);
-            if (objet.type == ObjetMap.Porte)
-                return new Interaction { Type = TypeInteraction.Porte, Numero = numero, Position = position, Prix = objet.prix };
-
-            var arme = m_Monde.Contenu.armes.Numero(objet.arme);
-            var donnees = m_Monde.Contenu.armes[arme];
-            var munitions = m_Monde.Client.Moi.EmplacementDe(arme) >= 0;
-            return new Interaction
-            {
-                Type = TypeInteraction.ArmeMurale,
-                Numero = numero,
-                Position = position,
-                Arme = arme,
-                Munitions = munitions,
-                Prix = munitions ? donnees.prixMunitions : objet.prix > 0 ? objet.prix : donnees.prix
-            };
         }
 
         Interaction Decrire(in ChoseAuSol chose)

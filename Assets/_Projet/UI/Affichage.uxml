@@ -8,7 +8,10 @@
         <ui:VisualElement name="blocRound" class="bloc bloc--round" picking-mode="Ignore">
             <ui:Label name="round" class="round gras" />
             <ui:Label name="restants" class="petit" />
+            <ui:Label name="defi" class="petit defi cache" />
         </ui:VisualElement>
+
+        <ui:Label name="bonus" class="bonus gras cache" />
 
         <ui:VisualElement name="nouvelles" class="nouvelles" picking-mode="Ignore" />
 
@@ -54,6 +57,16 @@
                     <ui:VisualElement name="pleinVie" class="jauge__plein" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:Label name="vie" class="vie__nombre" />
+            </ui:VisualElement>
+            <ui:Label name="atouts" class="petit atouts cache" />
+        </ui:VisualElement>
+
+        <ui:VisualElement class="bloc bloc--musette" picking-mode="Ignore">
+            <ui:VisualElement name="ligneGrenades" class="musette cache" picking-mode="Ignore">
+                <ui:Label name="grenades" class="petit musette__texte" />
+            </ui:VisualElement>
+            <ui:VisualElement name="ligneEquipement" class="musette cache" picking-mode="Ignore">
+                <ui:Label name="equipement" class="petit musette__texte" />
             </ui:VisualElement>
         </ui:VisualElement>
 

@@ -19,7 +19,15 @@ namespace ZombieSurvivor.Armes
         public DonneesArme this[int numero] => numero >= 0 && numero < armes.Length ? armes[numero] : null;
 
         /// <summary>Numéro d'une arme d'après son identifiant, ou -1.</summary>
-        public int Numero(string id) => Array.FindIndex(armes, a => a != null && a.id == id);
+        public int Numero(string id)
+        {
+            for (var i = 0; i < armes.Length; i++) // lu à chaque image devant une arme murale : FindIndex allouerait
+            {
+                if (armes[i] != null && armes[i].id == id)
+                    return i;
+            }
+            return -1;
+        }
 
         public int Numero(DonneesArme arme) => Array.IndexOf(armes, arme);
     }

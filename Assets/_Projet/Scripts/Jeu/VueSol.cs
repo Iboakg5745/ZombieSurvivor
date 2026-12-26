@@ -6,8 +6,8 @@ using ZombieSurvivor.Partie;
 namespace ZombieSurvivor.Jeu
 {
     /// <summary>
-    /// Armes jetées, telles qu'on les voit : elles volent de la main jusqu'à terre, y restent couchées, puis clignotent
-    /// avant de disparaître.
+    /// Ce qui est par terre : une arme jetée vole de la main jusqu'au sol et y reste couchée, un bonus tourne sur place.
+    /// Tout clignote avant de disparaître.
     /// </summary>
     public sealed class VueSol
     {
@@ -15,6 +15,8 @@ namespace ZombieSurvivor.Jeu
         const float k_HauteurVol = 0.35f;
         const float k_ToursEnVol = 540f;
         const float k_PorteeSon = 20f;
+        const float k_HauteurBonus = 0.36f;
+        const float k_DegresParSeconde = 70f;
 
         /// <summary>Une chose posée depuis plus longtemps est déjà par terre quand on la découvre.</summary>
         const double k_VolRecent = 1d;
@@ -22,7 +24,10 @@ namespace ZombieSurvivor.Jeu
         sealed class Vue
         {
             public ChoseAuSol Chose;
+
+            /// <summary>L'un ou l'autre.</summary>
             public ArmeVue Arme;
+            public GameObject Bonus;
 
             /// <summary>Milieu du modèle dans son propre repère, puis sa place et sa rotation une fois à terre.</summary>
             public Vector3 Centre;
@@ -36,6 +41,7 @@ namespace ZombieSurvivor.Jeu
         readonly Transform m_Racine;
         readonly List<Vue> m_Vues = new();
         readonly Stack<ArmeVue>[] m_Libres;
+        readonly Stack<GameObject>[] m_BonusLibres;
 
         /// <param name="racine">Reçoit les modèles. La détruire suffit à tout enlever.</param>
         public VueSol(MondePartie monde, Transform racine)
@@ -45,6 +51,9 @@ namespace ZombieSurvivor.Jeu
             m_Libres = new Stack<ArmeVue>[monde.Contenu.armes.armes.Length];
             for (var i = 0; i < m_Libres.Length; i++)
                 m_Libres[i] = new Stack<ArmeVue>();
+            m_BonusLibres = new Stack<GameObject>[monde.Contenu.bonus.Length];
+            for (var i = 0; i < m_BonusLibres.Length; i++)
+                m_BonusLibres[i] = new Stack<GameObject>();
             foreach (var chose in monde.Client.AuSol)
                 Poser(chose);
             monde.Client.ChosePosee += Poser;
@@ -57,6 +66,14 @@ namespace ZombieSurvivor.Jeu
             var serveur = m_Monde.Client.HeureServeur(heure);
             foreach (var vue in m_Vues)
             {
+                var visible = Visible((float)(vue.Chose.Fin - serveur));
+                if (vue.Bonus != null)
+                {
+                    if (vue.Bonus.activeSelf != visible)
+                        vue.Bonus.SetActive(visible);
+                    vue.Bonus.transform.Rotate(0f, k_DegresParSeconde * dt, 0f);
+                    continue;
+                }
                 if (vue.Vol < 1f)
                 {
                     vue.Vol = Mathf.Min(1f, vue.Vol + dt / vue.Duree);
@@ -64,7 +81,7 @@ namespace ZombieSurvivor.Jeu
                         m_Monde.Sons.Jouer(m_Monde.Contenu.sons.impactsDecor, vue.Place, 0.6f, k_PorteeSon);
                 }
                 Placer(vue);
-                vue.Arme.Montrer(Visible((float)(vue.Chose.Fin - serveur)));
+                vue.Arme.Montrer(visible);
             }
         }
 
@@ -88,8 +105,24 @@ namespace ZombieSurvivor.Jeu
 
         void Poser(ChoseAuSol chose)
         {
-            if (chose.Genre != GenreAuSol.Arme || chose.Arme.EstVide)
-                return;
+            if (chose.Genre == GenreAuSol.Bonus)
+                PoserBonus(chose);
+            else if (!chose.Arme.EstVide)
+                PoserArme(chose);
+        }
+
+        void PoserBonus(ChoseAuSol chose)
+        {
+            var libres = m_BonusLibres[chose.Valeur];
+            var bonus = libres.Count > 0 ? libres.Pop() : Object.Instantiate(m_Monde.Contenu.bonus[chose.Valeur], m_Racine);
+            bonus.transform.position = chose.Position + Vector3.up * k_HauteurBonus;
+            bonus.SetActive(true);
+            m_Monde.Effets.Nuage(bonus.transform.position, 0.5f);
+            m_Vues.Add(new Vue { Chose = chose, Bonus = bonus });
+        }
+
+        void PoserArme(ChoseAuSol chose)
+        {
             var arme = m_Libres[chose.Arme.Arme].Count > 0
                 ? m_Libres[chose.Arme.Arme].Pop()
                 : new ArmeVue(m_Monde.Contenu.armes[chose.Arme.Arme], m_Racine);
@@ -117,9 +150,16 @@ namespace ZombieSurvivor.Jeu
             var indice = m_Vues.FindIndex(v => v.Chose.Numero == chose.Numero);
             if (indice < 0)
                 return;
-            m_Vues[indice].Arme.Montrer(false);
-            m_Libres[chose.Arme.Arme].Push(m_Vues[indice].Arme);
+            var vue = m_Vues[indice];
             m_Vues.RemoveAt(indice);
+            if (vue.Bonus != null)
+            {
+                vue.Bonus.SetActive(false);
+                m_BonusLibres[chose.Valeur].Push(vue.Bonus);
+                return;
+            }
+            vue.Arme.Montrer(false);
+            m_Libres[chose.Arme.Arme].Push(vue.Arme);
         }
     }
 }

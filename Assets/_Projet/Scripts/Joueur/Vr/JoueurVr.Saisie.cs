@@ -14,7 +14,9 @@ namespace ZombieSurvivor.Joueur
             Culasse,
             Etui,
             Couteau,
-            Munitions
+            Munitions,
+            Grenade,
+            Equipement
         }
 
         /// <summary>Temps laissé pour serrer la poignée sur une arme arrivée toute seule dans la main.</summary>
@@ -27,7 +29,9 @@ namespace ZombieSurvivor.Joueur
         readonly bool[] m_Survol = new bool[2];
         readonly Interaction[] m_Proches = new Interaction[2];
         MainVr m_MainAchat;
-        bool m_AchatMunitions;
+
+        /// <summary>L'achat en cours concerne une arme que le joueur porte déjà : elle reste où elle est.</summary>
+        bool m_DejaPortee;
         float m_Sursis;
         int m_Allie = -1;
         int m_DerniereArme;
@@ -36,13 +40,13 @@ namespace ZombieSurvivor.Joueur
         void Observer(double heure)
         {
             var tete = Tete;
-            var regard = Actions.Chercher(Pieds, tete.position, tete.rotation * Vector3.forward, heure);
+            var regard = Actions.Chercher(Pieds, tete.position, tete.rotation * Vector3.forward, DerniereArme, heure);
             Interaction = regard;
             for (var i = 0; i < m_Mains.Length; i++)
             {
                 m_Proches[i] = m_Mains[i].Libre && !m_Voile.Aveugle ? SousLaMain(m_Mains[i], regard, heure) : default;
-                // Une arme au sol ne gêne jamais la main qui va vers un étui ou vers l'arme tenue.
-                if (m_Proches[i].Type == TypeInteraction.ArmeAuSol && Chercher(m_Mains[i], out _) != Cible.Aucune)
+                // Une arme au sol ou un ami ne gêne jamais la main qui va vers un étui ou vers l'arme tenue.
+                if (m_Proches[i].Type is TypeInteraction.ArmeAuSol or TypeInteraction.Donner && Chercher(m_Mains[i], out _) != Cible.Aucune)
                     m_Proches[i] = default;
                 if (m_Proches[i].Existe)
                     Interaction = m_Proches[i];
@@ -59,15 +63,20 @@ namespace ZombieSurvivor.Joueur
             var tendue = new Vector2(vers.x, vers.z).magnitude >= m_Mesures.mainTendue;
             if (!tendue && position.y - Pieds.y > m_Mesures.mainBasse)
                 return default;
-            var trouvee = Actions.Chercher(Pieds, Tete.position, vers.normalized, heure, k_AngleMainTendue);
+            var trouvee = Actions.Chercher(Pieds, Tete.position, vers.normalized, DerniereArme, heure, k_AngleMainTendue);
             return trouvee.Type switch
             {
-                TypeInteraction.Porte when tendue => trouvee,
-                TypeInteraction.ArmeMurale when tendue && Vector3.Distance(position, trouvee.Position) < m_Mesures.rayonArmeMurale => trouvee,
+                // Une arme se prend là où elle est. Une porte ou une machine est grande : tendre la main vers elle suffit.
+                TypeInteraction.Objet when tendue && trouvee.Offre.Action is ActionObjet.AcheterArme or ActionObjet.AcheterMunitions
+                    or ActionObjet.PrendreArme => Touche(position, trouvee) ? trouvee : default,
+                TypeInteraction.Objet when tendue || trouvee.Offre.Action == ActionObjet.Ramasser && Touche(position, trouvee) => trouvee,
+                TypeInteraction.Donner when Touche(position, trouvee) => trouvee,
                 TypeInteraction.ArmeAuSol when AuDessus(position - trouvee.Position) => trouvee,
                 _ => default
             };
         }
+
+        bool Touche(Vector3 main, in Interaction chose) => Vector3.Distance(main, chose.Position) < m_Mesures.rayonArmeMurale;
 
         bool AuDessus(Vector3 ecart) =>
             ecart.y < m_Mesures.hauteurAuSol && new Vector2(ecart.x, ecart.z).magnitude < m_Mesures.rayonAuSol;
@@ -125,6 +134,10 @@ namespace ZombieSurvivor.Joueur
             }
             if (Debout && Autre(main).Tient != PriseVr.Couteau)
                 Essayer(Cible.Couteau, m_Etuis.EcartCouteau(position));
+            if (Debout && Porte(PriseVr.Grenade) && Autre(main).Tient != PriseVr.Grenade)
+                Essayer(Cible.Grenade, m_Etuis.Ecart(PriseVr.Grenade, position));
+            if (Debout && Porte(PriseVr.Equipement) && Autre(main).Tient != PriseVr.Equipement)
+                Essayer(Cible.Equipement, m_Etuis.Ecart(PriseVr.Equipement, position));
             if (!m_Tenue.Existe)
                 return cible;
 
@@ -169,6 +182,10 @@ namespace ZombieSurvivor.Joueur
                 case Cible.Couteau:
                     main.Tient = PriseVr.Couteau;
                     m_Couteau.Commencer();
+                    Vibrations.Vibrer(main.Gauche, 0.4f, 0.05f);
+                    break;
+                case Cible.Grenade or Cible.Equipement:
+                    main.Tient = cible == Cible.Grenade ? PriseVr.Grenade : PriseVr.Equipement;
                     Vibrations.Vibrer(main.Gauche, 0.4f, 0.05f);
                     break;
                 case Cible.Poignee:
@@ -232,6 +249,9 @@ namespace ZombieSurvivor.Joueur
                 case PriseVr.Culasse or PriseVr.Munitions:
                     m_Manipulation.Lacher(main, m_Locomotion.Vitesse);
                     break;
+                case PriseVr.Grenade or PriseVr.Equipement:
+                    Lancer(main);
+                    break;
                 case PriseVr.Allie:
                     m_Allie = -1;
                     main.Tient = PriseVr.Rien;
@@ -266,11 +286,11 @@ namespace ZombieSurvivor.Joueur
                 main.Tient = PriseVr.Allie;
                 return;
             }
-            // Les deux étuis pleins, l'achat remplace l'arme tenue, sinon la dernière utilisée.
-            if (!Actions.Utiliser(interaction, DerniereArme, heure))
-                return;
             m_MainAchat = main;
-            m_AchatMunitions = interaction.Munitions;
+            m_MainMaintien = main;
+            m_DejaPortee = interaction.Est(ActionObjet.AcheterMunitions) || interaction.Est(ActionObjet.Ameliorer);
+            // Les deux étuis pleins, l'achat remplace l'arme tenue, sinon la dernière utilisée.
+            Actions.Utiliser(interaction, true, true, DerniereArme, heure);
         }
 
         /// <summary>L'arme achetée ou ramassée arrive dans la main qui l'a prise.</summary>
@@ -279,7 +299,7 @@ namespace ZombieSurvivor.Joueur
             var main = m_MainAchat ?? MainArme;
             m_MainAchat = null;
             Vibrations.Vibrer(main.Gauche, 0.7f, 0.12f);
-            if (m_AchatMunitions || !Monde.Client.Utilisable(emplacement))
+            if (m_DejaPortee || !Monde.Client.Utilisable(emplacement))
                 return;
             if (!main.Libre)
                 Lacher(main);

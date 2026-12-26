@@ -1,6 +1,7 @@
 using UnityEngine;
 using ZombieSurvivor.Armes;
 using ZombieSurvivor.Coeur;
+using ZombieSurvivor.Partie;
 
 namespace ZombieSurvivor.Joueur
 {
@@ -162,7 +163,7 @@ namespace ZombieSurvivor.Joueur
             }
 
             // Une glissière relâchée revient d'elle-même. Un verrou reste où il est, sauf presque refermé.
-            if (Etat.CulasseOuverte && PeutFermer && (!Verrou || m_Ouverture < 0.4f))
+            if (Etat.CulasseOuverte && PeutFermer && (!Verrou || m_Ouverture < 0.4f || Agile && Etat.Magasin > 0))
                 Faire(ActionArme.FermerCulasse, Donnees.sonFermeture);
         }
 
@@ -281,9 +282,19 @@ namespace ZombieSurvivor.Joueur
         void Garnir(MainVr main)
         {
             m_Guide = false;
-            if (Faire(Verrou ? ActionArme.GarnirMagasin : ActionArme.InsererChargeur, Donnees.sonInsertion))
-                m_Vibrations.Vibrer(main.Gauche, 0.7f, 0.06f);
+            if (!Faire(Verrou ? ActionArme.GarnirMagasin : ActionArme.InsererChargeur, Donnees.sonInsertion))
+                return;
+            m_Vibrations.Vibrer(main.Gauche, 0.7f, 0.06f);
+            if (!Agile)
+                return;
+            if (!Etat.CulasseOuverte && Etat.Chambre != Chambre.Cartouche)
+                Faire(ActionArme.OuvrirCulasse, Donnees.sonOuverture);
+            if (Etat.CulasseOuverte && PeutFermer)
+                Faire(ActionArme.FermerCulasse, Donnees.sonFermeture);
         }
+
+        /// <summary>Atout « Doigts agiles » : la culasse se manœuvre seule.</summary>
+        bool Agile => m_Monde.Client.Moi.A(Atout.DoigtsAgiles);
 
         /// <summary>Un chargeur vide en place retient la glissière en arrière.</summary>
         bool PeutFermer => Verrou || !Etat.ChargeurEnPlace || Etat.Magasin > 0;

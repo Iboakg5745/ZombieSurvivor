@@ -15,13 +15,18 @@ namespace ZombieSurvivor.Jeu
             {
                 if (objets[i].type != ObjetMap.ArmeMurale)
                     continue;
-                var donnees = monde.Contenu.armes[monde.Contenu.armes.Numero(objets[i].arme)];
-                var ancre = monde.Map.AncreObjet(i);
-                var modele = Object.Instantiate(donnees.prefab, ancre);
-                modele.MontrerChargeur(donnees.mecanisme == Mecanisme.ChargeurAmovible);
-                modele.MontrerCartouches(default);
-                modele.transform.localPosition = -modele.Bornes().center;
+                Exposer(monde.Contenu.armes[monde.Contenu.armes.Numero(objets[i].arme)], monde.Map.AncreObjet(i), Quaternion.identity);
             }
+        }
+
+        /// <summary>Crée le modèle d'une arme vide, son milieu sur <paramref name="parent"/>.</summary>
+        public static GameObject Exposer(DonneesArme donnees, Transform parent, Quaternion rotation)
+        {
+            var modele = Object.Instantiate(donnees.prefab, parent);
+            modele.MontrerChargeur(donnees.mecanisme == Mecanisme.ChargeurAmovible);
+            modele.MontrerCartouches(default);
+            modele.transform.SetLocalPositionAndRotation(rotation * -modele.Bornes().center, rotation);
+            return modele.gameObject;
         }
     }
 }

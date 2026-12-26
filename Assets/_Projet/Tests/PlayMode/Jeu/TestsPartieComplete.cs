@@ -26,8 +26,14 @@ namespace ZombieSurvivor.Tests.PlayMode
             m_Jeu.Automatique = true;
         }
 
-        [TearDown]
-        public void Accelerer() => Time.timeScale = 1f;
+        /// <summary>Quitte la partie : sa map resterait chargée pendant les tests suivants.</summary>
+        [UnityTearDown]
+        public IEnumerator Ranger()
+        {
+            m_Jeu.Quitter();
+            yield return null;
+            Time.timeScale = 1f;
+        }
 
         [UnityTest]
         public IEnumerator UnRobotSurvitAuPremierRound()

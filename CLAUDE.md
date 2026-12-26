@@ -66,4 +66,6 @@ Build : `Builds/Windows/ZombieSurvivor.exe`. Arguments :
 - `-robot [passif]` : partie jouée par un robot, avec `-heberger [port] -joueurs N` ou `-rejoindre ip:port`, `-duree s`,
   `-rapport fichier.json`, `-relance s`, `-charge ennemis`, `-imagesLibres` (sans attendre l'écran), `-latence ms`,
   `-perte %`, `-pseudo nom` ;
+- `-points [N]` (20 000 sans nombre) et `-evenements` (défi, marchand, brouillard ou obus à chaque round, bonus fréquents) : pour
+  essayer vite toute l'économie. Valent chez celui qui crée la partie ;
 - `-logFile chemin`, `-screen-fullscreen 0 -screen-width 1280 -screen-height 720` (Unity).

@@ -13,6 +13,9 @@ namespace ZombieSurvivor.Maps
     {
         const int k_CoteReflet = 16;
 
+        /// <summary>Densité prise pour base d'une nappe de brouillard sur une map qui n'en a pas.</summary>
+        const float k_DensiteMinimale = 0.015f;
+
         static readonly int k_Ciel = Shader.PropertyToID("_Ciel");
         static readonly int k_Horizon = Shader.PropertyToID("_Horizon");
         static readonly int k_Astre = Shader.PropertyToID("_Astre");
@@ -35,6 +38,10 @@ namespace ZombieSurvivor.Maps
 
         readonly Material m_Ciel;
         readonly Cubemap m_Reflet;
+        readonly Color m_CouleurCiel;
+        readonly Color m_CouleurHorizon;
+        readonly Color m_CouleurAstre;
+        readonly float m_DensiteMap;
 
         /// <param name="modeleCiel">Ciel du catalogue, copié. Null : ciel uni, à la couleur du brouillard.</param>
         /// <param name="parent">Porte la lune.</param>
@@ -44,6 +51,7 @@ namespace ZombieSurvivor.Maps
             var ambiante = Couleur(ambiance.ambiante);
             var brouillard = Couleur(ambiance.brouillard);
             var astre = Couleur(ambiance.astre);
+            (m_CouleurCiel, m_CouleurHorizon, m_CouleurAstre, m_DensiteMap) = (ciel, brouillard, astre, ambiance.densiteBrouillard);
 
             var lune = new GameObject("Lune").AddComponent<Light>();
             lune.transform.SetParent(parent, false);
@@ -79,6 +87,19 @@ namespace ZombieSurvivor.Maps
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
             RenderSettings.customReflectionTexture = m_Reflet;
             RenderSettings.reflectionIntensity = 1f;
+        }
+
+        /// <summary>Nappe de brouillard : l'air s'épaissit et le ciel s'y perd.</summary>
+        /// <param name="part">De 0, le temps normal de la map, à 1.</param>
+        public void Embrumer(float part, float epaisseur)
+        {
+            var densite = Mathf.Lerp(m_DensiteMap, Mathf.Max(m_DensiteMap, k_DensiteMinimale) * epaisseur, part);
+            RenderSettings.fog = densite > 0f;
+            RenderSettings.fogDensity = densite;
+            if (m_Ciel == null)
+                return;
+            m_Ciel.SetColor(k_Ciel, Color.Lerp(m_CouleurCiel, m_CouleurHorizon, part));
+            m_Ciel.SetColor(k_Astre, m_CouleurAstre * (1f - 0.9f * part));
         }
 
         public void Retirer()

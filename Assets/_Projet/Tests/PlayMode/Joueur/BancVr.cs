@@ -70,6 +70,7 @@ namespace ZombieSurvivor.Tests.PlayMode
         public bool Actif = true;
         public bool Pause;
 
+        public ServeurPartie Serveur => m_Serveur;
         public ClientPartie Client => m_Postes[0].Jeu;
         public ClientPartie Ami => m_Postes[1].Jeu;
 
@@ -80,9 +81,11 @@ namespace ZombieSurvivor.Tests.PlayMode
         public Vector3 PiedsAmi = new(1f, 0f, -1f);
         public Vector3 PiedsAutre = new(0f, 0f, -40f);
 
-        public BancVr(int joueurs = 1)
+        /// <param name="preparer">Change la map avant que la partie commence.</param>
+        public BancVr(int joueurs = 1, Action<MapDeTest> preparer = null)
         {
             Map = new MapDeTest(m_Racine);
+            preparer?.Invoke(Map);
             Pistolet = Arme("pistolet", FamilleArme.Pistolet, Mecanisme.ChargeurAmovible);
             Fusil = Arme("fusil", FamilleArme.Fusil, Mecanisme.VerrouLameChargeur);
             Zombie = Creer<DonneesEnnemi>();
@@ -103,6 +106,7 @@ namespace ZombieSurvivor.Tests.PlayMode
             Contenu.effets = Charger<EffetsCombat>("Effets/EffetsCombat");
             Contenu.couteau = Charger<ModeleCouteau>("Armes/Couteau");
             Contenu.joueurVr = Charger<JoueurVr>("Joueur/JoueurVr");
+            Contenu.projectiles = Livre().projectiles;
             Origine = CreerOrigine();
 
             m_Serveur = new ServeurPartie(Contenu.reglages, Contenu.armes, Contenu.ennemis, Map, this, false, 7);
@@ -125,6 +129,7 @@ namespace ZombieSurvivor.Tests.PlayMode
                 Contenu = Contenu,
                 Client = Client,
                 Map = Map,
+                Offres = new Offres(Map.Definition, Contenu.reglages, Contenu.armes, Client.Monde),
                 Sons = sons,
                 Options = Options,
                 Commandes = new Commandes(Options),
@@ -371,6 +376,16 @@ namespace ZombieSurvivor.Tests.PlayMode
         {
 #if UNITY_EDITOR
             return UnityEditor.AssetDatabase.LoadAssetAtPath<T>($"Assets/_Projet/Prefabs/{nom}.prefab");
+#else
+            throw new NotSupportedException("Ces essais tournent dans l'éditeur.");
+#endif
+        }
+
+        /// <summary>Le contenu du jeu livré, pour ce que le banc ne remplace pas.</summary>
+        static ContenuJeu Livre()
+        {
+#if UNITY_EDITOR
+            return UnityEditor.AssetDatabase.LoadAssetAtPath<ContenuJeu>("Assets/_Projet/Donnees/ContenuJeu.asset");
 #else
             throw new NotSupportedException("Ces essais tournent dans l'éditeur.");
 #endif

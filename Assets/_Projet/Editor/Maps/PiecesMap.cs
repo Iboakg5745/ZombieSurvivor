@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 using static ZombieSurvivor.Editeur.Maps.Sculpteur;
@@ -10,14 +11,16 @@ namespace ZombieSurvivor.Editeur.Maps
     /// Dessin de toutes les pièces de décor, en mètres. Origine au centre de la base ; un mur est centré sur une ligne
     /// de la grille, le long de X, et sa face principale regarde vers +Z.
     /// </summary>
-    static class PiecesMap
+    static partial class PiecesMap
     {
         /// <summary>Hauteur des murs. Un joueur saute d'un mètre, et rien de plus haut que 1,1 m ne permet de monter.</summary>
         const float k_Mur = 3f;
 
         const float k_Rang = 0.185f;
 
-        public static ModelePiece[] Toutes() => new ModelePiece[]
+        public static ModelePiece[] Toutes() => Decor().Concat(Machines()).ToArray();
+
+        static ModelePiece[] Decor() => new ModelePiece[]
         {
             new("sol-terre", "Sol de terre", SolTerre, new Boite(0f, -0.25f, 0f, 4f, 0.5f, 4f)) { Praticable = true, Ombre = ShadowCastingMode.Off },
             new("sol-planches", "Plancher", SolPlanches, new Boite(0f, -0.1f, 0f, 2f, 0.3f, 2f)) { Praticable = true, Ombre = ShadowCastingMode.Off },

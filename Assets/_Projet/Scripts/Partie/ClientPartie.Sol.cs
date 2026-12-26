@@ -21,9 +21,6 @@ namespace ZombieSurvivor.Partie
         /// <summary>Une chose n'est plus au sol. Reçoit le joueur qui l'a prise, ou <see cref="ServeurPartie.Personne"/>.</summary>
         public event Action<ChoseAuSol, byte> ChoseRetiree;
 
-        /// <summary>Emplacement où j'ai cette arme, ou -1.</summary>
-        public int EmplacementDe(int arme) => Array.FindIndex(m_Armes, a => !a.EstVide && a.Arme == arme);
-
         public bool TrouverAuSol(int numero, out ChoseAuSol chose)
         {
             foreach (var candidate in m_AuSol)

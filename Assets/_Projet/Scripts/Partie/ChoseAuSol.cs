@@ -8,7 +8,10 @@ namespace ZombieSurvivor.Partie
     public enum GenreAuSol : byte
     {
         /// <summary>Arme jetée par un joueur, avec ses munitions et ses améliorations.</summary>
-        Arme
+        Arme,
+
+        /// <summary>Bonus lâché par un ennemi. Il se ramasse en marchant dessus.</summary>
+        Bonus
     }
 
     /// <summary>Ce qui se trouve par terre et peut être ramassé. Décidé par le serveur, le même chez tous.</summary>
@@ -18,6 +21,9 @@ namespace ZombieSurvivor.Partie
         public ushort Numero;
         public GenreAuSol Genre;
         public EtatArme Arme;
+
+        /// <summary>Pour un bonus : <see cref="GenreBonus"/>.</summary>
+        public byte Valeur;
 
         /// <summary>D'où elle est partie et où elle est tombée : on la voit voler de l'un à l'autre.</summary>
         public Vector3 Depart;
@@ -30,7 +36,7 @@ namespace ZombieSurvivor.Partie
 
         public void Ecrire(TamponEcriture message)
         {
-            message.Court(Numero).Octet((byte)Genre).Position(Depart).Position(Position)
+            message.Court(Numero).Octet((byte)Genre).Octet(Valeur).Position(Depart).Position(Position)
                 .Court((ushort)Mathf.RoundToInt(Mathf.Repeat(Lacet, 360f) / 360f * 65535f)).Temps(Debut).Temps(Fin);
             Arme.Ecrire(message);
         }
@@ -39,6 +45,7 @@ namespace ZombieSurvivor.Partie
         {
             Numero = message.Court(),
             Genre = (GenreAuSol)message.Octet(),
+            Valeur = message.Octet(),
             Depart = message.Position(),
             Position = message.Position(),
             Lacet = message.Court() / 65535f * 360f,

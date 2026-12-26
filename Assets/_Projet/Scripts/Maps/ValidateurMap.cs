@@ -30,6 +30,15 @@ namespace ZombieSurvivor.Maps
 
         public const int PrixMaximum = 1_000_000;
 
+        public const int BarricadesMaximum = 32;
+        public const int ReglesMaximum = 128;
+        public const int EtapesParRegle = 8;
+        public const int ComposantsMaximum = 16;
+
+        /// <summary>Plus grand nombre permis dans une règle : points donnés, round, ennemis tués.</summary>
+        public const int NombreMaximum = 100_000;
+        const float k_VolumePiege = 20f;
+
         const int k_MessagesMaximum = 40;
         const int k_LongueurMessage = 200;
         const float k_Cube = 4f;
@@ -44,9 +53,10 @@ namespace ZombieSurvivor.Maps
         const float k_EcartDeparts = 0.7f;
 
         /// <summary>Problèmes de la map, en français. Vide : elle peut être chargée.</summary>
-        /// <param name="armeExiste">Indique si un identifiant d'arme existe. Null : les armes ne sont pas contrôlées.</param>
-        public static List<string> Valider(MapDefinition map, CataloguePieces catalogue, Func<string, bool> armeExiste)
+        /// <param name="noms">Noms d'armes, d'atouts, d'équipements et de bonus qui existent. Null : ils ne sont pas contrôlés.</param>
+        public static List<string> Valider(MapDefinition map, CataloguePieces catalogue, NomsConnus noms)
         {
+            noms ??= new NomsConnus();
             var messages = new List<string>();
             if (map == null)
             {
@@ -65,7 +75,8 @@ namespace ZombieSurvivor.Maps
             Ambiance(map.ambiance, messages);
             var zones = Zones(map, messages);
             Pieces(map, catalogue, messages);
-            Objets(map, catalogue, armeExiste, zones, messages);
+            Objets(map, catalogue, noms, zones, messages);
+            Regles(map, noms, zones, messages);
             Lumieres(map, messages);
             Departs(map, messages);
             Apparitions(map, zones, messages);
@@ -99,6 +110,7 @@ namespace ZombieSurvivor.Maps
             Compter(map.apparitions, ApparitionsMaximum, "apparitions", messages);
             Compter(map.objets, ObjetsMaximum, "objets", messages);
             Compter(map.lumieres, LumieresMaximum, "lumières", messages);
+            Compter(map.regles, ReglesMaximum, "règles", messages);
             if (map.ambiance == null)
                 messages.Add("L'ambiance manque.");
             if (messages.Count > 0)
@@ -107,7 +119,19 @@ namespace ZombieSurvivor.Maps
             foreach (var zone in map.zones)
                 Compter(zone.boites, BoitesMaximum, $"volumes dans la zone « {zone.id} »", messages);
             foreach (var objet in map.objets)
+            {
                 Compter(objet.ouvre, ZonesMaximum, $"zones ouvertes par « {objet.id} »", messages);
+                Compter(objet.composants, ComposantsMaximum, $"composants de « {objet.id} »", messages);
+                if (objet.volume == null || objet.arrivee == null)
+                    messages.Add($"Objet « {objet.id} » abîmé.");
+            }
+            foreach (var regle in map.regles)
+            {
+                Compter(regle.si, EtapesParRegle, $"conditions dans la règle « {regle.id} »", messages);
+                Compter(regle.alors, EtapesParRegle, $"actions dans la règle « {regle.id} »", messages);
+                if (regle.quand == null)
+                    messages.Add($"Règle « {regle.id} » : elle n'a pas de déclencheur.");
+            }
         }
 
         static void Compter<T>(T[] liste, int maximum, string nom, List<string> messages) where T : class
@@ -142,6 +166,11 @@ namespace ZombieSurvivor.Maps
             {
                 Position(objet.x, objet.y, objet.z, $"Objet « {objet.id} »", messages);
                 Fini(objet.rotation, $"Objet « {objet.id} »", messages);
+                Position(objet.arrivee.x, objet.arrivee.y, objet.arrivee.z, $"Arrivée de « {objet.id} »", messages);
+                Fini(objet.arrivee.rotation, $"Arrivée de « {objet.id} »", messages);
+                var v = objet.volume;
+                Position(v.x, v.y, v.z, $"Volume de « {objet.id} »", messages);
+                Position(v.x + v.largeur, v.y + v.hauteur, v.z + v.profondeur, $"Volume de « {objet.id} »", messages);
             }
             for (var i = 0; i < map.lumieres.Length; i++)
                 Position(map.lumieres[i].x, map.lumieres[i].y, map.lumieres[i].z, $"Lumière n° {i + 1}", messages);
@@ -266,8 +295,9 @@ namespace ZombieSurvivor.Maps
                 messages.Add($"Décor trop détaillé : {triangles / 1000} milliers de triangles, pour {TrianglesMaximum / 1000} au plus.");
         }
 
-        static void Objets(MapDefinition map, CataloguePieces catalogue, Func<string, bool> armeExiste,
-            HashSet<string> zones, List<string> messages)
+        static bool Connu(Func<string, bool> existe, string nom) => !string.IsNullOrEmpty(nom) && (existe == null || existe(nom));
+
+        static void Objets(MapDefinition map, CataloguePieces catalogue, NomsConnus noms, HashSet<string> zones, List<string> messages)
         {
             var ids = new HashSet<string>();
             foreach (var objet in map.objets)
@@ -301,14 +331,138 @@ namespace ZombieSurvivor.Maps
                     case ObjetMap.ArmeMurale:
                         if (prefab != null && !prefab.TryGetComponent<SupportArme>(out _))
                             messages.Add($"{nom} : la pièce « {objet.piece} » ne peut pas porter une arme.");
-                        if (string.IsNullOrEmpty(objet.arme) || armeExiste != null && !armeExiste(objet.arme))
+                        if (!Connu(noms.Arme, objet.arme))
                             messages.Add($"{nom} : arme « {objet.arme} » inconnue.");
                         break;
-                    default:
+                    case var type when Array.IndexOf(ObjetMap.Types, type) < 0:
                         messages.Add($"{nom} : type « {objet.type} » inconnu.");
+                        break;
+                    default:
+                        if (prefab != null && !prefab.TryGetComponent<ObjetAnime>(out _))
+                            messages.Add($"{nom} : la pièce « {objet.piece} » n'est pas une machine.");
+                        Machine(map, objet, noms, nom, messages);
                         break;
                 }
             }
+            var barricades = map.objets.Count(o => o.type == ObjetMap.Barricade);
+            if (barricades > BarricadesMaximum)
+                messages.Add($"Trop de barricades : {barricades}, pour {BarricadesMaximum} au plus.");
+        }
+
+        static void Machine(MapDefinition map, ObjetMap objet, NomsConnus noms, string nom, List<string> messages)
+        {
+            switch (objet.type)
+            {
+                case ObjetMap.Atout when !Connu(noms.Atout, objet.atout):
+                    messages.Add($"{nom} : atout « {objet.atout} » inconnu.");
+                    break;
+                case ObjetMap.Composant:
+                    Texte(objet.nom, 40, true, $"Nom du composant « {objet.id} »", messages);
+                    break;
+                case ObjetMap.Etabli:
+                    if (!Connu(noms.Equipement, objet.fabrique) && !Connu(noms.Arme, objet.fabrique))
+                        messages.Add($"{nom} : « {objet.fabrique} » n'est ni un équipement ni une arme.");
+                    foreach (var composant in objet.composants)
+                    {
+                        if (!map.objets.Any(o => o.type == ObjetMap.Composant && o.id == composant))
+                            messages.Add($"{nom} : le composant « {composant} » n'existe pas.");
+                    }
+                    break;
+                case ObjetMap.Piege:
+                    var taille = MapDefinition.Monde(objet.volume.largeur, objet.volume.hauteur, objet.volume.profondeur);
+                    if (!(taille.x > 0f && taille.y > 0f && taille.z > 0f && taille.x <= k_VolumePiege && taille.y <= k_VolumePiege && taille.z <= k_VolumePiege))
+                        messages.Add($"{nom} : le volume du piège doit avoir des côtés de {k_VolumePiege:0} m au plus.");
+                    break;
+                case ObjetMap.Tyrolienne:
+                    // Sinon, elle ferait passer derrière une porte sans la payer.
+                    if (!map.zones.Any(z => z.ouverte && Contient(z, objet.arrivee.Monde, k_MargePoint)))
+                        messages.Add($"{nom} : son arrivée doit être dans une zone ouverte dès le début.");
+                    break;
+            }
+        }
+
+        static void Regles(MapDefinition map, NomsConnus noms, HashSet<string> zones, List<string> messages)
+        {
+            var ids = new HashSet<string>();
+            foreach (var regle in map.regles)
+            {
+                var nom = $"Règle « {regle.id} »";
+                if (!BibliothequeMaps.IdValide(regle.id))
+                    messages.Add($"{nom} : identifiant incorrect.");
+                else if (!ids.Add(regle.id))
+                    messages.Add($"{nom} en double.");
+                if (regle.alors.Length == 0)
+                    messages.Add($"{nom} : elle ne fait rien.");
+
+                Type(EvenementMap.Types, regle.quand.type, $"{nom}, déclencheur", messages);
+                Nombre(regle.quand.nombre, $"{nom}, déclencheur", messages);
+                Cible(regle.quand.type, regle.quand.cible, $"{nom}, déclencheur");
+                foreach (var condition in regle.si)
+                {
+                    Type(ConditionMap.Types, condition.type, $"{nom}, condition", messages);
+                    Nombre(condition.nombre, $"{nom}, condition", messages);
+                    Cible(condition.type, condition.cible, $"{nom}, condition");
+                }
+                foreach (var action in regle.alors)
+                {
+                    Type(ActionMap.Types, action.type, $"{nom}, action", messages);
+                    Action(action, $"{nom}, action");
+                }
+            }
+
+            // Les noms des types sont les mêmes pour un déclencheur et pour une condition.
+            void Cible(string type, string cible, string nom)
+            {
+                if (type == EvenementMap.Objet && !map.objets.Any(o => o.id == cible))
+                    messages.Add($"{nom} : l'objet « {cible} » n'existe pas.");
+                else if (type is EvenementMap.Zone or ConditionMap.ZoneOuverte && !zones.Contains(cible))
+                    messages.Add($"{nom} : la zone « {cible} » n'existe pas.");
+                else if (type == EvenementMap.Compteur && !BibliothequeMaps.IdValide(cible))
+                    messages.Add($"{nom} : nom de compteur incorrect.");
+            }
+
+            void Action(ActionMap action, string nom)
+            {
+                switch (action.type)
+                {
+                    case ActionMap.Ouvrir when !map.objets.Any(o => o.type == ObjetMap.Porte && o.id == action.cible):
+                        messages.Add($"{nom} : la porte « {action.cible} » n'existe pas.");
+                        break;
+                    case ActionMap.Etat when !map.objets.Any(o => o.type == ObjetMap.Levier && o.id == action.cible) || action.nombre is < 0 or > 1:
+                        messages.Add($"{nom} : il faut un levier qui existe et un état 0 ou 1.");
+                        break;
+                    case ActionMap.Message:
+                        Texte(action.texte, 120, true, $"{nom}, message", messages);
+                        break;
+                    case ActionMap.Bonus when !Connu(noms.Bonus, action.cible):
+                        messages.Add($"{nom} : bonus « {action.cible} » inconnu.");
+                        break;
+                    case ActionMap.Compteur when !BibliothequeMaps.IdValide(action.cible) || action.nombre is < -1000 or > 1000:
+                        messages.Add($"{nom} : compteur incorrect.");
+                        break;
+                    case ActionMap.Points:
+                        Nombre(action.nombre, nom, messages);
+                        break;
+                    case ActionMap.Brouillard:
+                        Entre(action.nombre, 1f, 300f, $"{nom}, durée du brouillard", messages);
+                        break;
+                    case ActionMap.Bombardement:
+                        Entre(action.nombre, 1f, 30f, $"{nom}, nombre d'obus", messages);
+                        break;
+                }
+            }
+        }
+
+        static void Type(string[] types, string type, string nom, List<string> messages)
+        {
+            if (Array.IndexOf(types, type) < 0)
+                messages.Add($"{nom} : type « {type} » inconnu.");
+        }
+
+        static void Nombre(int nombre, string nom, List<string> messages)
+        {
+            if (nombre is < 0 or > NombreMaximum)
+                messages.Add($"{nom} : nombre incorrect ({nombre}).");
         }
 
         static void Lumieres(MapDefinition map, List<string> messages)
@@ -368,7 +522,9 @@ namespace ZombieSurvivor.Maps
         static void Acces(MapDefinition map, List<string> messages)
         {
             var atteintes = new HashSet<string>(map.zones.Where(z => z.ouverte).Select(z => z.id));
-            var portes = map.objets.Where(o => o.type == ObjetMap.Porte).Select(o => (o.ouvre, Voisines: map.zones
+            // Une porte verrouillée ne compte que si une règle peut l'ouvrir.
+            var portes = map.objets.Where(o => o.type == ObjetMap.Porte && (!o.verrouillee || map.regles
+                .Any(r => r.alors.Any(a => a.type == ActionMap.Ouvrir && a.cible == o.id)))).Select(o => (o.ouvre, Voisines: map.zones
                 .Where(z => Contient(z, MapDefinition.Monde(o.x, o.y, o.z), k_VoisinageDePorte))
                 .Select(z => z.id).ToArray())).ToArray();
             for (var avance = true; avance;)

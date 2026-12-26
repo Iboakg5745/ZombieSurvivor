@@ -17,5 +17,12 @@
             <ui:Label text="/" class="montre__reserve" />
             <ui:Label name="reserve" class="montre__reserve" />
         </ui:VisualElement>
+        <ui:VisualElement class="montre__ligne" picking-mode="Ignore">
+            <ui:Label name="grenades" class="montre__petit" />
+            <ui:Label name="equipement" class="montre__petit" />
+        </ui:VisualElement>
+        <ui:Label name="bonus" class="montre__petit montre__petit--or cache" />
+        <ui:Label name="defi" class="montre__petit montre__petit--or cache" />
+        <ui:Label name="atouts" class="montre__petit cache" />
     </ui:VisualElement>
 </ui:UXML>

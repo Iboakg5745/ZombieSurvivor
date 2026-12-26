@@ -7,11 +7,58 @@ using Random = System.Random;
 
 namespace ZombieSurvivor.Ennemis
 {
-    /// <summary>Joueur debout que les ennemis peuvent poursuivre.</summary>
+    /// <summary>Joueur debout ou leurre que les ennemis peuvent poursuivre.</summary>
     public struct Cible
     {
         public byte Joueur;
         public Vector3 Pieds;
+
+        /// <summary>Leurre : les ennemis à cette distance le préfèrent à tous les joueurs. Zéro pour un joueur.</summary>
+        public float Attirance;
+    }
+
+    /// <summary>Planches en travers d'un passage. Les ennemis s'arrêtent derrière pour les arracher.</summary>
+    public sealed class ObstaclePlanches
+    {
+        const float k_DemiLargeur = 1.3f;
+        const float k_Profondeur = 1f;
+        const float k_Contact = 0.15f;
+        const float k_Hauteur = 1.5f;
+
+        readonly Vector3 m_Position;
+        readonly Quaternion m_VersLocal;
+
+        /// <summary>Il reste au moins une planche.</summary>
+        public bool Fermee;
+
+        /// <summary>Heure à partir de laquelle une autre planche peut céder.</summary>
+        public double ProchaineCasse;
+
+        /// <param name="lacet">Direction du côté des joueurs, en degrés.</param>
+        public ObstaclePlanches(Vector3 position, float lacet)
+        {
+            m_Position = position;
+            m_VersLocal = Quaternion.Inverse(Quaternion.Euler(0f, lacet, 0f));
+        }
+
+        /// <summary>Vrai si quelqu'un debout ici est arrêté : juste derrière les planches, du côté des ennemis.</summary>
+        public bool Arrete(Vector3 pieds)
+        {
+            var local = m_VersLocal * (pieds - m_Position);
+            return Fermee && local.z < -k_Contact && local.z > -k_Profondeur
+                && Mathf.Abs(local.x) < k_DemiLargeur && Mathf.Abs(local.y) < k_Hauteur;
+        }
+
+        public Vector3 Position => m_Position;
+
+        /// <summary>Vrai si ce point est du côté des ennemis, là où aucun joueur ne peut aller.</summary>
+        /// <param name="devant">Point le plus proche du côté des joueurs.</param>
+        public bool Derriere(Vector3 point, out Vector3 devant)
+        {
+            var local = m_VersLocal * (point - m_Position);
+            devant = m_Position + Quaternion.Inverse(m_VersLocal) * Vector3.forward * 1.2f;
+            return local.z < 0.4f && local.z > -6f && Mathf.Abs(local.x) < 3f && Mathf.Abs(local.y) < 2f;
+        }
     }
 
     /// <summary>
@@ -53,6 +100,9 @@ namespace ZombieSurvivor.Ennemis
             public Vector3 Position;
             public float Lacet;
             public int IndiceCible = -1;
+
+            /// <summary>Barricade qu'il attaque, ou -1.</summary>
+            public int Barricade = -1;
             public byte JoueurVise;
             public double ProchainChoix;
             public double ProchaineRoute;
@@ -71,6 +121,11 @@ namespace ZombieSurvivor.Ennemis
 
         /// <summary>Un ennemi touche un joueur : numéro du joueur, dégâts, direction du coup.</summary>
         public event Action<byte, float, Vector3> Frappe;
+
+        /// <summary>Un ennemi donne un coup dans une barricade : numéro dans <see cref="Barricades"/>.</summary>
+        public event Action<int> PlancheFrappee;
+
+        public List<ObstaclePlanches> Barricades { get; } = new();
 
         public int Vivants { get; private set; }
 
@@ -112,7 +167,7 @@ namespace ZombieSurvivor.Ennemis
             ennemi.Vitesse = Mathf.Lerp(vitesses.x, vitesses.y, (float)m_Hasard.NextDouble());
             ennemi.Position = sol;
             ennemi.Lacet = (float)m_Hasard.NextDouble() * 360f;
-            ennemi.IndiceCible = -1;
+            ennemi.IndiceCible = ennemi.Barricade = -1;
             ennemi.ProchainChoix = heure;
             ennemi.Passe.Effacer();
             ennemi.Passe.Ajouter(heure, sol);
@@ -250,9 +305,13 @@ namespace ZombieSurvivor.Ennemis
             var versCible = cibles[cible].Pieds - ennemi.Position;
             if (APortee(ennemi, versCible) && SansMur(m_Map, ennemi.Position, cibles[cible].Pieds))
             {
-                ennemi.Marcheur.Arreter();
-                ennemi.CoupPorte = false;
-                Changer(ennemi, AllureEnnemi.Attaque, heure);
+                Frapper(ennemi, -1, heure);
+                return;
+            }
+            var barricade = BarricadeDevant(ennemi.Position);
+            if (barricade >= 0)
+            {
+                Frapper(ennemi, barricade, heure);
                 return;
             }
 
@@ -280,10 +339,37 @@ namespace ZombieSurvivor.Ennemis
             Tourner(ennemi, vitesse.sqrMagnitude > 0.04f ? vitesse : versCible, dt);
         }
 
+        int BarricadeDevant(Vector3 position)
+        {
+            for (var i = 0; i < Barricades.Count; i++)
+            {
+                if (Barricades[i].Arrete(position))
+                    return i;
+            }
+            return -1;
+        }
+
+        static void Frapper(Ennemi ennemi, int barricade, double heure)
+        {
+            ennemi.Marcheur.Arreter();
+            ennemi.CoupPorte = false;
+            ennemi.Barricade = barricade;
+            Changer(ennemi, AllureEnnemi.Attaque, heure);
+        }
+
         void Attaquer(Ennemi ennemi, int cible, double heure, float dt, List<Cible> cibles)
         {
             var temps = heure - ennemi.DebutAllure;
-            if (cible >= 0)
+            if (ennemi.Barricade >= 0)
+            {
+                Tourner(ennemi, Barricades[ennemi.Barricade].Position - ennemi.Position, dt);
+                if (!ennemi.CoupPorte && temps >= ennemi.Donnees.momentImpact)
+                {
+                    ennemi.CoupPorte = true;
+                    PlancheFrappee?.Invoke(ennemi.Barricade);
+                }
+            }
+            else if (cible >= 0)
             {
                 var versCible = cibles[cible].Pieds - ennemi.Position;
                 Tourner(ennemi, versCible, dt);
@@ -330,6 +416,8 @@ namespace ZombieSurvivor.Ennemis
             for (var i = 0; i < cibles.Count; i++)
             {
                 var d = (cibles[i].Pieds - position).sqrMagnitude;
+                if (cibles[i].Attirance > 0f)
+                    d = d <= cibles[i].Attirance * cibles[i].Attirance ? d * 1e-3f : float.PositiveInfinity;
                 if (d >= distance)
                     continue;
                 distance = d;

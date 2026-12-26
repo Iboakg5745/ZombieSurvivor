@@ -113,8 +113,12 @@ namespace ZombieSurvivor.Tests.EditMode
         [Test]
         public void UnRoundEntierSeJoueAvecDesPertes()
         {
-            m_Partie = new PartieDeTest(2);
+            m_Partie = new PartieDeTest(0);
             m_Partie.Zombie.degats = 0f;
+            // Avec ce retard, beaucoup de balles partent sur un ennemi déjà mort.
+            m_Partie.Pistolet.reserveDepart = m_Partie.Pistolet.reserveMaximale = 500;
+            m_Partie.Arriver("Hôte");
+            m_Partie.Arriver("Ami");
             foreach (var poste in m_Partie.Postes)
                 Eloigner(poste, 0.08d, 0.04d, 0.1d);
             m_Partie.JusquAuRound(1);

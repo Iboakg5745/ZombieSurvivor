@@ -121,6 +121,7 @@ namespace ZombieSurvivor.Partie
             m_Round.Total = m_Round.Restants = (ushort)m_AApparaitre;
             m_ProchaineApparition = m_DerniereApparition = m_Heure;
             DiffuserRound();
+            PreparerRound(numero);
         }
 
         int JoueursEnJeu()
@@ -135,11 +136,13 @@ namespace ZombieSurvivor.Partie
         void CompterMort()
         {
             m_Round.Restants--;
+            Signaler(EvenementMap.Tues, -1, ++m_EnnemisTues);
             if (m_Round.Restants > 0)
                 return;
             m_Round.Phase = PhaseRound.Attente;
             m_Round.Echeance = m_Heure + m_Reglages.attenteEntre;
             DiffuserRound();
+            FinirRound();
         }
 
         void FaireApparaitre()

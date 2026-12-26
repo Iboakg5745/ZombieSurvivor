@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using ZombieSurvivor.Armes;
 using ZombieSurvivor.Coeur;
+using ZombieSurvivor.Maps;
 using ZombieSurvivor.Partie;
 using Random = UnityEngine.Random;
 
@@ -17,8 +18,15 @@ namespace ZombieSurvivor.Joueur
         const float k_FondDuMonde = -40f;
         const float k_ElanJet = 4f;
 
+        /// <summary>Temps entre la touche et le départ de la grenade : le bras se lève.</summary>
+        const double k_GesteLancer = 0.18d;
+        const double k_EntreDeuxLancers = 0.6d;
+        const float k_DureeGeste = 0.4f;
+        const float k_VitesseCable = 11f;
+
         CharacterController m_Controleur;
         TenueArme m_Tenue;
+        ExplosifTenu m_Explosif;
         BruitsDePas m_Pas;
         ArmeVue[] m_Vues;
         ArmeVue m_Vue;
@@ -37,6 +45,13 @@ namespace ZombieSurvivor.Joueur
         Vector2 m_Secousse;
         float m_TirVoulu;
         bool m_CoupDonne = true;
+        GenreProjectile? m_ALancer;
+        double m_HeureLancer = double.NegativeInfinity;
+        Vector3 m_DepartCable;
+        Vector3 m_ArriveeCable;
+
+        /// <summary>Avancement sur une tyrolienne, de 0 à 1. Au-delà : le joueur n'y est pas.</summary>
+        float m_Cable = 1f;
 
         /// <summary>Remplace le clavier et la manette, pour un robot d'essai.</summary>
         public Func<EntreesJoueur> Source { get; set; }
@@ -68,6 +83,7 @@ namespace ZombieSurvivor.Joueur
             Dimensionner(Reglages.hauteur);
 
             m_Tenue = new TenueArme(Monde, transform);
+            m_Explosif = new ExplosifTenu(Monde, transform);
             m_Pas = new BruitsDePas(Monde.Sons, Monde.Contenu.sons);
             m_Vues = new ArmeVue[Monde.Contenu.armes.armes.Length];
             for (var i = 0; i < m_Vues.Length; i++)
@@ -78,6 +94,7 @@ namespace ZombieSurvivor.Joueur
         {
             m_Lacet = lacet;
             m_Tangage = 0f;
+            m_Cable = 1f;
             m_Vitesse = Vector3.zero;
             m_VitesseVerticale = 0f;
             Teleporter(pieds);
@@ -90,32 +107,39 @@ namespace ZombieSurvivor.Joueur
             m_Secousse += new Vector2(cote * 5f, -2.5f);
         }
 
+        protected override void Trembler(float force) =>
+            m_Secousse += new Vector2(Random.Range(-1f, 1f), Random.Range(0.5f, 1f)) * (7f * force * force);
+
         public override void Avancer(double heure, float dt, bool actif)
         {
             var entrees = !actif ? EntreesJoueur.Aucune : Source != null ? Source() : Monde.Commandes.Lire(Monde.Options, dt);
             Regarder(entrees, dt);
-            SeDeplacer(entrees, dt);
+            if (m_Cable < 1f && EnVie)
+                Descendre(dt);
+            else
+                SeDeplacer(entrees, dt);
             var combat = EnVie && Monde.Client.Round.Phase != PhaseRound.Termine;
             if (combat && entrees.Jeter && m_Vue != null && !m_Tenue.CouteauEnCours)
                 Monde.Client.Jeter(Emplacement, m_Vue.Modele.prise.position, Direction * k_ElanJet + Vector3.up * 1.5f + m_Vitesse);
             ChoisirArme(entrees);
 
             var origine = Yeux;
-            Interaction = Actions.Chercher(Pieds, origine, Direction, heure);
+            Interaction = m_Cable < 1f ? default : Actions.Chercher(Pieds, origine, Direction, Emplacement, heure);
             // Sur manette, « utiliser » et « recharger » sont le même bouton : ce qui est devant soi passe avant.
             if (Interaction.Existe && entrees.DebutUtiliser)
-            {
-                Actions.Utiliser(Interaction, Emplacement, heure);
                 entrees.Recharger = false;
-            }
+            Actions.Utiliser(Interaction, entrees.DebutUtiliser, entrees.Utiliser, Emplacement, heure);
+            if (entrees.Marquer && EnVie)
+                Actions.Marquer(origine, Direction);
             var reanime = Interaction.Type == TypeInteraction.Reanimer && entrees.Utiliser ? Interaction.Numero : -1;
             Actions.Reanimer(reanime, heure);
 
             var viser = combat && entrees.Viser && !m_Court && m_Vue != null;
             m_Tenue.Avancer(m_Vue?.Donnees, viser, m_Court, m_Regard, m_Vitesse.magnitude, m_EnLAir < 0.1f, Monde.Options.balancement, dt);
-            m_Tenue.Rechargement.Avancer(dt, m_Vitesse);
+            m_Tenue.Rechargement.Avancer(dt * (Monde.Client.Moi.A(Atout.DoigtsAgiles) ? Monde.Contenu.reglages.gestesAgiles : 1f), m_Vitesse);
             if (combat && reanime < 0)
                 Combattre(entrees, heure, dt);
+            Lancer(entrees, combat && Debout, heure);
         }
 
         public override PoseJoueur Montrer(double heure, float dt)
@@ -151,6 +175,7 @@ namespace ZombieSurvivor.Joueur
             }
             else
                 m_Tenue.Cacher();
+            LeverLeBras(camera.transform, (float)(heure - m_HeureLancer) / k_DureeGeste, ref pose);
 
             if (Corps.gameObject.activeSelf != EnVie)
                 Corps.gameObject.SetActive(EnVie);
@@ -159,7 +184,23 @@ namespace ZombieSurvivor.Joueur
                 Corps.Appliquer(pose, ATerre, dt);
                 m_Pas.Avancer(Pieds, pose.Posture, 0.35f);
             }
+            var paume = Corps.Paume(true);
+            m_Explosif.Montrer(EnVie ? pose.TenuGauche : ObjetTenu.Rien, paume.position, paume.rotation);
             return pose;
+        }
+
+        /// <summary>Bras gauche qui arme son geste puis lance.</summary>
+        void LeverLeBras(Transform vue, float part, ref PoseJoueur pose)
+        {
+            if (part >= 1f)
+                return;
+            var depart = (float)(k_GesteLancer / k_DureeGeste);
+            var place = part < depart
+                ? Vector3.Lerp(new Vector3(-0.3f, -0.45f, 0.15f), new Vector3(-0.24f, 0.02f, 0.2f), Mathf.SmoothStep(0f, 1f, part / depart))
+                : Vector3.Lerp(new Vector3(-0.2f, -0.02f, 0.55f), new Vector3(-0.28f, -0.5f, 0.3f), Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(depart, 1f, part)));
+            pose.MainGauche = vue.TransformPoint(place) - Pieds;
+            pose.RotationGauche = vue.rotation * Quaternion.Euler(-60f, 20f, 0f);
+            pose.TenuGauche = m_ALancer is { } genre ? ObjetsTenus.DuProjectile((int)genre) : ObjetTenu.Rien;
         }
 
         protected override void Prendre(int emplacement)
@@ -200,7 +241,7 @@ namespace ZombieSurvivor.Joueur
             var vitesse = spectateur ? Reglages.vitesseSpectateur
                 : ATerre ? Reglages.vitesseATerre
                 : m_Accroupi ? Reglages.vitesseAccroupi
-                : m_Court ? Reglages.vitesseCourse
+                : m_Court ? Reglages.vitesseCourse * (Monde.Client.Moi.A(Atout.Semelles) ? Monde.Contenu.reglages.courseSemelles : 1f)
                 : m_Tenue.Visee > 0.5f ? Reglages.vitesseVisee
                 : Reglages.vitesseMarche;
             var voulue = Quaternion.Euler(0f, m_Lacet, 0f) * new Vector3(entrees.Deplacement.x, 0f, entrees.Deplacement.y) * vitesse;
@@ -226,6 +267,41 @@ namespace ZombieSurvivor.Joueur
                 m_DernierSol = Pieds;
             else if (Pieds.y < k_FondDuMonde)
                 Teleporter(m_DernierSol + Vector3.up * 0.1f);
+        }
+
+        protected override void Glisser(Vector3 arrivee, float lacet)
+        {
+            m_DepartCable = Pieds;
+            m_ArriveeCable = arrivee;
+            m_Cable = 0f;
+        }
+
+        /// <summary>Glisse le long d'un câble. Le joueur regarde et tire où il veut.</summary>
+        void Descendre(float dt)
+        {
+            var longueur = Mathf.Max(1f, Vector3.Distance(m_DepartCable, m_ArriveeCable));
+            m_Cable = Mathf.Min(1f, m_Cable + dt * k_VitesseCable / longueur);
+            m_Vitesse = (m_ArriveeCable - m_DepartCable) / longueur * (m_Cable < 1f ? k_VitesseCable : 2f);
+            m_VitesseVerticale = 0f;
+            m_Court = false;
+            Teleporter(Cable.Pieds(m_DepartCable, m_ArriveeCable, Mathf.SmoothStep(0f, 1f, m_Cable)) + Vector3.up * 0.02f);
+        }
+
+        void Lancer(in EntreesJoueur entrees, bool possible, double heure)
+        {
+            var voulu = entrees.Grenade ? GenreProjectile.Grenade : entrees.Equipement ? EquipementPorte : null;
+            if (possible && voulu is { } genre && m_ALancer == null && heure > m_HeureLancer + k_EntreDeuxLancers && Monde.Client.Reste(genre))
+            {
+                m_ALancer = genre;
+                m_HeureLancer = heure;
+                m_Tenue.Sortir(); // l'arme s'efface pendant que le bras se lève
+            }
+            if (m_ALancer is not { } lance || heure < m_HeureLancer + k_GesteLancer)
+                return;
+            m_ALancer = null;
+            if (possible)
+                Monde.Client.Lancer(lance, Yeux + Direction * 0.35f + Vector3.down * 0.1f,
+                    Direction * VitesseLancer(lance) + Vector3.up * 2f + m_Vitesse);
         }
 
         bool PeutSeRelever() => !Physics.CheckCapsule(Pieds + Vector3.up * (Reglages.hauteurAccroupi - Reglages.rayon),

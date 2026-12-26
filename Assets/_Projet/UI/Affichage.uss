@@ -230,7 +230,42 @@
 .nouvelles {
     position: absolute;
     left: 56px;
-    top: 160px;
+    top: 206px;
+}
+
+.defi {
+    color: var(--or);
+    margin-top: 6px;
+}
+
+.bonus {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 52px;
+    -unity-text-align: middle-center;
+    font-size: 34px;
+    color: var(--or);
+}
+
+.atouts {
+    margin-top: 10px;
+}
+
+.bloc--musette {
+    right: 56px;
+    bottom: 236px;
+    align-items: flex-end;
+}
+
+.musette {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 8px;
+}
+
+.musette__texte {
+    margin-left: 8px;
 }
 
 .nouvelle {

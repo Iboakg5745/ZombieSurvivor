@@ -4,7 +4,9 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using ZombieSurvivor.Editeur;
 using ZombieSurvivor.Editeur.Maps;
+using ZombieSurvivor.Joueur;
 using ZombieSurvivor.Maps;
 
 namespace ZombieSurvivor.Tests.EditMode
@@ -24,7 +26,9 @@ namespace ZombieSurvivor.Tests.EditMode
             m_Map = GenerateurCampDeLaPlage.Dessiner();
         }
 
-        List<string> Valider() => ValidateurMap.Valider(m_Map, m_Catalogue, k_Armes.Contains);
+        List<string> Valider() => ValidateurMap.Valider(m_Map, m_Catalogue, Contenu.NomsConnus());
+
+        static ContenuJeu Contenu => AssetDatabase.LoadAssetAtPath<ContenuJeu>(GenerateurContenu.Chemin);
 
         void Signale(string extrait)
         {
@@ -37,7 +41,7 @@ namespace ZombieSurvivor.Tests.EditMode
         [Test]
         public void MapLivreeCorrecte()
         {
-            Assert.IsEmpty(ValidateurMap.Valider(BibliothequeMaps.Trouver(BibliothequeMaps.MapParDefaut).Definition, m_Catalogue, k_Armes.Contains));
+            Assert.IsEmpty(ValidateurMap.Valider(BibliothequeMaps.Trouver(BibliothequeMaps.MapParDefaut).Definition, m_Catalogue, Contenu.NomsConnus()));
             Assert.IsEmpty(Valider());
         }
 
@@ -155,6 +159,78 @@ namespace ZombieSurvivor.Tests.EditMode
             Signale("Trop de lumières");
             m_Map.lumieres = Array.Empty<LumiereMap>();
             Signale("Trop de volumes");
+        }
+
+        [Test]
+        public void MachinesMalReglees()
+        {
+            Objet(ObjetMap.Atout).atout = "invisible";
+            Objet(ObjetMap.Etabli).fabrique = "canon";
+            Objet(ObjetMap.Etabli).composants = new[] { "boulon" };
+            Objet(ObjetMap.Composant).nom = "";
+            Objet(ObjetMap.Piege).volume.largeur = 100f;
+            Objet(ObjetMap.Caisse).piece = "mur-planches";
+            Signale("atout « invisible » inconnu");
+            Signale("« canon » n'est ni un équipement ni une arme");
+            Signale("le composant « boulon » n'existe pas");
+            Signale("Nom du composant");
+            Signale("le volume du piège");
+            Signale("n'est pas une machine");
+        }
+
+        [Test]
+        public void TyrolienneQuiContourneUnePorte()
+        {
+            Objet(ObjetMap.Tyrolienne).arrivee = m_Map.apparitions.First(a => a.zone == "tranchee");
+            Signale("son arrivée doit être dans une zone ouverte dès le début");
+        }
+
+        [Test]
+        public void PorteQueRienNOuvre()
+        {
+            m_Map.regles = m_Map.regles.Where(r => r.alors.All(a => a.type != ActionMap.Ouvrir)).ToArray();
+            Signale("« depot » inaccessible");
+        }
+
+        [Test]
+        public void TropDeBarricades()
+        {
+            m_Map.objets = m_Map.objets.Concat(Enumerable.Range(0, 40).Select(i => new ObjetMap
+                { id = "planches-" + i, type = ObjetMap.Barricade, piece = Objet(ObjetMap.Barricade).piece, x = i })).ToArray();
+            Signale("Trop de barricades");
+        }
+
+        [Test]
+        public void ReglesImpossibles()
+        {
+            var levier = Objet(ObjetMap.Levier).id;
+            RegleMap Regle(string id, EvenementMap quand, params ActionMap[] alors) => new() { id = id, quand = quand, alors = alors };
+            var bon = new EvenementMap { type = EvenementMap.Courant };
+            m_Map.regles = new[]
+            {
+                Regle("vide", bon),
+                Regle("Majuscule", bon, new ActionMap { type = ActionMap.Courant }),
+                Regle("a", new EvenementMap { type = "hasard" }, new ActionMap { type = ActionMap.Courant }),
+                Regle("a", new EvenementMap { type = EvenementMap.Objet, cible = "fantome" }, new ActionMap { type = "exploser" }),
+                Regle("b", new EvenementMap { type = EvenementMap.Zone, cible = "cave" }, new ActionMap { type = ActionMap.Ouvrir, cible = levier }),
+                Regle("c", bon, new ActionMap { type = ActionMap.Etat, cible = levier, nombre = 7 }),
+                Regle("d", bon, new ActionMap { type = ActionMap.Bonus, cible = "or" }),
+                Regle("e", bon, new ActionMap { type = ActionMap.Message, texte = "<b>gros</b>" }),
+                Regle("f", bon, new ActionMap { type = ActionMap.Brouillard, nombre = 100000 }),
+                Regle("g", bon, new ActionMap { type = ActionMap.Bombardement, nombre = -1 }),
+                Regle("h", bon, new ActionMap { type = ActionMap.Points, nombre = -500 }),
+                Regle("i", bon, new ActionMap { type = ActionMap.Compteur, cible = "", nombre = 1 })
+            };
+            foreach (var attendu in new[]
+            {
+                "« vide » : elle ne fait rien", "« Majuscule » : identifiant incorrect", "type « hasard » inconnu", "« a » en double",
+                "l'objet « fantome » n'existe pas", "type « exploser » inconnu", "la zone « cave » n'existe pas", $"la porte « {levier} » n'existe pas",
+                "il faut un levier qui existe et un état 0 ou 1", "bonus « or » inconnu", "caractère interdit", "durée du brouillard", "nombre d'obus",
+                "« h », action : nombre incorrect", "compteur incorrect"
+            })
+                Signale(attendu);
+            m_Map.regles = Enumerable.Repeat(m_Map.regles[1], 1000).ToArray();
+            Signale("Trop de règles");
         }
 
         [Test]

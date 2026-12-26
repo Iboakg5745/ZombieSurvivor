@@ -13,6 +13,12 @@ namespace ZombieSurvivor.Coeur
         /// <summary>Pseudo de ce lancement, à la place de celui des options.</summary>
         public const string Pseudo = "pseudo";
 
+        /// <summary>Chez l'hôte : points de chacun au départ, 20 000 sans valeur. Pour essayer les achats.</summary>
+        public const string Points = "points";
+
+        /// <summary>Chez l'hôte : défi, marchand, brouillard ou bombardement à chaque round, et beaucoup de bonus.</summary>
+        public const string Evenements = "evenements";
+
         /// <summary>
         /// Essai automatique d'une partie : un robot joue à la place du joueur, puis le jeu quitte.
         /// Valeur « passif » : il ne se bat pas.

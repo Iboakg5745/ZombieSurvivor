@@ -86,6 +86,14 @@ namespace ZombieSurvivor.Armes
         [Header("Prix")]
         [Min(0)] public int prix = 500;
         [Min(0)] public int prixMunitions = 250;
+        [Tooltip("Chance de sortir de la caisse surprise, par rapport aux autres armes. Zéro : jamais.")]
+        [Min(0f)] public float chanceCaisse = 1f;
+
+        [Header("Améliorations, à la forge")]
+        [Tooltip("Dégâts multipliés à chaque niveau, du premier au dernier.")]
+        public float[] degatsParNiveau = { 2f, 3.5f, 6f };
+        [Tooltip("Réserve ajoutée à chaque niveau, par rapport à la réserve maximale.")]
+        [Min(0f)] public float reserveParNiveau = 0.25f;
 
         [Header("Présentation")]
         [Tooltip("Même modèle en main sur écran plat, en VR et chez les autres joueurs.")]
@@ -99,6 +107,14 @@ namespace ZombieSurvivor.Armes
 
         /// <summary>Secondes entre deux tirs.</summary>
         public float IntervalleTir => 60f / cadence;
+
+        /// <summary>Zombies traversés : chaque niveau en ajoute un.</summary>
+        public int PenetrationAuNiveau(int niveau) => penetration + niveau;
+
+        public int ReserveAuNiveau(int niveau) => Mathf.RoundToInt(reserveMaximale * (1f + reserveParNiveau * niveau));
+
+        public float FacteurAuNiveau(int niveau) =>
+            niveau <= 0 || degatsParNiveau.Length == 0 ? 1f : degatsParNiveau[Mathf.Min(niveau, degatsParNiveau.Length) - 1];
 
         /// <summary>Dégâts d'une balle, selon la zone touchée et la distance.</summary>
         public float DegatsSur(ZoneCorps zone, float distance)

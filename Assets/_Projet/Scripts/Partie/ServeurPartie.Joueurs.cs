@@ -36,6 +36,15 @@ namespace ZombieSurvivor.Partie
             public double DernierTir = double.NegativeInfinity;
             public double DernierCouteau = double.NegativeInfinity;
             public ushort DerniereDemande;
+            public double DernierMaintien = double.NegativeInfinity;
+            public double DernierLancer = double.NegativeInfinity;
+            public double DerniereMarque = double.NegativeInfinity;
+
+            /// <summary>Planches clouées pendant ce round.</summary>
+            public int PlanchesPayees;
+
+            /// <summary>Zone où il se trouve, ou -1.</summary>
+            public int Zone = -1;
 
             /// <summary>Emplacement du pistolet prêté pendant qu'il est à terre, ou -1.</summary>
             public int PistoletPrete = -1;
@@ -88,11 +97,10 @@ namespace ZombieSurvivor.Partie
             {
                 joueur = new JoueurServeur { Id = demande.Joueur, Hote = hote, Placement = (byte)m_Hasard.Next(256) };
                 joueur.Fiche.Numero = (byte)m_Joueurs.Count;
-                joueur.Fiche.VieMaximale = (ushort)m_Reglages.vie;
-                joueur.Fiche.Vie = joueur.Fiche.VieMaximale;
                 joueur.Fiche.Points = m_Reglages.pointsDepart;
                 joueur.Fiche.ReanimationsSeul = (byte)m_Reglages.reanimationsSeul;
                 Equiper(joueur);
+                joueur.Fiche.Vie = joueur.Fiche.VieMaximale;
                 m_Joueurs.Add(joueur);
             }
             else if (joueur.Client >= 0)
@@ -200,14 +208,33 @@ namespace ZombieSurvivor.Partie
         /// <summary>Équipement de départ, atouts perdus. Les points restent.</summary>
         void Equiper(JoueurServeur joueur)
         {
-            joueur.PistoletPrete = -1;
-            joueur.Fiche.EmplacementsOuverts = 2;
-            for (var i = 0; i < FicheJoueur.Emplacements; i++)
-                joueur.Fiche.Armes[i] = EtatArme.Aucune;
+            Depouiller(joueur);
             joueur.Fiche.Armes[0] = Neuve(m_Armes.armeDepart);
+            joueur.Fiche.Grenades = (byte)m_Reglages.grenadesDepart;
         }
 
-        EtatArme Neuve(DonneesArme arme) => Mecanique.Neuve((byte)m_Armes.Numero(arme), arme);
+        void Depouiller(JoueurServeur joueur)
+        {
+            var fiche = joueur.Fiche;
+            joueur.PistoletPrete = -1;
+            fiche.Atouts = 0;
+            fiche.EmplacementsOuverts = 2;
+            fiche.VieMaximale = (ushort)m_Reglages.vie;
+            fiche.Grenades = fiche.NombreEquipement = 0;
+            fiche.Equipement = GenreEquipement.Aucun;
+            for (var i = 0; i < FicheJoueur.Emplacements; i++)
+                fiche.Armes[i] = EtatArme.Aucune;
+        }
+
+        /// <summary>Arme neuve. Améliorée, elle a aussi toute sa réserve.</summary>
+        EtatArme Neuve(DonneesArme arme, int niveau = 0)
+        {
+            var etat = Mecanique.Neuve((byte)m_Armes.Numero(arme), arme);
+            etat.Niveau = (byte)niveau;
+            if (niveau > 0)
+                etat.Reserve = (ushort)arme.ReserveAuNiveau(niveau);
+            return etat;
+        }
 
         void Avancer(JoueurServeur joueur, float dt)
         {
@@ -222,10 +249,11 @@ namespace ZombieSurvivor.Partie
         void Regenerer(JoueurServeur joueur, float dt)
         {
             var manque = joueur.Fiche.VieMaximale - joueur.Fiche.Vie;
-            if (manque <= 0 || m_Heure < joueur.DernierDegat + m_Reglages.delaiRegeneration)
+            var the = joueur.Fiche.A(Atout.TheNoir);
+            if (manque <= 0 || m_Heure < joueur.DernierDegat + m_Reglages.delaiRegeneration * (the ? m_Reglages.attenteThe : 1f))
                 return;
 
-            joueur.Regeneration += m_Reglages.regenerationParSeconde * dt;
+            joueur.Regeneration += m_Reglages.regenerationParSeconde * (the ? m_Reglages.regenerationThe : 1f) * dt;
             var gain = Mathf.Min(manque, Mathf.FloorToInt(joueur.Regeneration));
             if (gain < Mathf.Min(manque, m_Reglages.pasRegeneration))
                 return;
@@ -234,11 +262,16 @@ namespace ZombieSurvivor.Partie
             Changer(joueur);
         }
 
-        /// <summary>Un ennemi touche un joueur.</summary>
+        /// <summary>Un ennemi touche un joueur, ou frappe un leurre.</summary>
         void Frapper(byte numero, float degats, Vector3 direction)
         {
-            var joueur = m_Joueurs[numero];
-            if (joueur.Fiche.Situation != SituationJoueur.Debout || m_Heure < joueur.ProtegeJusqua)
+            if (numero != Personne)
+                BlesserJoueur(m_Joueurs[numero], degats, direction);
+        }
+
+        void BlesserJoueur(JoueurServeur joueur, float degats, Vector3 direction)
+        {
+            if (degats <= 0f || joueur.Fiche.Situation != SituationJoueur.Debout || m_Heure < joueur.ProtegeJusqua)
                 return;
 
             joueur.DernierDegat = m_Heure;
@@ -263,6 +296,8 @@ namespace ZombieSurvivor.Partie
             joueur.Fiche.FinATerre = m_Heure + m_Reglages.dureeAgonie;
             PreterPistolet(joueur);
             Changer(joueur, true);
+            if (m_Monde.Defi.Genre == GenreDefi.SansChute)
+                FinirDefi(false);
             VerifierFin();
         }
 
@@ -291,7 +326,7 @@ namespace ZombieSurvivor.Partie
                     AnnulerReanimation(joueur);
                 else if (m_Heure >= fiche.FinReanimation)
                 {
-                    aide.Fiche.Points += m_Reglages.pointsReanimation;
+                    Gagner(aide, m_Reglages.pointsReanimation);
                     aide.Fiche.Reanimations++;
                     Changer(aide, true);
                     Relever(joueur);
@@ -325,7 +360,7 @@ namespace ZombieSurvivor.Partie
             // Le temps restant avant la mort est mis de côté : il ne s'écoule pas pendant la réanimation.
             blesse.Fiche.FinATerre -= m_Heure;
             blesse.Fiche.Reanimateur = aide.Fiche.Numero;
-            blesse.Fiche.FinReanimation = m_Heure + m_Reglages.dureeReanimation;
+            blesse.Fiche.FinReanimation = m_Heure + m_Reglages.dureeReanimation * (aide.Fiche.A(Atout.Fiole) ? m_Reglages.reanimationFiole : 1f);
             Changer(blesse, true);
         }
 
@@ -378,8 +413,7 @@ namespace ZombieSurvivor.Partie
         {
             OublierChute(joueur);
             joueur.Fiche.Situation = SituationJoueur.Mort;
-            for (var i = 0; i < FicheJoueur.Emplacements; i++)
-                joueur.Fiche.Armes[i] = EtatArme.Aucune;
+            Depouiller(joueur);
             Changer(joueur, true);
             VerifierFin();
         }

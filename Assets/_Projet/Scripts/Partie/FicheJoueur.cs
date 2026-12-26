@@ -17,7 +17,7 @@ namespace ZombieSurvivor.Partie
     /// <summary>État d'un joueur connu de tous. Décidé par le serveur, envoyé en entier à chaque changement.</summary>
     public sealed class FicheJoueur
     {
-        /// <summary>Emplacements d'arme possibles. Le troisième viendra d'un atout.</summary>
+        /// <summary>Emplacements d'arme possibles. Le troisième s'ouvre avec un atout.</summary>
         public const int Emplacements = 3;
 
         /// <summary>Numéro dans la partie, le même après une reconnexion.</summary>
@@ -30,6 +30,15 @@ namespace ZombieSurvivor.Partie
         public int Points;
         public readonly EtatArme[] Armes = { EtatArme.Aucune, EtatArme.Aucune, EtatArme.Aucune };
         public byte EmplacementsOuverts = 2;
+
+        /// <summary>Un bit par <see cref="Atout"/> possédé. Tous perdus à la mort.</summary>
+        public byte Atouts;
+        public byte Grenades;
+        public GenreEquipement Equipement;
+        public byte NombreEquipement;
+
+        /// <summary>Dernier round où le joueur a pris un équipement à un établi : un seul par round.</summary>
+        public ushort DernierRetrait;
 
         /// <summary>Dernier geste traité par le serveur : ceux d'après sont encore en route.</summary>
         public ushort DernierGeste;
@@ -54,6 +63,20 @@ namespace ZombieSurvivor.Partie
         public ushort Reanimations;
 
         public bool EnVie => Connecte && Situation is SituationJoueur.Debout or SituationJoueur.ATerre;
+
+        /// <summary>Vrai si le joueur a cet atout.</summary>
+        public bool A(Atout atout) => (Atouts & 1 << (int)atout) != 0;
+
+        public int NombreAtouts
+        {
+            get
+            {
+                var nombre = 0;
+                for (int reste = Atouts; reste != 0; reste &= reste - 1)
+                    nombre++;
+                return nombre;
+            }
+        }
 
         /// <summary>Secondes avant la mort sans aide, ou avant de se relever seul.</summary>
         public double AgonieRestante(double heureServeur) => Reanimateur >= 0 ? FinATerre : FinATerre - heureServeur;
@@ -86,7 +109,8 @@ namespace ZombieSurvivor.Partie
                 .Octet((byte)((byte)Situation | (Connecte ? 8 : 0) | (SeReleveSeul ? 16 : 0) | EmplacementsOuverts << 5))
                 .Court(Vie).Court(VieMaximale).Entier(Points).Court(DernierGeste).Octet(ReanimationsSeul)
                 .Temps(FinATerre).Octet((byte)(Reanimateur + 1)).Temps(FinReanimation)
-                .Court(Eliminations).Court(TirsTete).Court(Chutes).Court(Reanimations);
+                .Court(Eliminations).Court(TirsTete).Court(Chutes).Court(Reanimations)
+                .Octet(Atouts).Octet(Grenades).Octet((byte)Equipement).Octet(NombreEquipement).Court(DernierRetrait);
             foreach (var arme in Armes)
                 arme.Ecrire(message);
         }
@@ -112,6 +136,11 @@ namespace ZombieSurvivor.Partie
             TirsTete = autre.TirsTete;
             Chutes = autre.Chutes;
             Reanimations = autre.Reanimations;
+            Atouts = autre.Atouts;
+            Grenades = autre.Grenades;
+            Equipement = autre.Equipement;
+            NombreEquipement = autre.NombreEquipement;
+            DernierRetrait = autre.DernierRetrait;
         }
 
         /// <summary>Remplace tout le contenu par celui du message.</summary>
@@ -136,6 +165,11 @@ namespace ZombieSurvivor.Partie
             TirsTete = message.Court();
             Chutes = message.Court();
             Reanimations = message.Court();
+            Atouts = message.Octet();
+            Grenades = message.Octet();
+            Equipement = (GenreEquipement)message.Octet();
+            NombreEquipement = message.Octet();
+            DernierRetrait = message.Court();
             for (var i = 0; i < Emplacements; i++)
                 Armes[i] = EtatArme.Lire(message);
         }

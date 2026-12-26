@@ -3,7 +3,7 @@
     "id": "camp-de-la-plage",
     "nom": "Le camp de la plage",
     "description": "Un camp débarqué trop près des tranchées. Les tentes sont vides depuis trois nuits.",
-    "version": 1,
+    "version": 2,
     "ambiance": {
         "ciel": "#0E1728",
         "ambiante": "#52637D",
@@ -39,9 +39,24 @@
                     "x": 8.0,
                     "y": -4.0,
                     "z": -42.0,
-                    "largeur": 42.0,
+                    "largeur": 32.0,
                     "hauteur": 16.0,
                     "profondeur": 84.0
+                }
+            ]
+        },
+        {
+            "id": "depot",
+            "nom": "Le dépôt",
+            "ouverte": false,
+            "boites": [
+                {
+                    "x": 40.0,
+                    "y": -4.0,
+                    "z": 6.0,
+                    "largeur": 10.0,
+                    "hauteur": 16.0,
+                    "profondeur": 20.0
                 }
             ]
         }
@@ -1330,9 +1345,9 @@
         },
         {
             "piece": "tonneaux",
-            "x": 6.4,
+            "x": -38.7,
             "y": 0.0,
-            "z": 22.8,
+            "z": 26.8,
             "rotation": 90.0
         },
         {
@@ -3331,6 +3346,41 @@
             "rotation": 0.0
         },
         {
+            "piece": "lampe-electrique",
+            "x": 3.8,
+            "y": 0.0,
+            "z": -22.4,
+            "rotation": 180.0
+        },
+        {
+            "piece": "lampe-electrique",
+            "x": -30.8,
+            "y": 0.0,
+            "z": 29.8,
+            "rotation": 90.0
+        },
+        {
+            "piece": "lampe-electrique",
+            "x": 18.6,
+            "y": -2.0,
+            "z": 29.5,
+            "rotation": -90.0
+        },
+        {
+            "piece": "lampe-electrique",
+            "x": 25.6,
+            "y": -2.0,
+            "z": -33.1,
+            "rotation": -90.0
+        },
+        {
+            "piece": "lampe-electrique",
+            "x": 41.5,
+            "y": -2.0,
+            "z": 18.4,
+            "rotation": 0.0
+        },
+        {
             "piece": "arbre-mort",
             "x": -49.0,
             "y": 0.0,
@@ -3521,7 +3571,7 @@
             "y": -2.0,
             "z": 21.2,
             "rotation": 180.0,
-            "zone": "tranchee"
+            "zone": "depot"
         },
         {
             "x": 10.0,
@@ -3576,10 +3626,31 @@
             "z": -16.0,
             "rotation": 90.0,
             "prix": 750,
+            "courant": false,
             "arme": "",
             "ouvre": [
                 "tranchee"
-            ]
+            ],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
         },
         {
             "id": "mur-browning",
@@ -3590,8 +3661,29 @@
             "z": -2.0,
             "rotation": 270.0,
             "prix": 0,
+            "courant": false,
             "arme": "browning-m1903",
-            "ouvre": []
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
         },
         {
             "id": "mur-mauser",
@@ -3602,8 +3694,1127 @@
             "z": 18.0,
             "rotation": 90.0,
             "prix": 0,
+            "courant": false,
             "arme": "mauser-m1903",
-            "ouvre": []
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "barricade-nord-ouest",
+            "type": "barricade",
+            "piece": "barricade",
+            "x": -25.46,
+            "y": 0.0,
+            "z": 34.0,
+            "rotation": 180.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "barricade-ouest",
+            "type": "barricade",
+            "piece": "barricade",
+            "x": -37.54,
+            "y": 0.0,
+            "z": -10.0,
+            "rotation": 180.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "barricade-sud-ouest",
+            "type": "barricade",
+            "piece": "barricade",
+            "x": -28.0,
+            "y": 0.0,
+            "z": -37.54,
+            "rotation": 90.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "barricade-sud-est",
+            "type": "barricade",
+            "piece": "barricade",
+            "x": 5.54,
+            "y": 0.0,
+            "z": -28.0,
+            "rotation": 0.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "barricade-nord-est",
+            "type": "barricade",
+            "piece": "barricade",
+            "x": 5.54,
+            "y": 0.0,
+            "z": 24.0,
+            "rotation": 180.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "comptoir-fiole",
+            "type": "atout",
+            "piece": "comptoir-atout",
+            "x": -38.76,
+            "y": 0.0,
+            "z": -28.4,
+            "rotation": 90.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "fiole",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "comptoir-semelles",
+            "type": "atout",
+            "piece": "comptoir-atout",
+            "x": -14.8,
+            "y": 0.0,
+            "z": 38.6,
+            "rotation": 180.0,
+            "prix": 0,
+            "courant": true,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "semelles",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "comptoir-the-noir",
+            "type": "atout",
+            "piece": "comptoir-atout",
+            "x": 6.9,
+            "y": 0.0,
+            "z": 4.4,
+            "rotation": 270.0,
+            "prix": 0,
+            "courant": true,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "the-noir",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "comptoir-cuirasse",
+            "type": "atout",
+            "piece": "comptoir-atout",
+            "x": 9.24,
+            "y": -2.0,
+            "z": 2.0,
+            "rotation": 90.0,
+            "prix": 0,
+            "courant": true,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "cuirasse",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "comptoir-doigts-agiles",
+            "type": "atout",
+            "piece": "comptoir-atout",
+            "x": 9.24,
+            "y": -2.0,
+            "z": 25.2,
+            "rotation": 90.0,
+            "prix": 0,
+            "courant": true,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "doigts-agiles",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "comptoir-oeil-bleu",
+            "type": "atout",
+            "piece": "comptoir-atout",
+            "x": 25.0,
+            "y": -2.0,
+            "z": 32.9,
+            "rotation": 180.0,
+            "prix": 0,
+            "courant": true,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "oeil-bleu",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "comptoir-gilet",
+            "type": "atout",
+            "piece": "comptoir-atout",
+            "x": 38.5,
+            "y": -2.0,
+            "z": -22.0,
+            "rotation": 270.0,
+            "prix": 0,
+            "courant": true,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "gilet",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "caisse-plage",
+            "type": "caisse",
+            "piece": "caisse-surprise",
+            "x": -38.1,
+            "y": 0.0,
+            "z": -22.0,
+            "rotation": 90.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "caisse-nord",
+            "type": "caisse",
+            "piece": "caisse-surprise",
+            "x": -34.6,
+            "y": 0.0,
+            "z": 32.1,
+            "rotation": 180.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "caisse-tranchee",
+            "type": "caisse",
+            "piece": "caisse-surprise",
+            "x": 37.8,
+            "y": -2.0,
+            "z": -16.6,
+            "rotation": 270.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "grenades",
+            "type": "grenades",
+            "piece": "caisse-grenades",
+            "x": 0.4,
+            "y": 0.0,
+            "z": 1.5,
+            "rotation": 180.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "mortier",
+            "type": "mortier",
+            "piece": "mortier",
+            "x": -31.2,
+            "y": 0.0,
+            "z": -2.0,
+            "rotation": 90.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "etal",
+            "type": "marchand",
+            "piece": "etal-marchand",
+            "x": -16.4,
+            "y": 0.0,
+            "z": 28.4,
+            "rotation": 180.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "piege-passage",
+            "type": "piege",
+            "piece": "piege-barbeles",
+            "x": 19.2,
+            "y": -2.0,
+            "z": 4.0,
+            "rotation": 90.0,
+            "prix": 0,
+            "courant": true,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 16.8,
+                "y": -2.0,
+                "z": 0.6,
+                "largeur": 4.800001,
+                "hauteur": 5.0,
+                "profondeur": 6.8
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "cable",
+            "type": "tyrolienne",
+            "piece": "tyrolienne",
+            "x": 38.4,
+            "y": -2.0,
+            "z": 32.6,
+            "rotation": 225.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": -20.0,
+                "y": 0.0,
+                "z": -5.0,
+                "rotation": 146.0,
+                "zone": "camp"
+            }
+        },
+        {
+            "id": "etabli-leurre",
+            "type": "etabli",
+            "piece": "etabli",
+            "x": 6.8,
+            "y": 0.0,
+            "z": 9.4,
+            "rotation": 270.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "leurre",
+            "composants": [
+                "piece-fusil",
+                "piece-gamelles",
+                "piece-ficelle"
+            ],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "piece-fusil",
+            "type": "composant",
+            "piece": "composant-fusil",
+            "x": -24.2,
+            "y": 0.0,
+            "z": -16.8,
+            "rotation": 50.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "fusil brisé",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "piece-gamelles",
+            "type": "composant",
+            "piece": "composant-gamelles",
+            "x": -1.8,
+            "y": 0.0,
+            "z": -32.8,
+            "rotation": 20.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "gamelles",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "piece-ficelle",
+            "type": "composant",
+            "piece": "composant-ficelle",
+            "x": -30.6,
+            "y": 0.0,
+            "z": 21.2,
+            "rotation": 0.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "bobine de ficelle",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "etabli-mines",
+            "type": "etabli",
+            "piece": "etabli",
+            "x": 27.0,
+            "y": -2.0,
+            "z": 6.44,
+            "rotation": 180.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "mine",
+            "composants": [
+                "piece-bidon",
+                "piece-poudre"
+            ],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "piece-bidon",
+            "type": "composant",
+            "piece": "composant-bidon",
+            "x": 34.2,
+            "y": -2.0,
+            "z": -3.4,
+            "rotation": 0.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "bidon de fer-blanc",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "piece-poudre",
+            "type": "composant",
+            "piece": "composant-poudre",
+            "x": 10.4,
+            "y": -2.0,
+            "z": 31.0,
+            "rotation": 0.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "sac de poudre",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "tableau",
+            "type": "interrupteur",
+            "piece": "tableau-electrique",
+            "x": 22.0,
+            "y": -2.0,
+            "z": -29.24,
+            "rotation": 180.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "treuil",
+            "type": "levier",
+            "piece": "levier-signal",
+            "x": 33.36,
+            "y": -2.0,
+            "z": 14.0,
+            "rotation": 90.0,
+            "prix": 0,
+            "courant": true,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "debris-depot",
+            "type": "porte",
+            "piece": "porte-debris",
+            "x": 40.0,
+            "y": -2.0,
+            "z": 12.0,
+            "rotation": 90.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [
+                "depot"
+            ],
+            "verrouillee": true,
+            "atout": "",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "forge",
+            "type": "forge",
+            "piece": "forge",
+            "x": 46.0,
+            "y": -2.0,
+            "z": 11.8,
+            "rotation": 270.0,
+            "prix": 0,
+            "courant": true,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "comptoir-sacoche",
+            "type": "atout",
+            "piece": "comptoir-atout",
+            "x": 46.5,
+            "y": -2.0,
+            "z": 17.8,
+            "rotation": 270.0,
+            "prix": 0,
+            "courant": true,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "sacoche",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
+        },
+        {
+            "id": "signal",
+            "type": "levier",
+            "piece": "levier-signal",
+            "x": -14.4,
+            "y": 0.0,
+            "z": -33.9,
+            "rotation": 0.0,
+            "prix": 0,
+            "courant": false,
+            "arme": "",
+            "ouvre": [],
+            "verrouillee": false,
+            "atout": "",
+            "nom": "",
+            "fabrique": "",
+            "composants": [],
+            "volume": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "largeur": 0.0,
+                "hauteur": 0.0,
+                "profondeur": 0.0
+            },
+            "arrivee": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "rotation": 0.0,
+                "zone": ""
+            }
         }
     ],
     "lumieres": [
@@ -3615,7 +4826,8 @@
             "intensite": 14.0,
             "portee": 14.0,
             "vacille": true,
-            "ombres": true
+            "ombres": true,
+            "courant": false
         },
         {
             "x": 6.12,
@@ -3625,7 +4837,8 @@
             "intensite": 7.0,
             "portee": 10.0,
             "vacille": true,
-            "ombres": false
+            "ombres": false,
+            "courant": false
         },
         {
             "x": -38.12,
@@ -3635,7 +4848,8 @@
             "intensite": 7.0,
             "portee": 10.0,
             "vacille": true,
-            "ombres": false
+            "ombres": false,
+            "courant": false
         },
         {
             "x": -8.4,
@@ -3645,7 +4859,8 @@
             "intensite": 7.0,
             "portee": 10.0,
             "vacille": true,
-            "ombres": false
+            "ombres": false,
+            "courant": false
         },
         {
             "x": -26.8,
@@ -3655,7 +4870,8 @@
             "intensite": 7.0,
             "portee": 10.0,
             "vacille": true,
-            "ombres": false
+            "ombres": false,
+            "courant": false
         },
         {
             "x": 38.1,
@@ -3665,7 +4881,8 @@
             "intensite": 14.0,
             "portee": 14.0,
             "vacille": true,
-            "ombres": false
+            "ombres": false,
+            "courant": false
         },
         {
             "x": 13.72,
@@ -3675,7 +4892,8 @@
             "intensite": 7.0,
             "portee": 10.0,
             "vacille": true,
-            "ombres": false
+            "ombres": false,
+            "courant": false
         },
         {
             "x": 13.5199995,
@@ -3685,7 +4903,8 @@
             "intensite": 7.0,
             "portee": 10.0,
             "vacille": true,
-            "ombres": false
+            "ombres": false,
+            "courant": false
         },
         {
             "x": 34.2800026,
@@ -3695,7 +4914,8 @@
             "intensite": 7.0,
             "portee": 10.0,
             "vacille": true,
-            "ombres": false
+            "ombres": false,
+            "courant": false
         },
         {
             "x": 34.2800026,
@@ -3705,7 +4925,231 @@
             "intensite": 7.0,
             "portee": 10.0,
             "vacille": true,
-            "ombres": false
+            "ombres": false,
+            "courant": false
+        },
+        {
+            "x": -38.6,
+            "y": 3.4,
+            "z": -19.960001,
+            "couleur": "#FFB673",
+            "intensite": 4.0,
+            "portee": 6.0,
+            "vacille": true,
+            "ombres": false,
+            "courant": false
+        },
+        {
+            "x": -32.5599976,
+            "y": 3.4,
+            "z": 32.6,
+            "couleur": "#FFB673",
+            "intensite": 4.0,
+            "portee": 6.0,
+            "vacille": true,
+            "ombres": false,
+            "courant": false
+        },
+        {
+            "x": 38.3,
+            "y": 1.4,
+            "z": -18.64,
+            "couleur": "#FFB673",
+            "intensite": 4.0,
+            "portee": 6.0,
+            "vacille": true,
+            "ombres": false,
+            "courant": false
+        },
+        {
+            "x": 2.8,
+            "y": 5.1,
+            "z": -22.4,
+            "couleur": "#D5E4FF",
+            "intensite": 10.0,
+            "portee": 12.0,
+            "vacille": false,
+            "ombres": false,
+            "courant": true
+        },
+        {
+            "x": -30.8,
+            "y": 5.1,
+            "z": 28.8,
+            "couleur": "#D5E4FF",
+            "intensite": 10.0,
+            "portee": 12.0,
+            "vacille": false,
+            "ombres": false,
+            "courant": true
+        },
+        {
+            "x": 18.6,
+            "y": 3.1,
+            "z": 30.5,
+            "couleur": "#D5E4FF",
+            "intensite": 10.0,
+            "portee": 12.0,
+            "vacille": false,
+            "ombres": false,
+            "courant": true
+        },
+        {
+            "x": 25.6,
+            "y": 3.1,
+            "z": -32.1,
+            "couleur": "#D5E4FF",
+            "intensite": 10.0,
+            "portee": 12.0,
+            "vacille": false,
+            "ombres": false,
+            "courant": true
+        },
+        {
+            "x": 42.5,
+            "y": 3.1,
+            "z": 18.4,
+            "couleur": "#D5E4FF",
+            "intensite": 10.0,
+            "portee": 12.0,
+            "vacille": false,
+            "ombres": false,
+            "courant": true
+        }
+    ],
+    "regles": [
+        {
+            "id": "treuil",
+            "quand": {
+                "type": "objet",
+                "cible": "treuil",
+                "nombre": 1
+            },
+            "si": [],
+            "alors": [
+                {
+                    "type": "ouvrir",
+                    "cible": "debris-depot",
+                    "nombre": 0,
+                    "texte": ""
+                },
+                {
+                    "type": "message",
+                    "cible": "",
+                    "nombre": 0,
+                    "texte": "Le treuil dégage l'entrée du dépôt"
+                }
+            ],
+            "repeter": false
+        },
+        {
+            "id": "signal",
+            "quand": {
+                "type": "objet",
+                "cible": "signal",
+                "nombre": 1
+            },
+            "si": [],
+            "alors": [
+                {
+                    "type": "message",
+                    "cible": "",
+                    "nombre": 0,
+                    "texte": "Signal envoyé. Tiens jusqu'à la fin du round"
+                }
+            ],
+            "repeter": false
+        },
+        {
+            "id": "reponse",
+            "quand": {
+                "type": "finRound",
+                "cible": "",
+                "nombre": 0
+            },
+            "si": [
+                {
+                    "type": "objet",
+                    "cible": "signal",
+                    "nombre": 1,
+                    "inverse": false
+                }
+            ],
+            "alors": [
+                {
+                    "type": "message",
+                    "cible": "",
+                    "nombre": 0,
+                    "texte": "La flotte a vu ton signal"
+                },
+                {
+                    "type": "bonus",
+                    "cible": "ravitaillement",
+                    "nombre": 0,
+                    "texte": ""
+                }
+            ],
+            "repeter": false
+        },
+        {
+            "id": "cent-morts",
+            "quand": {
+                "type": "tues",
+                "cible": "",
+                "nombre": 100
+            },
+            "si": [],
+            "alors": [
+                {
+                    "type": "message",
+                    "cible": "",
+                    "nombre": 0,
+                    "texte": "Cent morts. Le camp tient : 500 points pour chacun"
+                },
+                {
+                    "type": "points",
+                    "cible": "",
+                    "nombre": 500,
+                    "texte": ""
+                }
+            ],
+            "repeter": false
+        },
+        {
+            "id": "brume",
+            "quand": {
+                "type": "round",
+                "cible": "",
+                "nombre": 5
+            },
+            "si": [],
+            "alors": [
+                {
+                    "type": "brouillard",
+                    "cible": "",
+                    "nombre": 70,
+                    "texte": ""
+                }
+            ],
+            "repeter": false
+        },
+        {
+            "id": "canonnade",
+            "quand": {
+                "type": "round",
+                "cible": "",
+                "nombre": 7
+            },
+            "si": [],
+            "alors": [
+                {
+                    "type": "bombardement",
+                    "cible": "",
+                    "nombre": 8,
+                    "texte": ""
+                }
+            ],
+            "repeter": false
         }
     ]
 }

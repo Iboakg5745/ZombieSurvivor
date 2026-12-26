@@ -58,11 +58,14 @@ namespace ZombieSurvivor.Tests.PlayMode
             m_Jeu.UtiliserSession(new SessionVr(new CasqueFactice()));
         }
 
-        [TearDown]
-        public void Debrancher()
+        /// <summary>Quitte aussi la partie : sa map resterait chargée pendant les tests suivants.</summary>
+        [UnityTearDown]
+        public IEnumerator Debrancher()
         {
             m_Jeu.Session.Arreter();
             MockRuntime.Instance.enabled = false;
+            m_Jeu.Quitter();
+            yield return null;
         }
 
         [UnityTest]

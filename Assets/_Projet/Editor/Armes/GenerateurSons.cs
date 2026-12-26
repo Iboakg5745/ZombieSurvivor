@@ -46,6 +46,34 @@ namespace ZombieSurvivor.Editeur
                 c.finRound = Son("Rounds/FinRound");
                 c.finPartie = Son("Rounds/FinPartie");
 
+                c.explosions = Variantes("Explosifs/Explosion");
+                c.rebonds = Variantes("Explosifs/Rebond");
+                c.obusChute = Son("Explosifs/ObusChute");
+                c.mortier = Son("Explosifs/Mortier");
+
+                c.levier = Son("Machines/Levier");
+                c.caisseOuverture = Son("Machines/CaisseOuverture");
+                c.caisseTirage = Son("Machines/CaisseTirage");
+                c.caisseArme = Son("Machines/CaisseArme");
+                c.caisseDepart = Son("Machines/CaisseDepart");
+                c.pieges = Variantes("Machines/Piege");
+                c.planches = Variantes("Machines/Planche");
+                c.planchesArrachees = Variantes("Machines/PlancheArrachee");
+                c.ramasser = Son("Machines/Ramasser");
+                c.fabriquer = Son("Machines/Fabriquer");
+                c.courant = Son("Machines/Courant");
+                c.forge = Son("Machines/Forge");
+                c.cable = Son("Machines/Cable");
+
+                c.atout = Son("Equipe/Atout");
+                c.bonus = Son("Equipe/Bonus");
+                c.defiReussi = Son("Equipe/DefiReussi");
+                c.defiManque = Son("Equipe/DefiManque");
+                c.marchand = Son("Equipe/Marchand");
+                c.repere = Son("Equipe/Repere");
+                c.brume = Son("Equipe/Brume");
+                c.alerte = Son("Equipe/Alerte");
+
                 c.porte = Son("Map/Porte");
                 c.ambiance = Son("Map/Ambiance");
             });

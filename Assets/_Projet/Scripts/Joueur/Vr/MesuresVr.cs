@@ -33,6 +33,12 @@ namespace ZombieSurvivor.Joueur
         [Tooltip("Sur la poitrine, du côté de la main libre.")]
         public Vector3 couteau = new(-0.13f, -0.36f, 0.13f);
         public float rayonCouteau = 0.15f;
+        [Tooltip("Sur la poitrine, du côté de la main d'arme.")]
+        public Vector3 grenade = new(0.13f, -0.36f, 0.13f);
+        public float rayonGrenade = 0.14f;
+        [Tooltip("À la ceinture, derrière la hanche de la main libre.")]
+        public Vector3 equipement = new(-0.21f, -0.6f, -0.12f);
+        public float rayonEquipement = 0.17f;
         [Tooltip("Assis, la ceinture est plus haute et plus en avant : elle passe au-dessus des accoudoirs.")]
         public Vector3 decalageAssis = new(0f, 0.08f, 0.06f);
 
@@ -70,6 +76,10 @@ namespace ZombieSurvivor.Joueur
         public float mainBasse = 0.5f;
         [Tooltip("Vitesse de la main, en m/s, à partir de laquelle lâcher une arme la jette au lieu de la ranger.")]
         public float vitesseJet = 2f;
+
+        [Header("Grenade")]
+        [Tooltip("Vitesse de la main, en m/s, à partir de laquelle ouvrir la main lance la grenade. En dessous, elle retourne à sa place.")]
+        public float vitesseLancer = 1.2f;
 
         [Header("Couteau")]
         [Tooltip("Vitesse minimale de la lame, en m/s, mesurée dans la pièce : marcher au joystick ne compte pas.")]

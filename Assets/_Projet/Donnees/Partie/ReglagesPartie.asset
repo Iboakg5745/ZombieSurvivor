@@ -57,6 +57,120 @@ MonoBehaviour:
   degatsCouteau: 160
   intervalleCouteau: 0.6
   porteeCouteau: 1.9
+  dureeAuSol: 30
+  alerteAuSol: 5
+  atouts:
+  - id: the-noir
+    nom: "Th\xE9 noir du front"
+    effet: "La vie remonte plus t\xF4t et plus vite"
+    prix: 2000
+    couleur: {r: 0.75, g: 0.35, b: 0.12, a: 1}
+  - id: cuirasse
+    nom: "Cuirasse de tranch\xE9e"
+    effet: Beaucoup plus de vie
+    prix: 2500
+    couleur: {r: 0.45, g: 0.6, b: 0.75, a: 1}
+  - id: semelles
+    nom: Semelles de contrebande
+    effet: Course plus rapide
+    prix: 2000
+    couleur: {r: 0.95, g: 0.8, b: 0.25, a: 1}
+  - id: doigts-agiles
+    nom: Doigts agiles
+    effet: Rechargement plus rapide
+    prix: 3000
+    couleur: {r: 0.35, g: 0.8, b: 0.4, a: 1}
+  - id: sacoche
+    nom: Sacoche du passeur
+    effet: "Une troisi\xE8me arme"
+    prix: 4000
+    couleur: {r: 0.65, g: 0.4, b: 0.85, a: 1}
+  - id: oeil-bleu
+    nom: "\u0152il bleu"
+    effet: "Tirs \xE0 la t\xEAte plus forts"
+    prix: 2000
+    couleur: {r: 0.2, g: 0.5, b: 1, a: 1}
+  - id: fiole
+    nom: Fiole de sursis
+    effet: "R\xE9anime deux fois plus vite, un sursis de plus en solo"
+    prix: 1500
+    couleur: {r: 0.3, g: 0.9, b: 0.85, a: 1}
+  - id: gilet
+    nom: "Gilet du d\xE9mineur"
+    effet: Aucune explosion ne te blesse, deux grenades de plus
+    prix: 2000
+    couleur: {r: 0.9, g: 0.3, b: 0.25, a: 1}
+  atoutsMaximum: 4
+  vieCuirasse: 175
+  regenerationThe: 1.8
+  attenteThe: 0.5
+  courseSemelles: 1.15
+  gestesAgiles: 1.6
+  teteOeilBleu: 1.5
+  reanimationFiole: 0.5
+  grenadesGilet: 2
+  prixCaisse: 950
+  dureeTirage: 3
+  dureeOffre: 12
+  tiragesSurs: 3
+  chanceDepart: 0.25
+  dureeDepart: 4
+  chancesNiveau: {x: 0.22, y: 0.08}
+  prixForge: b80b000070170000e02e0000i
+  prixPiege: 1000
+  dureePiege: 20
+  rechargePiege: 40
+  degatsPiege: 15
+  prixMortier: 750
+  obusMortier: 3
+  rechargeMortier: 90
+  distanceMortier: 6
+  planches: 5
+  dureePlanche: 0.8
+  pointsPlanche: 10
+  planchesPayees: 8
+  intervalleArrachage: 1.1
+  dureeFabrication: 3
+  dureeInterrupteur: 1.5
+  prixGrenades: 250
+  grenadesDepart: 2
+  grenadesPleines: 4
+  grenadesParRound: 1
+  meche: 2.6
+  rayonGrenade: 5.5
+  degatsGrenade: {x: 350, y: 60}
+  degatsSurSoi: 0.6
+  equipementMaximum: 3
+  dureeLeurre: 9
+  porteeLeurre: 24
+  dureeMine: {x: 1, y: 180}
+  declenchementMine: 1.3
+  chanceBonus: 0.03
+  bonusParRound: 4
+  dureeBonusAuSol: 25
+  porteeBonus: 1.3
+  dureeColere: 20
+  dureeDoubleSolde: 30
+  pointsSalve: 300
+  premierRoundDefi: 2
+  chanceDefi: 0.4
+  pointsDefi: 500
+  premierRoundEvenement: 4
+  chanceBrouillard: 0.15
+  chanceBombardement: 0.15
+  dureeBrouillard: 75
+  epaisseurBrouillard: 3.5
+  obusBombardement: 10
+  dureeChuteObus: 2.6
+  rayonObus: 5
+  degatsObusJoueur: 80
+  premierRoundMarchand: 4
+  chanceMarchand: 0.25
+  dureeMarchand: 75
+  prixMarchand: 1500
+  pointsDon: 500
+  dureeDon: 0.8
+  dureeMarque: 8
   porteeObjets: 2.5
   toleranceTir: 0.6
   retardMaximal: 0.8

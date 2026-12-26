@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Rendering;
 using ZombieSurvivor.Coeur;
 
 namespace ZombieSurvivor.Maps
@@ -17,6 +19,11 @@ namespace ZombieSurvivor.Maps
         /// <summary>Part de l'intensité d'une flamme qui varie.</summary>
         const float k_Vacillement = 0.35f;
 
+        /// <summary>Mât posé par la map derrière l'arrivée d'une tyrolienne.</summary>
+        const string k_MatArrivee = "tyrolienne-arrivee";
+        const float k_RetraitMat = 0.9f;
+        const int k_PointsCable = 12;
+
         FichierMap m_Fichier;
         CataloguePieces m_Catalogue;
         bool m_Serveur;
@@ -24,6 +31,8 @@ namespace ZombieSurvivor.Maps
         PorteMap[] m_Portes;
         Transform[] m_Ancres;
         Light[] m_Flammes = Array.Empty<Light>();
+        NomsConnus m_Noms;
+        Light[] m_Electriques = Array.Empty<Light>();
         float[] m_Intensites;
         Transform m_Marcheurs;
         FusionDecor m_Fusion;
@@ -48,7 +57,8 @@ namespace ZombieSurvivor.Maps
 
         /// <summary>Crée une map vide. Il faut ensuite lancer <see cref="Charger"/>.</summary>
         /// <param name="serveur">Construit aussi la surface où marchent les ennemis.</param>
-        public static MapChargee Creer(FichierMap fichier, CataloguePieces catalogue, Transform parent, bool serveur)
+        /// <param name="noms">Noms que la map peut citer. Null : ils ne sont pas contrôlés.</param>
+        public static MapChargee Creer(FichierMap fichier, CataloguePieces catalogue, Transform parent, bool serveur, NomsConnus noms = null)
         {
             var objet = new GameObject($"Map {fichier.Definition.id}");
             objet.transform.SetParent(parent, false);
@@ -57,6 +67,7 @@ namespace ZombieSurvivor.Maps
             map.m_Fichier = fichier;
             map.m_Catalogue = catalogue;
             map.m_Serveur = serveur;
+            map.m_Noms = noms;
             return map;
         }
 
@@ -89,7 +100,7 @@ namespace ZombieSurvivor.Maps
             // Une map détruite juste avant ne rend son ambiance et sa mémoire qu'à la fin de l'image.
             yield return null;
 
-            var problemes = ValidateurMap.Valider(Definition, m_Catalogue, null);
+            var problemes = ValidateurMap.Valider(Definition, m_Catalogue, m_Noms);
             if (problemes.Count > 0)
             {
                 Erreur = $"La map « {Definition.nom} » ne peut pas être chargée. {problemes[0]}";
@@ -155,7 +166,55 @@ namespace ZombieSurvivor.Maps
                         m_Portes[i].BloquerLesEnnemis();
                 }
                 else
-                    m_Ancres[i] = pose.GetComponent<SupportArme>().Ancre;
+                {
+                    m_Ancres[i] = objet.type == ObjetMap.ArmeMurale
+                        ? pose.GetComponent<SupportArme>().Ancre
+                        : pose.GetComponent<ObjetAnime>().Ancre;
+                    if (m_Serveur)
+                        Contourner(pose);
+                    if (objet.type == ObjetMap.Tyrolienne)
+                        TendreLeCable(pose.transform.position, objet.arrivee.Monde, racine);
+                }
+            }
+        }
+
+        void TendreLeCable(Vector3 depart, Vector3 arrivee, Transform racine)
+        {
+            var sens = Vector3.ProjectOnPlane(arrivee - depart, Vector3.up).normalized;
+            var pied = arrivee + sens * k_RetraitMat;
+            if (m_Catalogue.Trouver(k_MatArrivee) is { } modele)
+            {
+                var mat = Instantiate(modele.prefab, pied, Quaternion.LookRotation(sens == Vector3.zero ? Vector3.back : -sens), racine);
+                if (m_Serveur)
+                    Contourner(mat);
+            }
+
+            var cable = new GameObject("Câble").AddComponent<LineRenderer>();
+            cable.transform.SetParent(racine, false);
+            cable.sharedMaterial = m_Catalogue.cable;
+            cable.widthMultiplier = 0.028f;
+            cable.shadowCastingMode = ShadowCastingMode.Off;
+            cable.receiveShadows = false;
+            cable.positionCount = k_PointsCable;
+            for (var i = 0; i < k_PointsCable; i++)
+                cable.SetPosition(i, Cable.Fil(depart, pied, i / (k_PointsCable - 1f)));
+        }
+
+        /// <summary>Les machines ne font pas partie du décor où marchent les ennemis : il faut les y découper.</summary>
+        static void Contourner(GameObject machine)
+        {
+            foreach (var volume in machine.GetComponentsInChildren<BoxCollider>())
+            {
+                if (volume.gameObject.layer != Couches.Map)
+                    continue;
+                // Un objet n'accepte qu'un obstacle, et une machine peut avoir plusieurs volumes.
+                var contour = new GameObject("Contour");
+                contour.transform.SetParent(volume.transform, false);
+                var obstacle = contour.AddComponent<NavMeshObstacle>();
+                obstacle.shape = NavMeshObstacleShape.Box;
+                obstacle.center = volume.center;
+                obstacle.size = volume.size;
+                obstacle.carving = true;
             }
         }
 
@@ -163,6 +222,7 @@ namespace ZombieSurvivor.Maps
         {
             var racine = Racine("Lumières");
             var flammes = new List<Light>();
+            var electriques = new List<Light>();
             foreach (var definition in Definition.lumieres)
             {
                 var lumiere = new GameObject("Lumière").AddComponent<Light>();
@@ -175,7 +235,11 @@ namespace ZombieSurvivor.Maps
                 lumiere.shadows = definition.ombres ? LightShadows.Soft : LightShadows.None;
                 if (definition.vacille)
                     flammes.Add(lumiere);
+                if (definition.courant)
+                    electriques.Add(lumiere);
             }
+            m_Electriques = electriques.ToArray();
+            Alimenter(false);
             m_Flammes = flammes.ToArray();
             m_Intensites = Array.ConvertAll(m_Flammes, flamme => flamme.intensity);
         }
@@ -209,6 +273,18 @@ namespace ZombieSurvivor.Maps
 
         public Vector3 PositionObjet(int objet) =>
             m_Portes[objet] != null ? m_Portes[objet].Centre : m_Ancres[objet].position;
+
+        /// <summary>Allume ou éteint les lumières électriques.</summary>
+        public void Alimenter(bool courant)
+        {
+            foreach (var lumiere in m_Electriques)
+                lumiere.enabled = courant;
+        }
+
+        /// <summary>Fait monter ou retomber une nappe de brouillard.</summary>
+        /// <param name="part">De 0, le temps normal de la map, à 1.</param>
+        /// <param name="epaisseur">Fois le brouillard de la map.</param>
+        public void Embrumer(float part, float epaisseur) => m_Ambiance.Embrumer(part, epaisseur);
 
         public Transform AncreObjet(int objet) => m_Ancres[objet];
 

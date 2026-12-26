@@ -8,8 +8,8 @@
 | Uniformes, coiffes, textures des personnages | Fabriqués par `Outils/Personnages` (Blender, Python) à partir du premier pack | Dérivés du pack : mêmes limites | `Assets/_Projet/Modeles/Personnages` | 14 Mo |
 | Browning M1903, Mauser M1903, couteau, munitions | Fabriqués par `Outils/Armes` (Blender, Python) | Création du projet | `Assets/_Projet/Modeles/Armes` | 10 Mo |
 | Éclairs, fumée, sang, impacts | Calculés par `Outils/Effets` | Création du projet | `Assets/_Projet/Materiaux/Effet*` | 1 Mo |
-| 57 sons | Synthétisés par `Outils/Sons` | Création du projet | `Assets/_Projet/Sons` | 15 Mo |
-| 32 pièces de décor, textures, ciel | Fabriqués par `Editor/Maps` et `Outils/textures_maps.py` | Création du projet | `Assets/_Projet/Modeles/Maps` | 13 Mo |
+| 98 sons | Synthétisés par `Outils/Sons` | Création du projet | `Assets/_Projet/Sons` | 26 Mo |
+| 51 pièces de décor et machines, textures, ciel | Fabriqués par `Editor/Maps` et `Outils/textures_maps.py` | Création du projet | `Assets/_Projet/Modeles/Maps` | 16 Mo |
 | Police Inter | rsms.me/inter | SIL Open Font License 1.1 | `Assets/_Projet/Tiers/Inter` | 1 Mo |
 
 Le dépôt GitHub doit rester **privé** : il contient des fichiers de l'Asset Store.

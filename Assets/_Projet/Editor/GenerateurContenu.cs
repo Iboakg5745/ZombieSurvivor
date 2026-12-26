@@ -1,6 +1,9 @@
+using System;
 using UnityEditor;
+using UnityEngine;
 using ZombieSurvivor.Armes;
 using ZombieSurvivor.Coeur;
+using ZombieSurvivor.Editeur.Maps;
 using ZombieSurvivor.Ennemis;
 using ZombieSurvivor.Joueur;
 using ZombieSurvivor.Maps;
@@ -43,8 +46,18 @@ namespace ZombieSurvivor.Editeur
                 contenu.joueurVr = Prefab<JoueurLocal>("Joueur/JoueurVr");
                 contenu.couteau = Prefab<ModeleCouteau>("Armes/Couteau");
                 contenu.effets = Prefab<EffetsCombat>("Effets/EffetsCombat");
+                contenu.projectiles = Array.ConvertAll(new[] { "grenade", "leurre", "mine", "obus", "obus" }, Objet);
+                contenu.bonus = Array.ConvertAll(new[]
+                {
+                    "bonus-ravitaillement", "bonus-colere", "bonus-double-solde", "bonus-salve", "bonus-planches", "bonus-trousse"
+                }, Objet);
+                contenu.flacon = Objet("flacon").GetComponent<ObjetAnime>();
+                contenu.cibleObus = Objet("cible-obus");
+                contenu.marques = Array.ConvertAll(new[] { "repere-lieu", "repere-danger", "repere-objet" }, Objet);
             });
         }
+
+        static GameObject Objet(string nom) => SessionGeneration.Charger<GameObject>($"{GenerateurPieces.Objets}{nom}.prefab");
 
         static T Prefab<T>(string nom) where T : UnityEngine.Component =>
             SessionGeneration.Charger<T>($"Assets/_Projet/Prefabs/{nom}.prefab");

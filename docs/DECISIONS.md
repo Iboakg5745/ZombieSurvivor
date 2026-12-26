@@ -57,3 +57,15 @@ Toutes datées du 2026-12-25 sauf mention contraire.
 | Même arme en double | Impossible : ramasser une arme déjà possédée échange les deux | En VR, chaque arme a un seul modèle sur le joueur. |
 | Jeter en VR | Lâcher l'arme dans un geste de plus de 2 m/s vers l'extérieur. Sinon, elle retourne à son étui | Aucun bouton de plus, et peu de risque de jeter une arme sans le vouloir. |
 | Ramasser en VR | Main baissée à moins de 95 cm au-dessus de l'arme | Utilisable assis et sans se pencher jusqu'au sol. |
+| État de la map | Une seule forme pour tous les objets : état, valeur, détail, joueur, échéance. Un message par objet qui change | Un nouveau type de machine n'ajoute aucun message réseau, et un joueur qui arrive reçoit tout d'un coup. |
+| Prix et refus | La même classe `Offres` dit ce qui est permis, chez l'hôte et à l'écran | Le texte affiché ne peut pas contredire la décision de l'hôte. |
+| Gestes longs | Clouer, fabriquer, rétablir le courant, donner : le joueur mesure la durée, l'hôte vérifie seulement la cadence | Un léger retard réseau n'annule plus un geste réussi. |
+| Arme reçue en double | Elle garde le meilleur niveau et la plus grande réserve des deux. Le marchand refuse de vendre une arme moins bonne | Payer ou ramasser ne doit jamais faire perdre une amélioration. |
+| Projectiles | Chacun calcule le même vol, par pas de 1/50 s. L'hôte seul décide de l'explosion | Un message au départ et un à la fin, au lieu d'un par image. |
+| Caisse surprise | Jamais une arme déjà possédée aussi bonne. Elle change de place après 3 tirages sûrs, 1 fois sur 4, et rembourse | Payer pour rien est frustrant. |
+| Atouts | Huit, quatre au plus. Perdus à la mort, pas les points | Oblige à choisir, et suit la section 5 de la spec. |
+| Pièges et salve | Les morts comptent dans le round mais ne rapportent rien | Sinon, attendre derrière un piège serait la meilleure façon de gagner des points. |
+| Tyrolienne | Sur écran plat, on glisse le long du fil en regardant et en tirant où l'on veut. En VR, l'image s'éteint puis le joueur est arrivé | La spec interdit tout mouvement forcé de la vue en VR. Un fondu au noir ne donne pas la nausée. |
+| Explosifs | Aucun dégât aux amis. Dégâts à soi-même réglables (`degatsSurSoi`), nuls avec le gilet | Section 5 de la spec. |
+| Règles de map | « Quand, Si, Alors » dans le fichier de map, 32 événements traités par image au plus | Deux règles qui se relancent sans fin ne figent pas le jeu. |
+| Barrières | Une couche « Barriere » arrête les joueurs, pas les balles ni les zombies | On tire par une fenêtre, on n'en sort pas. |

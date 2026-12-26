@@ -75,6 +75,12 @@ namespace ZombieSurvivor.Joueur
             _ => Point(m_Mesures.dos, -Cote)
         };
 
+        /// <summary>Place de la grenade ou de l'équipement, dans le monde.</summary>
+        public Vector3 Centre(PriseVr explosif) => Point(explosif == PriseVr.Grenade ? m_Mesures.grenade : m_Mesures.equipement, Cote);
+
+        public float Ecart(PriseVr explosif, Vector3 main) => Vector3.Distance(main, Centre(explosif))
+            / (explosif == PriseVr.Grenade ? m_Mesures.rayonGrenade : m_Mesures.rayonEquipement);
+
         public Vector3 CentreCouteau => Point(m_Mesures.couteau, Cote);
 
         /// <summary>Poche à munitions la plus proche d'une main.</summary>

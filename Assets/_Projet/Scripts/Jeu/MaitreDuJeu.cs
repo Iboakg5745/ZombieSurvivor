@@ -40,9 +40,13 @@ namespace ZombieSurvivor.Jeu
         readonly TamponLecture m_Lecture = new();
         Transform m_Racine;
         MapChargee m_Map;
+        ReglagesPartie m_Regles;
         ClientPartie m_Client;
         SonsPartie m_SonsPartie;
         VueSol m_Sol;
+        VueMap m_Decor;
+        VueProjectiles m_Projectiles;
+        VueMarques m_Marques;
         Coroutine m_Chargement;
         CameraClearFlags m_FondMenu;
         double m_ProchainePose;
@@ -100,6 +104,7 @@ namespace ZombieSurvivor.Jeu
             if (arguments.TryValeur(ArgumentsLancement.Pseudo, out var pseudo))
                 Options.pseudo = pseudo;
             Commandes = new Commandes(Options);
+            m_Regles = ReglagesDemandes.Lire(arguments, m_Contenu.reglages);
             m_FondMenu = m_Origine.Camera.clearFlags;
             UtiliserSession(new SessionVr(new MoteurOpenXr()));
             Liaison.Message += Recevoir;
@@ -252,8 +257,11 @@ namespace ZombieSurvivor.Jeu
             Monde.Ennemis.Afficher(heure, m_Origine.Camera.transform.position, dt);
             Autres.Afficher(heure, dt);
             m_Sol.Afficher(heure, dt);
+            m_Decor.Afficher(heure, dt);
+            m_Projectiles.Afficher(heure);
             m_SonsPartie.Avancer(dt);
             var pose = Joueur.Montrer(heure, dt);
+            m_Marques.Afficher(heure, m_Origine.Camera.transform.position, dt);
             Monde.Effets.SuivreLesCanons();
             if (heure < m_ProchainePose || !Joueur.EnVie)
                 return;
@@ -283,7 +291,7 @@ namespace ZombieSurvivor.Jeu
                 yield break;
             }
 
-            var reglages = ReglagesEssai != null ? ReglagesEssai : m_Contenu.reglages;
+            var reglages = ReglagesEssai != null ? ReglagesEssai : m_Regles;
             Liaison.Commencer(new ServeurPartie(reglages, m_Contenu.armes, m_Contenu.ennemis, m_Map, Liaison, salon,
                 Environment.TickCount), Demande());
         }
@@ -337,6 +345,7 @@ namespace ZombieSurvivor.Jeu
                 Contenu = m_Contenu,
                 Client = client,
                 Map = m_Map,
+                Offres = new Offres(m_Map.Definition, m_Contenu.reglages, m_Contenu.armes, client.Monde),
                 Sons = m_Sons,
                 Options = Options,
                 Commandes = Commandes,
@@ -351,19 +360,16 @@ namespace ZombieSurvivor.Jeu
                 yield return null;
             }
 
-            // Des portes ont pu s'ouvrir avant notre arrivée, ou pendant le chargement.
-            for (var i = 0; i < m_Map.Definition.objets.Length; i++)
-            {
-                if (client.EstUtilise(i))
-                    m_Map.Ouvrir(i);
-            }
-            client.ObjetUtilise += (objet, _) => m_Map.Ouvrir(objet);
             client.Placement += (pieds, lacet) => Joueur.Placer(pieds, lacet);
             client.Blessure += (degats, direction) => Joueur.Blesser(degats, direction);
 
             Monde = monde;
             Autres = new VueJoueurs(monde, m_Racine);
             m_Sol = new VueSol(monde, m_Racine);
+            m_Decor = new VueMap(monde, m_Map);
+            m_Projectiles = new VueProjectiles(monde, m_Racine);
+            m_Projectiles.Explosion += centre => Joueur.Ebranler(centre);
+            m_Marques = new VueMarques(monde, m_Racine);
             m_SonsPartie = new SonsPartie(monde, m_Racine);
             m_DecorMenu.SetActive(false);
             m_Origine.Camera.clearFlags = CameraClearFlags.Skybox; // le ciel de la map
@@ -378,7 +384,7 @@ namespace ZombieSurvivor.Jeu
         IEnumerator ChargerMap(FichierMap fichier, bool serveur)
         {
             m_Racine = new GameObject("Partie").transform;
-            m_Map = MapChargee.Creer(fichier, m_Contenu.pieces, m_Racine, serveur);
+            m_Map = MapChargee.Creer(fichier, m_Contenu.pieces, m_Racine, serveur, m_Contenu.NomsConnus());
             return m_Map.Charger();
         }
 
@@ -396,11 +402,7 @@ namespace ZombieSurvivor.Jeu
                         : $"Il te manque la map « {m_Client.MapNom} » (version {m_Client.MapVersion}). {DemanderLeFichier(id)}";
                     return null;
                 }
-                var inconnue = Array.Find(fichier.Definition.objets,
-                    objet => objet.type == ObjetMap.ArmeMurale && m_Contenu.armes.Numero(objet.arme) < 0);
-                if (inconnue != null)
-                    erreur = $"La map « {fichier.Definition.nom} » vend une arme inconnue : « {inconnue.arme} ».";
-                return inconnue == null ? fichier : null;
+                return fichier;
             }
             catch (InvalidDataException abime)
             {
@@ -455,6 +457,9 @@ namespace ZombieSurvivor.Jeu
             Joueur = null;
             Autres = null;
             m_Sol = null;
+            m_Decor = null;
+            m_Projectiles = null;
+            m_Marques = null;
             m_SonsPartie = null;
             m_Map = null;
             if (m_Racine != null)

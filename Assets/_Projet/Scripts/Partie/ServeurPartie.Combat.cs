@@ -3,11 +3,10 @@ using UnityEngine;
 using ZombieSurvivor.Armes;
 using ZombieSurvivor.Coeur;
 using ZombieSurvivor.Ennemis;
-using ZombieSurvivor.Maps;
 
 namespace ZombieSurvivor.Partie
 {
-    // Armes, tirs, couteau, achats. Le joueur voit l'effet tout de suite ; ici, tout est vérifié puis appliqué.
+    // Armes, tirs, couteau. Le joueur voit l'effet tout de suite ; ici, tout est vérifié puis appliqué.
     public sealed partial class ServeurPartie
     {
         /// <summary>Écart accepté sur la cadence : l'heure estimée par le joueur bouge un peu.</summary>
@@ -19,8 +18,16 @@ namespace ZombieSurvivor.Partie
         /// <summary>Avance acceptée de l'heure estimée par un joueur, en secondes.</summary>
         const double k_Avance = 0.15d;
 
+        /// <summary>Ce qui a blessé un ennemi.</summary>
+        enum Cause
+        {
+            Balle,
+            Pistolet,
+            Couteau,
+            Explosion
+        }
+
         readonly TirJoueur m_Tir = new();
-        readonly bool[] m_ObjetsUtilises;
 
         void RecevoirGeste(JoueurServeur joueur, TamponLecture message)
         {
@@ -55,13 +62,18 @@ namespace ZombieSurvivor.Partie
 
             joueur.DernierTir = m_Tir.Heure;
             var acceptes = 0;
-            for (var i = 0; i < m_Tir.Nombre && acceptes < arme.penetration; i++)
+            var niveau = joueur.Fiche.Armes[m_Tir.Emplacement].Niveau;
+            var cause = arme.famille == FamilleArme.Pistolet ? Cause.Pistolet : Cause.Balle;
+            for (var i = 0; i < m_Tir.Nombre && acceptes < arme.PenetrationAuNiveau(niveau); i++)
             {
                 var touche = m_Tir.Touches[i];
                 if (!TouchePlausible(joueur, touche, arme.portee))
                     continue;
                 m_Tir.Touches[acceptes++] = touche;
-                Blesser(joueur, touche, arme.DegatsSur(touche.Zone, touche.Distance), false);
+                var degats = arme.DegatsSur(touche.Zone, touche.Distance) * arme.FacteurAuNiveau(niveau);
+                if (touche.Zone == ZoneCorps.Tete && joueur.Fiche.A(Atout.OeilBleu))
+                    degats *= m_Reglages.teteOeilBleu;
+                Blesser(joueur, touche.Ennemi, touche.Zone, degats, cause, m_Tir.Direction);
             }
             m_Tir.Nombre = acceptes;
             MontrerTir(joueur);
@@ -87,7 +99,7 @@ namespace ZombieSurvivor.Partie
             joueur.DernierCouteau = m_Tir.Heure;
             m_Tir.Arme = TirJoueur.Couteau;
             m_Tir.Nombre = 1;
-            Blesser(joueur, touche, m_Reglages.degatsCouteau, true);
+            Blesser(joueur, touche.Ennemi, touche.Zone, m_Reglages.degatsCouteau, Cause.Couteau, m_Tir.Direction);
             MontrerTir(joueur);
         }
 
@@ -139,33 +151,46 @@ namespace ZombieSurvivor.Partie
                 && (m_Map.LigneDeVue(yeux, m_Tir.Origine) || m_Map.LigneDeVue(yeux, point));
         }
 
-        void Blesser(JoueurServeur joueur, in Touche touche, float degats, bool couteau)
+        /// <summary>Un joueur blesse un ennemi : points, bonus et défi en découlent.</summary>
+        void Blesser(JoueurServeur joueur, int ennemi, ZoneCorps zone, float degats, Cause cause, Vector3 direction)
         {
             if (m_Round.Phase != PhaseRound.EnCours)
                 return;
 
-            Changer(joueur);
-            var fiche = joueur.Fiche;
-            if (!m_Ennemis.Blesser(touche.Ennemi, degats, m_Heure))
+            var position = m_Ennemis.Position(ennemi);
+            if (m_Monde.Actif(GenreBonus.Colere, m_Heure))
+                degats = float.MaxValue;
+            if (!m_Ennemis.Blesser(ennemi, degats, m_Heure))
             {
-                fiche.Points += m_Reglages.pointsTouche;
+                Gagner(joueur, m_Reglages.pointsTouche);
                 return;
             }
 
-            fiche.Points += m_Reglages.pointsElimination;
-            fiche.Eliminations++;
-            if (couteau)
-                fiche.Points += m_Reglages.pointsCouteau;
-            else if (touche.Zone == ZoneCorps.Tete)
-            {
-                fiche.Points += m_Reglages.pointsTete;
-                fiche.TirsTete++;
-            }
-
-            Message(VersClient.EnnemiMort).Octet(touche.Ennemi)
-                .Octet((byte)((byte)touche.Zone << 4 | touche.Generation & 15)).Octet(fiche.Numero).Exact(m_Tir.Direction);
-            Diffuser(true);
+            var tete = zone == ZoneCorps.Tete && cause is Cause.Balle or Cause.Pistolet;
+            joueur.Fiche.Eliminations++;
+            joueur.Fiche.TirsTete += (ushort)(tete ? 1 : 0);
+            Gagner(joueur, m_Reglages.pointsElimination
+                + (cause == Cause.Couteau ? m_Reglages.pointsCouteau : tete ? m_Reglages.pointsTete : 0));
+            MontrerMort(ennemi, zone, joueur.Fiche.Numero, direction);
+            AvancerDefi(cause, zone);
+            LacherBonus(position);
             CompterMort();
+        }
+
+        /// <summary>Un ennemi meurt sans récompense : piège, salve, obus ennemi.</summary>
+        void Tuer(int ennemi, Vector3 direction)
+        {
+            if (m_Round.Phase != PhaseRound.EnCours || !m_Ennemis.Blesser(ennemi, float.MaxValue, m_Heure))
+                return;
+            MontrerMort(ennemi, ZoneCorps.Torse, Personne, direction);
+            CompterMort();
+        }
+
+        void MontrerMort(int ennemi, ZoneCorps zone, byte tueur, Vector3 direction)
+        {
+            Message(VersClient.EnnemiMort).Octet((byte)ennemi)
+                .Octet((byte)((byte)zone << 4 | m_Ennemis.Etat(ennemi).Generation & 15)).Octet(tueur).Exact(direction);
+            Diffuser(true);
         }
 
         /// <summary>Montre le tir aux autres : éclair, traînée, sang. Sans effet sur le jeu, donc sans garantie d'arrivée.</summary>
@@ -176,39 +201,6 @@ namespace ZombieSurvivor.Partie
             Diffuser(false, tireur);
         }
 
-        /// <summary>
-        /// Achat ou utilisation d'un objet de la map. Les demandes sont traitées une par une, dans l'ordre d'arrivée :
-        /// deux joueurs qui achètent la même porte au même moment ne la paient pas deux fois.
-        /// </summary>
-        void RecevoirUtiliser(JoueurServeur joueur, TamponLecture message)
-        {
-            var numero = message.Court();
-            var objet = message.Octet();
-            var emplacement = message.Octet();
-            if (!NouvelleDemande(joueur, numero))
-                return;
-            var reponse = Utiliser(joueur, objet, ref emplacement);
-            Repondre(joueur, reponse, objet, emplacement);
-        }
-
-        ReponseServeur Utiliser(JoueurServeur joueur, int numero, ref byte emplacement)
-        {
-            var objets = m_Map.Definition.objets;
-            if (joueur.Fiche.Situation != SituationJoueur.Debout || numero >= objets.Length)
-                return ReponseServeur.Impossible;
-
-            if (!APortee(joueur, m_Map.PositionObjet(numero)))
-                return ReponseServeur.TropLoin;
-
-            var objet = objets[numero];
-            return objet.type switch
-            {
-                ObjetMap.Porte => OuvrirPorte(joueur, numero, objet, out emplacement),
-                ObjetMap.ArmeMurale => AcheterArme(joueur, objet, ref emplacement),
-                _ => ReponseServeur.Impossible
-            };
-        }
-
         /// <summary>Ce point est assez près pour s'en servir, à la main ou d'une touche.</summary>
         bool APortee(JoueurServeur joueur, Vector3 position)
         {
@@ -216,52 +208,6 @@ namespace ZombieSurvivor.Partie
             var ecart = position - joueur.Pose.Pieds;
             ecart.y = Mathf.Max(0f, Mathf.Abs(ecart.y) - k_HauteurYeux);
             return ecart.sqrMagnitude <= portee * portee;
-        }
-
-        ReponseServeur OuvrirPorte(JoueurServeur joueur, int numero, ObjetMap porte, out byte emplacement)
-        {
-            emplacement = Personne;
-            if (m_ObjetsUtilises[numero])
-                return ReponseServeur.DejaOuvert;
-            if (!Payer(joueur, porte.prix))
-                return ReponseServeur.PointsInsuffisants;
-
-            m_ObjetsUtilises[numero] = true;
-            m_Map.Ouvrir(numero);
-            OuvrirZones(porte.ouvre);
-            Message(VersClient.Objet).Octet((byte)numero).Octet(joueur.Fiche.Numero);
-            Diffuser(true);
-            return ReponseServeur.Accepte;
-        }
-
-        ReponseServeur AcheterArme(JoueurServeur joueur, ObjetMap objet, ref byte emplacement)
-        {
-            var numero = m_Armes.Numero(objet.arme);
-            var arme = m_Armes[numero];
-            if (arme == null)
-                return ReponseServeur.Impossible;
-
-            var place = joueur.Fiche.EmplacementDe(numero);
-            if (place >= 0)
-            {
-                emplacement = (byte)place;
-                ref var etat = ref joueur.Fiche.Armes[place];
-                if (etat.Reserve >= arme.reserveMaximale)
-                    return ReponseServeur.MunitionsPleines;
-                if (!Payer(joueur, arme.prixMunitions))
-                    return ReponseServeur.PointsInsuffisants;
-                etat.Reserve = (ushort)arme.reserveMaximale;
-            }
-            else
-            {
-                if (!ChoisirPlace(joueur.Fiche, numero, ref emplacement))
-                    return ReponseServeur.Impossible;
-                if (!Payer(joueur, objet.prix > 0 ? objet.prix : arme.prix))
-                    return ReponseServeur.PointsInsuffisants;
-                joueur.Fiche.Armes[emplacement] = Neuve(arme);
-            }
-            Changer(joueur, true);
-            return ReponseServeur.Accepte;
         }
 
         bool Payer(JoueurServeur joueur, int prix)

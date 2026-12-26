@@ -65,9 +65,12 @@ namespace ZombieSurvivor.Partie
             m_Hasard = new Random(graine);
             m_Ennemis = new SimulationEnnemis(map, ennemis, m_Hasard);
             m_Ennemis.Frappe += Frapper;
-            m_ObjetsUtilises = new bool[map.Definition.objets.Length];
+            m_Monde = new EtatMonde(map.Definition, reglages.planches);
+            m_Offres = new Offres(map.Definition, reglages, armes, m_Monde);
             m_Round.Phase = salon ? PhaseRound.Salon : PhaseRound.Attente;
             PreparerApparitions();
+            PreparerObjets();
+            PreparerRegles();
         }
 
         /// <summary>Fait avancer la partie. À appeler une fois par image chez l'hôte, après la lecture des messages.</summary>
@@ -80,6 +83,12 @@ namespace ZombieSurvivor.Partie
 
             AvancerRound();
             AvancerSol();
+            RamasserBonus();
+            AvancerObjets();
+            AvancerProjectiles();
+            if (m_Monde.Defi.Fin > 0d && m_Heure >= m_Monde.Defi.Fin)
+                FinirDefi(false);
+            AvancerRegles();
             m_Ennemis.Avancer(heure, dt, Cibles());
             EnvoyerEtats();
         }
@@ -101,6 +110,11 @@ namespace ZombieSurvivor.Partie
             {
                 if (joueur.Fiche.Connecte && joueur.Fiche.Situation == SituationJoueur.Debout)
                     m_Cibles.Add(new Cible { Joueur = joueur.Fiche.Numero, Pieds = joueur.Pose.Pieds });
+            }
+            foreach (var projectile in m_Projectiles)
+            {
+                if (projectile.Donnees.Genre == GenreProjectile.Leurre && projectile.Vol.Posee)
+                    m_Cibles.Add(new Cible { Joueur = Personne, Pieds = projectile.Vol.Position, Attirance = m_Reglages.porteeLeurre });
             }
             return m_Cibles;
         }

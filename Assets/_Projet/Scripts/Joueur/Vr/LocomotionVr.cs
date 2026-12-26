@@ -186,7 +186,7 @@ namespace ZombieSurvivor.Joueur
             var vitesse = !enVie ? m_Reglages.vitesseSpectateur
                 : situation == SituationJoueur.ATerre ? m_Reglages.vitesseATerre
                 : Accroupi ? m_Reglages.vitesseAccroupi
-                : Court ? m_Reglages.vitesseCourse
+                : Court ? m_Reglages.vitesseCourse * (m_Monde.Client.Moi.A(Atout.Semelles) ? m_Monde.Contenu.reglages.courseSemelles : 1f)
                 : m_Reglages.vitesseMarche;
             var voulue = Quaternion.Euler(0f, commandes.Direction, 0f)
                 * new Vector3(commandes.Deplacement.x, 0f, commandes.Deplacement.y) * vitesse;

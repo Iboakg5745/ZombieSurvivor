@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using ZombieSurvivor.Armes;
 using ZombieSurvivor.Partie;
 using ZombieSurvivor.Reseau;
 
@@ -60,7 +62,63 @@ namespace ZombieSurvivor.Interface
             ReponseServeur.MunitionsPleines => "Munitions déjà au maximum",
             ReponseServeur.TropLoin => "Trop loin",
             ReponseServeur.DejaPris => "Trop tard, il n'y a plus rien ici",
+            ReponseServeur.Verrouille => "Fermé : il faut trouver comment l'ouvrir",
+            ReponseServeur.SansCourant => "Il faut d'abord rétablir le courant",
+            ReponseServeur.PasAToi => "Cette arme est à celui qui a payé",
+            ReponseServeur.DejaPossede => "Tu l'as déjà",
+            ReponseServeur.TropDAtouts => "Tu as déjà trop d'atouts",
+            ReponseServeur.MainVide => "Prends d'abord une arme en main",
+            ReponseServeur.NiveauMaximal => "Arme déjà au niveau maximal",
+            ReponseServeur.PasPret => "Pas encore prêt",
+            ReponseServeur.PiecesManquantes => "Il manque des pièces",
+            ReponseServeur.ProchainRound => "Reviens au prochain round",
+            ReponseServeur.SansCible => "Aucun groupe de zombies à viser",
             _ => "Impossible maintenant"
+        };
+
+        /// <summary>Nom d'une arme, avec son niveau de trempe.</summary>
+        public static string Arme(DonneesArme arme, int niveau) => niveau switch
+        {
+            <= 0 => arme.nom,
+            1 => $"{arme.nom} · trempe I",
+            2 => $"{arme.nom} · trempe II",
+            _ => $"{arme.nom} · trempe III"
+        };
+
+        public static string Equipement(GenreEquipement genre) => genre switch
+        {
+            GenreEquipement.Leurre => "Leurre à eau",
+            GenreEquipement.Mine => "Mine de tranchée",
+            _ => string.Empty
+        };
+
+        /// <summary>Début d'un nom composé : « Cuirasse de tranchée » devient « Cuirasse ».</summary>
+        public static string Court(string nom)
+        {
+            var coupe = nom.IndexOf(" d", StringComparison.Ordinal);
+            return coupe > 0 ? nom.Substring(0, coupe) : nom;
+        }
+
+        public static string Bonus(GenreBonus bonus) => bonus switch
+        {
+            GenreBonus.Ravitaillement => "Ravitaillement",
+            GenreBonus.Colere => "Colère du détroit",
+            GenreBonus.DoubleSolde => "Double solde",
+            GenreBonus.Salve => "Salve navale",
+            GenreBonus.Planches => "Planches neuves",
+            GenreBonus.Trousse => "Trousse de campagne",
+            _ => string.Empty
+        };
+
+        /// <summary>Défi en cours et son avancement, ou vide.</summary>
+        public static string Defi(in Defi defi) => defi.Genre switch
+        {
+            GenreDefi.Tetes => $"Défi : {defi.Progres} / {defi.Objectif} à la tête",
+            GenreDefi.Couteau => $"Défi : {defi.Progres} / {defi.Objectif} au couteau",
+            GenreDefi.Pistolet => $"Défi : {defi.Progres} / {defi.Objectif} au pistolet",
+            GenreDefi.Rapide => $"Défi : {defi.Progres} / {defi.Objectif} zombies",
+            GenreDefi.SansChute => "Défi : personne à terre de tout le round",
+            _ => string.Empty
         };
 
         static string Lister(List<string> adresses)

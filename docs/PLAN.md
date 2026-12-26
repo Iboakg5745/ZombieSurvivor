@@ -41,10 +41,10 @@ automatiques réussis, build Windows lancé, documents à jour, commit, push, li
 **Validé si** tous les cas de la section 4 passent.
 
 ## Phase 4 - Économie
-- [ ] Moteur « Quand → Si → Alors » côté serveur
-- [ ] Tous les éléments de la section 7
+- [x] Moteur « Quand → Si → Alors » côté serveur
+- [x] Tous les éléments de la section 7
 
-**Validé si** chaque élément marche en VR, au clavier et à la manette.
+**Validé si** chaque élément marche en VR, au clavier et à la manette (à confirmer par l'utilisateur).
 
 ## Phase 5 - Arsenal
 - [ ] `docs/WEAPONS.md` : les 80 armes et leur rôle, avant toute production

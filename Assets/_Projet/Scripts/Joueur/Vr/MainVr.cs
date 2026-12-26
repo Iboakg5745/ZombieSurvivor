@@ -17,7 +17,11 @@ namespace ZombieSurvivor.Joueur
         Couteau,
 
         /// <summary>Relève un allié à terre.</summary>
-        Allie
+        Allie,
+        Grenade,
+
+        /// <summary>Leurre ou mine.</summary>
+        Equipement
     }
 
     /// <summary>

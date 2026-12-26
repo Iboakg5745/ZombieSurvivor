@@ -19,6 +19,7 @@ namespace ZombieSurvivor.Interface
         const float k_HauteurAnnonce = 0.28f;
         const float k_VitesseAnnonce = 3f;
         const float k_DistanceAide = 0.5f;
+        const float k_DureeNouvelle = 3.5f;
 
         [SerializeField] MaitreDuJeu m_Jeu;
         [SerializeField] PanelSettings m_Panneau;
@@ -36,21 +37,25 @@ namespace ZombieSurvivor.Interface
         }
 
         readonly List<Nom> m_Noms = new();
+        readonly Queue<string> m_Nouvelles = new();
         PanneauMonde m_Montre, m_Aide, m_Annonce;
         VisualElement m_PleinVie, m_Munitions, m_ZoneReanimation, m_PleinReanimation;
         Label m_Points, m_Vie, m_Chargees, m_Reserve, m_Round;
+        Label m_Grenades, m_Equipement, m_Atouts, m_Bonus, m_Defi;
         Label m_TexteAide, m_PrixAide, m_GesteAide, m_RefusAide;
         Label m_Titre, m_Detail, m_Refus, m_TexteReanimation;
         MondePartie m_Monde;
         JoueurLocal m_Joueur;
         InfosPartie m_Infos;
+        string m_Nouvelle = string.Empty;
+        float m_FinNouvelle;
         float m_LacetAnnonce;
         float m_TailleAnnonce = 1f;
         bool m_MontreRetournee;
 
         void Start()
         {
-            m_Montre = Creer("Montre", m_ModeleMontre, new Vector2(400f, 270f));
+            m_Montre = Creer("Montre", m_ModeleMontre, new Vector2(400f, 390f));
             m_Aide = Creer("Aide", m_ModeleAide, new Vector2(700f, 260f));
             m_Annonce = Creer("Annonce", m_ModeleAnnonce, new Vector2(1300f, 420f));
             m_Points = m_Montre.Racine.Q<Label>("points");
@@ -60,6 +65,11 @@ namespace ZombieSurvivor.Interface
             m_Chargees = m_Montre.Racine.Q<Label>("chargees");
             m_Reserve = m_Montre.Racine.Q<Label>("reserve");
             m_Round = m_Montre.Racine.Q<Label>("round");
+            m_Grenades = m_Montre.Racine.Q<Label>("grenades");
+            m_Equipement = m_Montre.Racine.Q<Label>("equipement");
+            m_Atouts = m_Montre.Racine.Q<Label>("atouts");
+            m_Bonus = m_Montre.Racine.Q<Label>("bonus");
+            m_Defi = m_Montre.Racine.Q<Label>("defi");
             m_TexteAide = m_Aide.Racine.Q<Label>("texteAide");
             m_PrixAide = m_Aide.Racine.Q<Label>("prixAide");
             m_GesteAide = m_Aide.Racine.Q<Label>("geste");
@@ -86,6 +96,7 @@ namespace ZombieSurvivor.Interface
                 return;
 
             m_Infos.Avancer(m_Joueur, Time.timeAsDouble, Time.unscaledTime);
+            AvancerNouvelles(Time.unscaledTime);
             var tete = m_Jeu.Origine.Camera.transform;
             MontrerMontre(tete);
             var aide = !m_Jeu.MenuOuvert && MontrerAide(tete.position);
@@ -99,7 +110,11 @@ namespace ZombieSurvivor.Interface
             if (m_Monde == monde && m_Joueur == joueur)
                 return;
             m_Infos?.Dispose();
-            m_Infos = monde != null ? new InfosPartie(monde) : null;
+            m_Infos = monde != null ? new InfosPartie(monde, true) : null;
+            if (m_Infos != null)
+                m_Infos.Nouvelle += m_Nouvelles.Enqueue;
+            m_Nouvelles.Clear();
+            m_Nouvelle = string.Empty;
             (m_Monde, m_Joueur) = (monde, joueur);
             if (monde != null)
             {
@@ -111,6 +126,16 @@ namespace ZombieSurvivor.Interface
             m_Annonce.Montrer(false);
             foreach (var nom in m_Noms)
                 nom.Panneau.Montrer(false);
+        }
+
+        /// <summary>Une nouvelle à la fois. Elle passe plus vite quand une autre attend.</summary>
+        void AvancerNouvelles(float maintenant)
+        {
+            if (maintenant < m_FinNouvelle - (m_Nouvelles.Count > 0 ? k_DureeNouvelle * 0.5f : 0f))
+                return;
+            if (!m_Nouvelles.TryDequeue(out m_Nouvelle))
+                m_Nouvelle = string.Empty;
+            m_FinNouvelle = maintenant + (m_Nouvelle.Length > 0 ? k_DureeNouvelle : 0f);
         }
 
         void MontrerMontre(Transform tete)
@@ -138,6 +163,11 @@ namespace ZombieSurvivor.Interface
             m_Chargees.EnableInClassList("munitions__chargees--peu", m_Infos.PeuChargee);
             m_Round.text = m_Infos.Round;
             m_Munitions.EnableInClassList("cache", m_Infos.Arme.Length == 0);
+            m_Grenades.text = m_Infos.Grenades;
+            m_Equipement.text = m_Infos.Equipement;
+            Ecrire(m_Atouts, m_Infos.Atouts);
+            Ecrire(m_Bonus, m_Infos.Bonus);
+            Ecrire(m_Defi, m_Infos.Defi);
         }
 
         bool MontrerAide(Vector3 tete)
@@ -164,6 +194,8 @@ namespace ZombieSurvivor.Interface
             {
                 TypeInteraction.Reanimer => "Approche la main et garde la poignée serrée",
                 TypeInteraction.ArmeAuSol => "Baisse la main vers elle et serre la poignée",
+                TypeInteraction.Donner => "Touche son épaule et garde la poignée serrée",
+                TypeInteraction.Objet when objet.Offre.Maintien > 0f => "Tends la main et garde la poignée serrée",
                 _ => "Tends la main et serre la poignée"
             };
             m_RefusAide.text = m_Infos.Refus;
@@ -187,6 +219,8 @@ namespace ZombieSurvivor.Interface
                 titre = m_Infos.Situation;
                 detail = m_Infos.DetailSituation;
             }
+            if (detail.Length == 0)
+                detail = m_Nouvelle;
             var refus = aide ? string.Empty : m_Infos.Refus;
             var visible = !m_Jeu.MenuOuvert && (titre.Length > 0 || detail.Length > 0 || refus.Length > 0 || m_Infos.Reanimation >= 0f);
             m_Annonce.Montrer(visible);
@@ -250,6 +284,13 @@ namespace ZombieSurvivor.Interface
         }
 
         PanneauMonde Creer(string nom, VisualTreeAsset modele, Vector2 pixels) => new(nom, transform, m_Panneau, modele, pixels);
+
+        /// <summary>Un texte vide ne prend pas de place.</summary>
+        static void Ecrire(Label label, string texte)
+        {
+            label.text = texte;
+            label.EnableInClassList("cache", texte.Length == 0);
+        }
 
         static void Remplir(VisualElement jauge, float part) => jauge.style.scale = new Scale(new Vector3(Mathf.Clamp01(part), 1f, 1f));
     }

@@ -4,6 +4,7 @@ using UnityEngine;
 using ZombieSurvivor.Armes;
 using ZombieSurvivor.Coeur;
 using ZombieSurvivor.Ennemis;
+using ZombieSurvivor.Maps;
 using ZombieSurvivor.Partie;
 using Object = UnityEngine.Object;
 
@@ -31,6 +32,9 @@ namespace ZombieSurvivor.Tests.EditMode
             public string RaisonDepart;
             public readonly List<ReponseServeur> Reponses = new();
             public readonly List<EnnemiTue> Morts = new();
+            public readonly List<Annonce> Annonces = new();
+            public readonly List<Projectile> Lances = new();
+            public readonly List<(Projectile Projectile, Vector3? Explosion)> Finis = new();
             public readonly FileMessages Recus = new();
             public readonly FileMessages Envoyes = new();
 
@@ -78,6 +82,40 @@ namespace ZombieSurvivor.Tests.EditMode
             Nouvelle(salon);
             for (var i = 0; i < joueurs; i++)
                 Arriver("Joueur " + (i + 1));
+        }
+
+        /// <summary>
+        /// Partie au premier round, avec ces objets à la place de la porte et du mur. Les ennemis ne blessent pas, rien
+        /// n'arrive au hasard, et tout le monde est près des objets avec de quoi tout acheter.
+        /// </summary>
+        public static PartieDeTest Avec(ObjetMap[] objets, int joueurs = 1, Action<PartieDeTest> regler = null)
+        {
+            var partie = new PartieDeTest(0);
+            partie.Map.Definition.objets = objets;
+            partie.Zombie.degats = 0f;
+            var regles = partie.Reglages;
+            regles.pointsDepart = 50000;
+            regles.chanceBonus = regles.chanceDefi = regles.chanceMarchand = regles.chanceBrouillard = regles.chanceBombardement = 0f;
+            regler?.Invoke(partie);
+            partie.Nouvelle();
+            for (var i = 0; i < joueurs; i++)
+                partie.Arriver("Joueur " + (i + 1));
+            partie.JusquAuRound(1);
+            foreach (var poste in partie.Postes)
+                poste.Pose.Pieds = Vector3.right * poste.Client * 0.5f;
+            partie.Avancer(0.1f);
+            return partie;
+        }
+
+        /// <summary>Utilise un objet et renvoie la réponse du serveur.</summary>
+        public ReponseServeur Utiliser(Poste poste, int objet, int enMain = 0)
+        {
+            poste.Reponses.Clear();
+            poste.Jeu.Utiliser(objet, enMain);
+            Avancer(0.1f);
+            if (poste.Reponses.Count != 1)
+                throw new InvalidOperationException($"{poste.Reponses.Count} réponses au lieu d'une.");
+            return poste.Reponses[0];
         }
 
         public void Nouvelle(bool salon = false)
@@ -173,6 +211,9 @@ namespace ZombieSurvivor.Tests.EditMode
             jeu.Placement += (pieds, lacet) => poste.Pose = Debout(pieds, lacet);
             jeu.Reponse += (reponse, _, _) => poste.Reponses.Add(reponse);
             jeu.EnnemiMort += poste.Morts.Add;
+            jeu.AnnonceRecue += poste.Annonces.Add;
+            jeu.ProjectileLance += poste.Lances.Add;
+            jeu.ProjectileFini += (projectile, explosion) => poste.Finis.Add((projectile, explosion));
             jeu.EnvoyerPret();
         }
 
@@ -233,7 +274,7 @@ namespace ZombieSurvivor.Tests.EditMode
             while (poste.Jeu.Round.Phase == PhaseRound.EnCours && poste.Jeu.Round.Numero == numero)
             {
                 if (Heure > fin)
-                    throw new TimeoutException($"Le round {numero} ne se termine pas : {poste.Jeu.Restants} restants.");
+                    throw new TimeoutException($"Le round {numero} ne se termine pas : {poste.Jeu.Restants} restants, {poste.Jeu.Arme(0)}.");
                 if (poste.Jeu.PeutTirer(0, Heure) && EnnemiVisible(poste, out _) >= 0)
                     poste.Jeu.Tirer(0, Viser(poste, ZoneCorps.Tete), Heure);
                 else if (!Mecanique.PeutTirer(poste.Jeu.Arme(0))

@@ -12,8 +12,11 @@ namespace ZombieSurvivor.Coeur
         /// <summary>Corps du joueur local. Ignoré par ses propres tirs.</summary>
         public const int Joueur = 7;
 
+        /// <summary>Arrête seulement les joueurs : passage réservé aux ennemis. Les balles et la vue passent.</summary>
+        public const int Barriere = 8;
+
         public const int MasqueMap = 1 << Map;
 
-        public static readonly (int Numero, string Nom)[] Toutes = { (Map, "Map"), (Joueur, "Joueur") };
+        public static readonly (int Numero, string Nom)[] Toutes = { (Map, "Map"), (Joueur, "Joueur"), (Barriere, "Barriere") };
     }
 }

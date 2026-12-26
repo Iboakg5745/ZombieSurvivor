@@ -3,15 +3,17 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
+using ZombieSurvivor.Joueur;
 using ZombieSurvivor.Maps;
 
 namespace ZombieSurvivor.Editeur.Maps
 {
     /// <summary>
     /// Dessine la map de test « Le camp de la plage » et l'écrit au même format que le futur éditeur de maps.
-    /// Un camp, zone de départ, et une tranchée un mètre plus bas, derrière une porte à 750 points.
+    /// Un camp, zone de départ, une tranchée un mètre plus bas derrière une porte à 750 points, et un dépôt qui s'ouvre
+    /// avec un treuil. Chaque machine du jeu s'y trouve au moins une fois.
     /// </summary>
-    public static class GenerateurCampDeLaPlage
+    public static partial class GenerateurCampDeLaPlage
     {
         public const string Chemin = "Assets/StreamingAssets/Maps/" + BibliothequeMaps.MapParDefaut + BibliothequeMaps.Extension;
 
@@ -42,7 +44,7 @@ namespace ZombieSurvivor.Editeur.Maps
         {
             var map = Dessiner();
             var catalogue = SessionGeneration.Charger<CataloguePieces>(GenerateurPieces.Catalogue);
-            var problemes = ValidateurMap.Valider(map, catalogue, null);
+            var problemes = ValidateurMap.Valider(map, catalogue, SessionGeneration.Charger<ContenuJeu>(GenerateurContenu.Chemin).NomsConnus());
             if (problemes.Count > 0)
                 throw new InvalidOperationException($"La map de test est incorrecte.\n{string.Join("\n", problemes)}");
             if (!session.PeutEcrire(Chemin))
@@ -117,6 +119,25 @@ namespace ZombieSurvivor.Editeur.Maps
                 });
             }
 
+            /// <summary>Lampe au bout d'un bras de 50 cm, allumée avec le courant.</summary>
+            public void Lampe(float x, float z, float bras, float y = 0f)
+            {
+                Poser("lampe-electrique", x, z, bras - 90f, y);
+                var vers = Quaternion.Euler(0f, bras, 0f) * Vector3.forward * 0.5f;
+                Lumieres.Add(new LumiereMap
+                {
+                    x = Cases(x + vers.x), y = Cases(y + 2.55f), z = Cases(z + vers.z),
+                    couleur = "#D5E4FF", intensite = 10f, portee = 12f, courant = true
+                });
+            }
+
+            public ObjetMap Objet(string type, string piece, string id, float x, float z, float rotation, float y = 0f)
+            {
+                var objet = new ObjetMap { id = id, type = type, piece = piece, x = Cases(x), y = Cases(y), z = Cases(z), rotation = rotation };
+                Objets.Add(objet);
+                return objet;
+            }
+
             public void Brasero(float x, float z, float y = 0f, bool ombres = false)
             {
                 Poser("brasero", x, z, 0f, y);
@@ -134,12 +155,14 @@ namespace ZombieSurvivor.Editeur.Maps
             var plan = new Plan();
             Camp(plan);
             Tranchee(plan);
+            Machines(plan);
             Lointains(plan);
             return new MapDefinition
             {
                 id = BibliothequeMaps.MapParDefaut,
                 nom = "Le camp de la plage",
                 description = "Un camp débarqué trop près des tranchées. Les tentes sont vides depuis trois nuits.",
+                version = 2,
                 ambiance = new AmbianceMap
                 {
                     ciel = "#0E1728",
@@ -154,13 +177,15 @@ namespace ZombieSurvivor.Editeur.Maps
                 zones = new[]
                 {
                     new ZoneMap { id = k_Camp, nom = "Le camp", ouverte = true, boites = new[] { Volume(-21f, -1f, -21f, 4f, 6f, 21f) } },
-                    new ZoneMap { id = k_Tranchee, nom = "La tranchée", boites = new[] { Volume(4f, -2f, -21f, 25f, 6f, 21f) } }
+                    new ZoneMap { id = k_Tranchee, nom = "La tranchée", boites = new[] { Volume(4f, -2f, -21f, 20f, 6f, 21f) } },
+                    new ZoneMap { id = k_Depot, nom = "Le dépôt", boites = new[] { Volume(20f, -2f, 3f, 25f, 6f, 13f) } }
                 },
                 pieces = plan.Pieces.ToArray(),
                 departs = plan.Departs.ToArray(),
                 apparitions = plan.Apparitions.ToArray(),
                 objets = plan.Objets.ToArray(),
-                lumieres = plan.Lumieres.ToArray()
+                lumieres = plan.Lumieres.ToArray(),
+                regles = Histoire()
             };
         }
 
@@ -261,7 +286,7 @@ namespace ZombieSurvivor.Editeur.Maps
             p.Poser("tonneaux", -9.75f, 19f, 92f);
             p.Poser("caisses", -5f, 19f, 183f);
             p.Poser("caisse-munitions", -19.2f, 11.2f, 78f);
-            p.Poser("tonneaux", 3.2f, 11.4f, 90f);
+            p.Poser("tonneaux", -19.35f, 13.4f, 90f);
 
             // Les armes à acheter, chacune près d'une lanterne.
             p.Objets.Add(new ObjetMap
@@ -311,14 +336,14 @@ namespace ZombieSurvivor.Editeur.Maps
             p.Poser("talus-angle", 20f, 20f, 0f, k_Fond);
             p.Poser("talus-angle", 20f, -20f, 0f, k_Fond);
 
-            // Une niche à l'est, fermée par un retour.
+            // Le dépôt, à l'est, fermé par un retour.
             p.Mur("talus", 20f, 4f, 24f, 4f, k_Nord, k_Fond);
             p.Mur("talus", 24f, 4f, 24f, 12f, k_Ouest, k_Fond);
             p.Mur("talus", 20f, 12f, 24f, 12f, k_Sud, k_Fond);
             p.Mur("talus", 20f, 8f, 20f, 12f, k_Est, k_Fond);
             foreach (var (x, z) in new[] { (20f, 4f), (20f, 8f), (24f, 4f), (24f, 12f) })
                 p.Poser("talus-angle", x, z, 0f, k_Fond);
-            p.Apparition(k_Tranchee, 22f, 10.6f, k_Sud, k_Fond);
+            p.Apparition(k_Depot, 22f, 10.6f, k_Sud, k_Fond);
 
             // Les boyaux du nord et du sud.
             p.Rondins(4f, 17f, 6f, 17f, k_Sud, k_Fond);

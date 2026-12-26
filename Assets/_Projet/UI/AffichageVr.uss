@@ -7,7 +7,7 @@
 
 .montre {
     flex-grow: 1;
-    padding: 16px 24px;
+    padding: 12px 24px;
     justify-content: space-between;
     background-color: rgba(14, 16, 18, 0.94);
     border-width: 4px;
@@ -16,6 +16,7 @@
 }
 
 .montre__ligne {
+    flex-shrink: 0;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -26,12 +27,12 @@
 }
 
 .montre__points {
-    font-size: 66px;
+    font-size: 56px;
     color: var(--or);
 }
 
 .montre__round {
-    font-size: 32px;
+    font-size: 28px;
 }
 
 .montre__vie {
@@ -39,11 +40,24 @@
 }
 
 .montre__chargees {
-    font-size: 72px;
+    font-size: 62px;
 }
 
 .munitions__chargees--peu {
     color: rgb(255, 118, 92);
+}
+
+.montre__petit {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 22px;
+    white-space: normal;
+    color: var(--sable-pale);
+}
+
+.montre__petit--or {
+    color: var(--or);
 }
 
 .montre__reserve {

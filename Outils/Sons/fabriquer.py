@@ -518,6 +518,290 @@ def ambiance(h, _):
     return np.tanh(voies * 1.05), fe
 
 
+# === Explosifs ===================================================================================================
+
+@son("Explosifs/Explosion", 3)
+def explosion(h, i):
+    duree = 0.9
+    t = temps(duree)
+    onde = (1 - t / 0.006) * np.exp(-1.2 * t / 0.006) * np.minimum(t / 0.0001, 1)
+    boule = bas(blanc(h, duree), [520, 430, 620][i], 2) * chute(duree, 0.16, 0.002)
+    fendu = bas(haut(blanc(h, duree), 500), 6500) * chute(duree, 0.02, 0.0002)
+    poussee = sinus([46, 41, 52][i] * (1 + 2.4 * np.exp(-t / 0.03))) * chute(duree, 0.22, 0.003)
+    sec = saturer(1.8 * onde + 2.2 * boule / np.max(np.abs(boule)) + 0.8 * fendu + 1.3 * poussee, 1.8)
+    x = dans_l_espace(sec, plein_air(h, 2.6, 0.7, 0.18, [(0.35, 0.5, 700), (0.8, 0.35, 500), (1.4, 0.2, 380)]), 0.7)
+    retombees = courbe(1.8, (0, 0), (0.25, 1), (0.8, 0.5), (1.8, 0))
+    poser(x, grains(h, 1.8, 240, 500, 5200, 0.002, retombees), 0.15, 0.12)
+    return finir(x, -7, 0.0001, 0.6)
+
+
+@son("Explosifs/Rebond", 2)
+def rebond(h, _):
+    x = assembler(0.3, (choc(h, [(520, 0.02, 0.8), (1350, 0.012, 0.4)], 0.2, 2600, 120), 0, 1), (acier(h, 1.4, 0.8), 0.001, 0.4),
+                  (grains(h, 0.2, 260, 900, 5000), 0.004, 0.12))
+    return finir(x, -21, 0.0002, 0.05)
+
+
+@son("Explosifs/ObusChute")
+def obus_chute(h, _):
+    """Sifflement qui descend et grossit : il dit qu'il faut bouger."""
+    duree = 1.9
+    t = temps(duree)
+    f = np.interp(t, [0, duree], [1900, 620]) * (1 + 0.006 * np.sin(2 * np.pi * 31 * t))
+    force = (t / duree) ** 2.2
+    x = (sinus(f) + 0.35 * sinus(f * 2.01) + 1.1 * filtrer_variable(blanc(h, duree), lambda s, n_: reponse("bande", np.interp(s, [0, duree], [2100, 700]), 5, n_))) * force
+    return finir(dans_l_espace(x, plein_air(h, 0.6, 0.2, 0.08), 0.3), -15, 0.05, 0.04)
+
+
+@son("Explosifs/Mortier")
+def mortier(h, _):
+    duree = 0.6
+    t = temps(duree)
+    tube = choc(h, [(118, 0.10, 1.0), (247, 0.07, 0.7), (395, 0.045, 0.4), (702, 0.03, 0.2)], duree, 1600, 62)
+    souffle = bas(blanc(h, duree), 900) * chute(duree, 0.05, 0.002)
+    pousse = sinus(70 * (1 + 1.8 * np.exp(-t / 0.02))) * chute(duree, 0.12, 0.002)
+    x = saturer(0.9 * tube + 1.3 * souffle + 1.2 * pousse, 1.5)
+    return finir(dans_l_espace(x, plein_air(h, 1.4, 0.4, 0.12, [(0.4, 0.35, 600)]), 0.5), -11, 0.0002, 0.3)
+
+
+# === Machines ====================================================================================================
+
+def crepitement(h, duree, densite, enveloppe=None):
+    """Arc électrique : petites décharges serrées, au rythme du courant."""
+    secteur = np.clip(np.sin(2 * np.pi * 50 * temps(duree)), 0, 1) ** 3
+    x = haut(blanc(h, duree), 1800) * secteur * np.clip(lent(h, duree, 18) + 0.3, 0, None)
+    x += grains(h, duree, densite, 1800, 9000, 0.0007, enveloppe) * 0.5
+    return x * (1 if enveloppe is None else enveloppe)
+
+
+@son("Machines/Courant")
+def courant(h, _):
+    duree = 4.2
+    x = np.zeros(n(duree))
+    poser(x, frottement(h, 0.18, 700, 3600, 160), 0, 0.5)
+    poser(x, acier(h, 2.2, 1.6, 0.6, 105), 0.17, 1.3)
+    poser(x, crepitement(h, 0.5, 260, courbe(0.5, (0, 1), (0.15, 0.6), (0.5, 0))), 0.18, 0.9)
+    monte = courbe(duree, (0, 0), (0.25, 0), (2.4, 1), (3.4, 0.8), (duree, 0))
+    f = np.interp(temps(duree), [0, 0.25, 2.6, duree], [18, 18, 50, 50])
+    dynamo = sum(sinus(f * k) * a for k, a in [(1, 0.5), (2, 1.0), (3, 0.35), (4, 0.5), (6, 0.22), (8, 0.12)])
+    x += (dynamo + 0.6 * bande(blanc(h, duree), 300, 1500) * (0.6 + 0.4 * sinus(f / 2))) * monte * 0.22
+    return finir(large(x, h, 0.3, 0.9, 0.3, 0.12), -17, 0.002, 0.4)
+
+
+@son("Machines/Levier")
+def levier(h, _):
+    x = assembler(0.7, (frottement(h, 0.2, 600, 3200, 120), 0, 0.5), (acier(h, 1.9, 1.3, 0.4, 130), 0.19, 1.1), (acier(h, 1.1, 0.9), 0.215, 0.4))
+    return finir(dans_l_espace(x, plein_air(h, 0.4, 0.12, 0.05), 0.25), -17, 0.001, 0.1)
+
+
+@son("Machines/CaisseOuverture")
+def caisse_ouverture(h, _):
+    x = assembler(1.1, (acier(h, 1.2, 0.9), 0.0, 0.6), (acier(h, 0.9, 0.7), 0.09, 0.4), (grincement(h, 0.55, 80, 150), 0.14, 0.6),
+                  (choc(h, [(160, 0.05, 1.0), (340, 0.03, 0.6), (720, 0.016, 0.3)], 0.3, 2000, 80), 0.68, 0.9))
+    return finir(dans_l_espace(x, plein_air(h, 0.4, 0.12, 0.05), 0.25), -17, 0.001, 0.1)
+
+
+@son("Machines/CaisseTirage")
+def caisse_tirage(h, _):
+    """Boîte à musique fatiguée : des notes au hasard, dans une gamme sans demi-ton, de plus en plus espacées."""
+    duree = 3.3
+    x = np.zeros(n(duree))
+    gamme = [587.3, 659.3, 784.0, 880.0, 1046.5, 1174.7, 1318.5, 1568.0]
+    instant, pas_ = 0.0, 0.085
+    while instant < 2.95:
+        f = gamme[h.integers(len(gamme))] * h.uniform(0.994, 1.006)
+        lame = choc(h, [(f, 0.22, 1.0), (f * 2.76, 0.07, 0.35), (f * 5.4, 0.03, 0.15)], 0.6, 6000, etalement=0.0005)
+        poser(x, lame, instant, h.uniform(0.6, 1.0))
+        poser(x, acier(h, 0.6, 0.3, 0.05), instant, 0.08)
+        instant += pas_
+        pas_ *= 1.045
+    return finir(dans_l_espace(x, plein_air(h, 0.8, 0.25, 0.12), 0.3), -19, 0.001, 0.3)
+
+
+@son("Machines/CaisseArme")
+def caisse_arme(h, _):
+    x = np.zeros(n(1.6))
+    for i, f in enumerate([587.3, 880.0, 1174.7]):
+        poser(x, choc(h, [(f, 0.4, 1.0), (f * 2.76, 0.12, 0.3)], 1.2, 5000, etalement=0.0005), 0.05 * i, 0.5)
+    poser(x, acier(h, 1.2, 1.0, 0.4, 150), 0.0, 0.9)
+    return finir(dans_l_espace(x, plein_air(h, 0.7, 0.25, 0.1), 0.3), -18, 0.0005, 0.3)
+
+
+@son("Machines/CaisseDepart")
+def caisse_depart(h, _):
+    """Fusée : elle crache, puis s'éloigne en sifflant."""
+    duree = 3.6
+    t = temps(duree)
+    jet = bande(blanc(h, duree), 250, 4200) * courbe(duree, (0, 0), (0.25, 1), (1.3, 0.8), (duree, 0)) * (1 + 0.4 * lent(h, duree, 40))
+    f = np.interp(t, [0, 0.5, duree], [700, 900, 2300]) * (1 + 0.01 * np.sin(2 * np.pi * 17 * t))
+    siffle = sinus(f) * courbe(duree, (0, 0), (0.4, 0.6), (1.6, 0.8), (duree, 0)) * 0.35
+    x = jet + siffle + sinus(55, duree) * courbe(duree, (0, 0), (0.1, 1), (1.0, 0.3), (duree, 0)) * 0.6
+    poser(x, crepitement(h, 0.3, 300), 0, 0.7)
+    return finir(dans_l_espace(x, plein_air(h, 1.2, 0.35, 0.12), 0.4), -14, 0.004, 0.5)
+
+
+@son("Machines/Forge")
+def forge(h, _):
+    x = np.zeros(n(3.0))
+    enclume = [(1480, 0.35, 1.0), (2360, 0.24, 0.6), (3810, 0.14, 0.4), (5470, 0.08, 0.2)]
+    for instant, force in [(0.0, 0.9), (0.42, 1.0), (0.84, 1.1)]:
+        poser(x, choc(h, enclume, 0.9, 7000, 170), instant, force * 0.6)
+        poser(x, grains(h, 0.25, 200, 2500, 9000), instant + 0.01, 0.1)
+    trempe = haut(blanc(h, 1.5), 1500) * courbe(1.5, (0, 0), (0.06, 1), (0.5, 0.5), (1.5, 0)) + grains(h, 1.5, 300, 700, 3000, 0.004) * 0.25
+    poser(x, trempe, 1.35, 0.35)
+    return finir(large(x, h, 0.25, 0.8, 0.25, 0.1), -16, 0.0005, 0.3)
+
+
+@son("Machines/Piege", 2)
+def piege(h, _):
+    duree = 2.0
+    secteur = sum(sinus(50 * k, duree) * a for k, a in [(1, 0.4), (2, 1.0), (3, 0.5), (4, 0.6), (6, 0.35), (9, 0.2)])
+    x = saturer(secteur, 2.0) * 0.35 + crepitement(h, duree, 220) * 1.6
+    x *= courbe(duree, (0, 0), (0.05, 1), (duree - 0.1, 1), (duree, 0))
+    return finir(dans_l_espace(x, plein_air(h, 0.3, 0.1, 0.05), 0.2), -17, 0.004, 0.08)
+
+
+@son("Machines/Planche", 3)
+def planche(h, i):
+    x = np.zeros(n(0.6))
+    for instant, force in [(0.0, 0.8), ([0.19, 0.17, 0.21][i], 1.0)]:
+        clou = [(2300 * h.uniform(0.9, 1.1), 0.02, 0.5), (3900, 0.012, 0.3)]
+        bois = [(210 * h.uniform(0.9, 1.15), 0.04, 1.0), (470, 0.025, 0.6), (980, 0.013, 0.35)]
+        poser(x, choc(h, bois, 0.3, 3200, 90), instant, force)
+        poser(x, choc(h, clou, 0.15, 8000), instant, force * 0.4)
+    return finir(dans_l_espace(x, plein_air(h, 0.4, 0.12, 0.05), 0.25), -16, 0.0004, 0.08)
+
+
+@son("Machines/PlancheArrachee", 3)
+def planche_arrachee(h, i):
+    x = np.zeros(n(0.9))
+    poser(x, grincement(h, 0.3, [70, 90, 60][i], 160), 0, 0.6)
+    poser(x, bas(haut(blanc(h, 0.12), 500), 5200) * chute(0.12, 0.012, 0.0003), 0.27, 1.6)
+    poser(x, choc(h, [(260, 0.05, 1.0), (610, 0.03, 0.7), (1350, 0.015, 0.4)], 0.35, 4200, 95), 0.27, 1.0)
+    poser(x, grains(h, 0.4, 160, 800, 4200, 0.002, courbe(0.4, (0, 1), (0.4, 0))), 0.29, 0.2)
+    poser(x, choc(h, [(190, 0.04, 1.0), (430, 0.025, 0.5)], 0.25, 1800, 70), 0.58, 0.5)
+    return finir(dans_l_espace(x, plein_air(h, 0.5, 0.15, 0.06), 0.3), -15, 0.002, 0.1)
+
+
+@son("Machines/Ramasser")
+def ramasser(h, _):
+    x = assembler(0.5, (frottement(h, 0.22, 500, 3200, 60), 0, 0.6), (acier(h, 0.8, 0.6), 0.12, 0.35), (acier(h, 1.1, 0.5), 0.2, 0.25))
+    return finir(x, -21, 0.002, 0.08)
+
+
+@son("Machines/Fabriquer")
+def fabriquer(h, _):
+    x = np.zeros(n(1.5))
+    for i in range(6):
+        poser(x, acier(h, 0.8 + 0.05 * i, 0.4, 0.1), 0.06 * i, 0.35)
+    poser(x, choc(h, [(230, 0.04, 1.0), (520, 0.02, 0.6)], 0.25, 2800, 100), 0.45, 0.8)
+    poser(x, frottement(h, 0.25, 700, 3800, 120), 0.6, 0.4)
+    poser(x, acier(h, 1.4, 1.2, 0.4, 150), 0.9, 1.1)
+    return finir(dans_l_espace(x, plein_air(h, 0.4, 0.12, 0.05), 0.2), -17, 0.0005, 0.15)
+
+
+@son("Machines/Cable")
+def cable(h, _):
+    """Poulie sur le câble : un chant de métal qui monte avec la vitesse, puis l'arrêt."""
+    duree = 3.0
+    t = temps(duree)
+    vitesse = np.interp(t, [0, 0.9, 2.4, 2.75, duree], [0.25, 1, 1, 0.2, 0])
+    chant = sum(sinus(vitesse * f * (1 + 0.01 * lent(h, duree, 30))) * a for f, a in [(410, 0.7), (823, 0.5), (1290, 0.35), (2110, 0.15)])
+    x = (chant * 0.3 + bande(blanc(h, duree), 900, 5200) * 0.7 * (0.6 + 0.4 * sinus(vitesse * 23))) * vitesse
+    poser(x, acier(h, 1.6, 1.3, 0.4, 120), 2.7, 0.7)
+    return finir(large(x, h, 0.2, 0.5, 0.15, 0.08), -17, 0.02, 0.15)
+
+
+# === Équipe, en stéréo ===========================================================================================
+
+def clairon(h, notes, duree, douceur=1500):
+    """Notes de clairon : (hauteur, instant, durée, force)."""
+    x = np.zeros(n(duree))
+    for f, instant, longueur, force in notes:
+        souffle = courbe(longueur, (0, 0), (min(0.05, longueur * 0.3), 1), (longueur * 0.75, 0.8), (longueur, 0))
+        poser(x, bas(cuivre(h, f, longueur, souffle, 1.3), douceur), instant, 0.2 * force)
+    return x
+
+
+@son("Equipe/Atout")
+def atout(h, _):
+    x = np.zeros(n(2.4))
+    bouchon = sinus(420 + 900 * np.minimum(temps(0.09) / 0.05, 1)) * chute(0.09, 0.025, 0.001)
+    poser(x, bouchon, 0.0, 0.9)
+    poser(x, bas(blanc(h, 0.05), 3000) * chute(0.05, 0.006), 0.01, 0.6)
+    for i in range(3):  # trois gorgées
+        d = 0.16
+        goutte = sinus(np.interp(temps(d), [0, d], [190, 420 + 40 * i])) * courbe(d, (0, 0), (0.04, 1), (d, 0))
+        poser(x, goutte + 0.3 * bande(blanc(h, d), 300, 1400) * courbe(d, (0, 0), (0.05, 1), (d, 0)), 0.32 + 0.24 * i, 0.6)
+    for i, f in enumerate([196.0, 293.7, 392.0, 493.9]):
+        voix = (sinus(f, 1.4) + 0.3 * sinus(2 * f, 1.4)) * courbe(1.4, (0, 0), (0.3 + 0.08 * i, 1), (1.4, 0))
+        poser(x, voix, 0.95, 0.12)
+    return finir(large(x, h, 0.35, 1.0, 0.4, 0.15), -20, 0.0005, 0.3)
+
+
+@son("Equipe/Bonus")
+def bonus(h, _):
+    x = clairon(h, [(293.7, 0.0, 0.16, 0.9), (392.0, 0.15, 0.16, 1.0), (587.3, 0.30, 0.9, 1.1), (392.0, 0.30, 0.9, 0.6)], 1.4)
+    poser(x, tambour(h, 78, 0.6), 0.30, 0.8)
+    return finir(large(x, h, 0.4, 1.3, 0.45, 0.18), -17, 0.001, 0.4)
+
+
+@son("Equipe/DefiReussi")
+def defi_reussi(h, _):
+    notes = [(392.0, 0.0, 0.14, 0.9), (392.0, 0.16, 0.14, 0.9), (493.9, 0.32, 0.14, 1.0), (587.3, 0.48, 1.0, 1.1), (392.0, 0.48, 1.0, 0.7), (293.7, 0.48, 1.0, 0.6)]
+    x = clairon(h, notes, 1.7)
+    for instant in (0.0, 0.16, 0.32, 0.48):
+        poser(x, tambour(h, 82, 0.4), instant, 0.7)
+    return finir(large(x, h, 0.4, 1.4, 0.45, 0.18), -17, 0.001, 0.4)
+
+
+@son("Equipe/DefiManque")
+def defi_manque(h, _):
+    x = clairon(h, [(293.7, 0.0, 0.35, 0.8), (277.2, 0.34, 0.35, 0.8), (220.0, 0.68, 1.0, 0.9)], 1.9, 900)
+    return finir(large(x, h, 0.4, 1.3, 0.45, 0.18), -21, 0.001, 0.4)
+
+
+@son("Equipe/Marchand")
+def marchand(h, _):
+    """Grelots d'un attelage qui s'arrête."""
+    x = np.zeros(n(2.6))
+    for i in range(16):
+        instant = 0.02 + 0.13 * i * (1 + 0.012 * i) + h.uniform(-0.012, 0.012)
+        modes = [(f * h.uniform(0.97, 1.03), tau, a) for f, tau, a in [(2480, 0.16, 0.8), (3720, 0.11, 0.5), (5650, 0.06, 0.25)]]
+        poser(x, choc(h, modes, 0.6, 9000), instant, (0.9 if i % 4 == 0 else 0.5) * (1 - i / 22))
+    return finir(large(x, h, 0.3, 0.9, 0.3, 0.14), -22, 0.001, 0.4)
+
+
+@son("Equipe/Repere")
+def repere(h, _):
+    d = 0.34
+    f = np.interp(temps(d), [0, 0.12, 0.14, d], [1650, 1700, 2250, 2300])
+    x = (sinus(f) + 0.2 * bande(blanc(h, d), 1500, 2600)) * courbe(d, (0, 0), (0.02, 1), (0.13, 0.3), (0.16, 1), (d, 0))
+    return finir(large(x, h, 0.25, 0.5, 0.15, 0.08), -25, 0.002, 0.08)
+
+
+@son("Equipe/Brume")
+def brume(h, _):
+    """Corne de brume, au large."""
+    duree = 4.6
+    x = np.zeros(n(duree))
+    for instant, longueur in [(0.0, 1.5), (1.9, 2.1)]:
+        souffle = courbe(longueur, (0, 0), (0.25, 1), (longueur - 0.4, 0.9), (longueur, 0))
+        poser(x, bas(cuivre(h, 87.3, longueur, souffle, 0.8) + 0.8 * cuivre(h, 116.5, longueur, souffle, 0.8), 620), instant, 0.3)
+    return finir(large(x, h, 0.7, 2.0, 0.8, 0.25), -18, 0.004, 0.9)
+
+
+@son("Equipe/Alerte")
+def alerte(h, _):
+    """Trois coups de sifflet de tranchée : à couvert."""
+    x = np.zeros(n(2.2))
+    for instant, d in [(0.0, 0.35), (0.48, 0.35), (0.96, 0.8)]:
+        bille = bas(1 + 0.035 * np.sign(np.sin(2 * np.pi * 29 * temps(d) + 2 * lent(h, d, 6))), 60)
+        coup = (sinus(2350 * bille) + 0.5 * bande(blanc(h, d), 2000, 2900)) * courbe(d, (0, 0), (0.03, 1), (d * 0.8, 0.9), (d, 0))
+        poser(x, bas(coup, 3400), instant, 0.6)
+    return finir(large(x, h, 0.5, 1.6, 0.5, 0.2), -19, 0.002, 0.5)
+
+
 def principal():
     voulu = sys.argv[1].lower() if len(sys.argv) > 1 else ""
     for nom, (recette, i) in SONS.items():

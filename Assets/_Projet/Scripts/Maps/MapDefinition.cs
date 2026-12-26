@@ -36,6 +36,7 @@ namespace ZombieSurvivor.Maps
         public PointMap[] apparitions = Array.Empty<PointMap>();
         public ObjetMap[] objets = Array.Empty<ObjetMap>();
         public LumiereMap[] lumieres = Array.Empty<LumiereMap>();
+        public RegleMap[] regles = Array.Empty<RegleMap>();
 
         public static Vector3 Monde(float x, float y, float z) => new(x * Case, y * Case, z * Case);
     }
@@ -119,7 +120,48 @@ namespace ZombieSurvivor.Maps
         /// <summary>Arme et munitions à acheter au mur.</summary>
         public const string ArmeMurale = "armeMurale";
 
-        public static readonly string[] Types = { Porte, ArmeMurale };
+        /// <summary>Rétablit le courant dans toute la map.</summary>
+        public const string Interrupteur = "interrupteur";
+
+        /// <summary>Sans effet par lui-même : il sert aux règles de la map.</summary>
+        public const string Levier = "levier";
+
+        /// <summary>Emplacement possible de la caisse surprise. Une seule caisse passe de l'un à l'autre.</summary>
+        public const string Caisse = "caisse";
+
+        /// <summary>Vend un atout.</summary>
+        public const string Atout = "atout";
+
+        /// <summary>Améliore l'arme en main.</summary>
+        public const string Forge = "forge";
+
+        /// <summary>Barbelés électrifiés : tuent les ennemis de leur volume.</summary>
+        public const string Piege = "piege";
+
+        /// <summary>Planches que les ennemis arrachent pour passer. Leur côté est derrière l'objet, vers -Z.</summary>
+        public const string Barricade = "barricade";
+
+        /// <summary>Fabrique un équipement avec les composants trouvés par l'équipe.</summary>
+        public const string Etabli = "etabli";
+        public const string Composant = "composant";
+
+        /// <summary>Remplit la musette de grenades.</summary>
+        public const string Grenades = "grenades";
+
+        /// <summary>Tire des obus sur le plus gros groupe d'ennemis.</summary>
+        public const string Mortier = "mortier";
+
+        /// <summary>Emmène un joueur jusqu'à son arrivée, le long d'un câble.</summary>
+        public const string Tyrolienne = "tyrolienne";
+
+        /// <summary>Étal où un marchand s'arrête parfois entre deux rounds.</summary>
+        public const string Marchand = "marchand";
+
+        public static readonly string[] Types =
+        {
+            Porte, ArmeMurale, Interrupteur, Levier, Caisse, Atout, Forge, Piege, Barricade, Etabli, Composant, Grenades,
+            Mortier, Tyrolienne, Marchand
+        };
 
         public string id;
         public string type;
@@ -129,14 +171,36 @@ namespace ZombieSurvivor.Maps
         public float x, y, z;
         public float rotation;
 
-        /// <summary>Prix en points. Zéro : le prix normal de l'arme.</summary>
+        /// <summary>Prix en points. Zéro : le prix normal, celui de l'arme ou des règles.</summary>
         public int prix;
+
+        /// <summary>Ne marche qu'une fois le courant rétabli.</summary>
+        public bool courant;
 
         /// <summary>Pour une arme murale : identifiant de l'arme.</summary>
         public string arme;
 
         /// <summary>Pour une porte : zones rendues accessibles.</summary>
         public string[] ouvre = Array.Empty<string>();
+
+        /// <summary>Pour une porte : seule une règle peut l'ouvrir.</summary>
+        public bool verrouillee;
+
+        /// <summary>Pour un vendeur d'atout : identifiant de l'atout.</summary>
+        public string atout;
+
+        /// <summary>Pour un composant : son nom, montré aux joueurs.</summary>
+        public string nom;
+
+        /// <summary>Pour un établi : équipement ou arme fabriqué, et identifiants des composants qu'il faut.</summary>
+        public string fabrique;
+        public string[] composants = Array.Empty<string>();
+
+        /// <summary>Pour un piège : volume où il agit, en cases.</summary>
+        public BoiteMap volume = new();
+
+        /// <summary>Pour une tyrolienne : où elle dépose le joueur.</summary>
+        public PointMap arrivee = new();
     }
 
     [Serializable]
@@ -152,5 +216,8 @@ namespace ZombieSurvivor.Maps
 
         /// <summary>Coûteux : à réserver à quelques lumières.</summary>
         public bool ombres;
+
+        /// <summary>Éteinte tant que le courant n'est pas rétabli.</summary>
+        public bool courant;
     }
 }

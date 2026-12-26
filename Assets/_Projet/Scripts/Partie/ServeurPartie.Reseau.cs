@@ -69,6 +69,15 @@ namespace ZombieSurvivor.Partie
                 case VersServeur.Ramasser:
                     RecevoirRamasser(joueur, message);
                     break;
+                case VersServeur.Lancer:
+                    RecevoirLancer(joueur, message);
+                    break;
+                case VersServeur.Donner:
+                    RecevoirDonner(joueur, message);
+                    break;
+                case VersServeur.Marquer:
+                    RecevoirMarquer(joueur, message);
+                    break;
             }
         }
 
@@ -174,12 +183,13 @@ namespace ZombieSurvivor.Partie
             m_Message.Octet((byte)m_Joueurs.Count);
             foreach (var autre in m_Joueurs)
                 autre.Fiche.Ecrire(m_Message);
-            m_Message.Octet((byte)m_ObjetsUtilises.Length);
-            foreach (var utilise in m_ObjetsUtilises)
-                m_Message.Booleen(utilise);
+            m_Monde.Ecrire(m_Message);
             m_Message.Octet((byte)m_AuSol.Count);
             foreach (var chose in m_AuSol)
                 chose.Ecrire(m_Message);
+            m_Message.Octet((byte)m_Projectiles.Count);
+            foreach (var projectile in m_Projectiles)
+                projectile.Donnees.Ecrire(m_Message);
             Envoyer(joueur, true);
         }
 

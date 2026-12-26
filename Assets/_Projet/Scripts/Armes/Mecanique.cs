@@ -74,7 +74,8 @@ namespace ZombieSurvivor.Armes
             {
                 if (!etat.ChargeurEnPlace)
                     return etat.Reserve > 0 ? ActionArme.InsererChargeur : null;
-                if (etat.Reserve > 0 && etat.Magasin < arme.capacite && (etat.Magasin == 0 || PeutTirer(etat)))
+                // Chambre comprise : sinon, après un rechargement à vide, le chargeur à peine remis ressortirait aussitôt.
+                if (etat.Reserve > 0 && (etat.Magasin == 0 || PeutTirer(etat)) && etat.Chargees < arme.capacite)
                     return ActionArme.EjecterChargeur;
                 if (etat.Chambre != Chambre.Cartouche && etat.Magasin > 0)
                     return etat.CulasseOuverte ? ActionArme.FermerCulasse : ActionArme.OuvrirCulasse;

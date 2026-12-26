@@ -37,6 +37,7 @@ namespace ZombieSurvivor.Armes
         [Header("Douilles")]
         [SerializeField] DouillesEjectees m_Douilles;
 
+        Transform[] m_PlacesLumiere; // gardées d'avance : la première lecture de « transform » alloue
         float[] m_ResteLumiere;
         float[] m_ForceLumiere;
         int m_ProchaineLumiere;
@@ -45,8 +46,12 @@ namespace ZombieSurvivor.Armes
         {
             m_ResteLumiere = new float[m_Lumieres.Length];
             m_ForceLumiere = new float[m_Lumieres.Length];
-            foreach (var lumiere in m_Lumieres)
-                lumiere.enabled = false;
+            m_PlacesLumiere = new Transform[m_Lumieres.Length];
+            for (var i = 0; i < m_Lumieres.Length; i++)
+            {
+                m_PlacesLumiere[i] = m_Lumieres[i].transform;
+                m_Lumieres[i].enabled = false;
+            }
         }
 
         void Update()
@@ -74,7 +79,7 @@ namespace ZombieSurvivor.Armes
             Emettre(m_Eclairs, bouche + direction * (0.03f * taille), Vector3.zero, Random.Range(0.17f, 0.25f) * taille,
                 Random.Range(0.030f, 0.050f), Random.Range(0f, 360f));
             // Le sens de la vitesse donne celui de la flamme ; elle est trop brève pour vraiment avancer.
-            Emettre(m_Flammes, bouche + direction * (0.09f * taille), direction, Random.Range(0.085f, 0.12f) * taille,
+            Emettre(m_Flammes, bouche + direction * (0.015f * taille), direction, Random.Range(0.085f, 0.12f) * taille,
                 Random.Range(0.030f, 0.045f), 0f);
 
             for (var i = fusil ? 3 : 2; i > 0; i--)
@@ -168,7 +173,7 @@ namespace ZombieSurvivor.Armes
             m_ProchaineLumiere = (i + 1) % m_Lumieres.Length;
             m_ResteLumiere[i] = k_DureeLumiere;
             m_ForceLumiere[i] = force;
-            m_Lumieres[i].transform.position = position;
+            m_PlacesLumiere[i].position = position;
             m_Lumieres[i].intensity = force;
             m_Lumieres[i].enabled = true;
         }

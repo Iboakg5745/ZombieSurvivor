@@ -41,7 +41,7 @@ namespace ZombieSurvivor.Editeur
             Relier("m_Flammes", Systeme(racine, "Flammes", 24, lueurs, s =>
             {
                 Vignettes(s, 8, 4);
-                Etirer(s, 3.2f, 0f);
+                Etirer(s, -3.2f, 0f); // négatif : la flamme part devant la bouche
                 Teinter(s, Color.white, (0f, 1f), (0.4f, 0.9f), (1f, 0f));
             }));
             Relier("m_Trainees", Systeme(racine, "Traînées", 48, lueurs, s =>
@@ -113,7 +113,7 @@ namespace ZombieSurvivor.Editeur
             var lumieres = champs.FindProperty("m_Lumieres");
             lumieres.arraySize = 6;
             for (var i = 0; i < lumieres.arraySize; i++)
-                lumieres.GetArrayElementAtIndex(i).objectReferenceValue = Lumiere(racine);
+                lumieres.GetArrayElementAtIndex(i).objectReferenceValue = Lumiere(racine, i);
 
             var douilles = new GameObject("Douilles");
             douilles.transform.SetParent(racine.transform, false);
@@ -137,6 +137,8 @@ namespace ZombieSurvivor.Editeur
                 m.SetFloat("_ZWrite", 0f);
                 m.SetFloat("_Cull", (float)CullMode.Off);
                 m.SetFloat("_SpecularHighlights", 0f);
+                if (m.HasColor("_SpecColor"))
+                    m.SetColor("_SpecColor", Color.black); // blanc par défaut : le sang prendrait la couleur de la lune
                 m.SetFloat("_ReceiveShadows", 0f);
                 m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 m.EnableKeyword("_RECEIVE_SHADOWS_OFF");
@@ -237,9 +239,9 @@ namespace ZombieSurvivor.Editeur
             rotation.z = new ParticleSystem.MinMaxCurve(-radians, radians);
         }
 
-        static Light Lumiere(GameObject racine)
+        static Light Lumiere(GameObject racine, int rang)
         {
-            var objet = new GameObject("Lumière de tir");
+            var objet = new GameObject($"Lumière de tir {rang + 1}");
             objet.transform.SetParent(racine.transform, false);
             var lumiere = objet.AddComponent<Light>();
             lumiere.type = LightType.Point;

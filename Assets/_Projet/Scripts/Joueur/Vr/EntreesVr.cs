@@ -27,6 +27,8 @@ namespace ZombieSurvivor.Joueur
     /// <summary>Casque et manettes pour une image. Viennent d'OpenXR, ou d'un test.</summary>
     public struct EntreesVr
     {
+        /// <summary>Temps réel depuis l'image précédente, en secondes : il s'écoule aussi pendant une pause.</summary>
+        public float Duree;
         public bool TeteSuivie;
         public Vector3 PositionTete;
         public Quaternion RotationTete;

@@ -36,6 +36,7 @@ namespace ZombieSurvivor.Joueur
         bool m_PretATourner = true;
         float m_ImpulsionRotation;
         float m_TirVoulu;
+        float m_Duree;
 
         /// <summary>Remplace le casque et les manettes, pour un essai automatique.</summary>
         public Func<EntreesVr> Source { get; set; }
@@ -115,8 +116,8 @@ namespace ZombieSurvivor.Joueur
         public override void Avancer(double heure, float dt, bool actif)
         {
             // Le jeu peut être en pause (dt nul) : la tête et les mains, elles, suivent toujours le joueur.
-            var reel = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             var entrees = Source != null ? Source() : m_Lecteur.Lire();
+            var reel = m_Duree = entrees.Duree;
             if (entrees.TeteSuivie)
                 m_TeteLocale = new Pose(entrees.PositionTete, entrees.RotationTete);
             var lacetLocal = m_Buste.Lacet - Origine.transform.eulerAngles.y;
@@ -155,11 +156,10 @@ namespace ZombieSurvivor.Joueur
 
         public override PoseJoueur Montrer(double heure, float dt)
         {
-            var reel = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             if (Source != null)
                 Origine.Camera.transform.SetLocalPositionAndRotation(m_TeteLocale.position, m_TeteLocale.rotation);
 
-            Voiler(reel);
+            Voiler(m_Duree);
             RangerSurSoi();
             Aider();
             var pose = Poser();
@@ -364,7 +364,7 @@ namespace ZombieSurvivor.Joueur
                 if (emplacement < 0 || m_Vues[i] == m_Tenue.Vue)
                     continue;
                 m_Etuis.Ranger(emplacement, m_Vues[i]);
-                m_Vues[i].Suivre(client.Arme(emplacement), Time.unscaledDeltaTime);
+                m_Vues[i].Suivre(client.Arme(emplacement), m_Duree);
             }
 
             var couteau = m_Couteau.Modele;

@@ -55,7 +55,7 @@ namespace ZombieSurvivor.Joueur
         [Tooltip("Distance entre la main et l'arme murale.")]
         public float rayonArmeMurale = 0.45f;
         [Tooltip("Écart horizontal entre la main et la tête à partir duquel la main est tendue.")]
-        public float mainTendue = 0.32f;
+        public float mainTendue = 0.28f;
         [Tooltip("Distance horizontale entre la main et l'allié à terre.")]
         public float rayonAllie = 1f;
         [Tooltip("Hauteur maximale de la main au-dessus de l'allié à terre.")]

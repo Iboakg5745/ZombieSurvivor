@@ -173,7 +173,7 @@ MonoBehaviour:
     guidageLong: 0.11
     enclenchement: 0.015
     rayonArmeMurale: 0.45
-    mainTendue: 0.32
+    mainTendue: 0.28
     rayonAllie: 1
     hauteurAllie: 1.25
     vitesseLame: 2

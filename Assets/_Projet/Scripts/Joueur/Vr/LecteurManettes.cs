@@ -84,6 +84,7 @@ namespace ZombieSurvivor.Joueur
             var rotation = m_RotationTete.ReadValue<Quaternion>();
             return new EntreesVr
             {
+                Duree = Mathf.Min(Time.unscaledDeltaTime, 0.1f),
                 TeteSuivie = (Suivi(m_SuiviTete) & k_Pose) == k_Pose && Existe(rotation),
                 PositionTete = m_PositionTete.ReadValue<Vector3>(),
                 RotationTete = rotation,

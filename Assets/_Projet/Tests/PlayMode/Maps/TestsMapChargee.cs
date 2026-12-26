@@ -81,15 +81,24 @@ namespace ZombieSurvivor.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator ApparitionsCacheesDepuisLesDeparts()
+        public IEnumerator ApparitionsCacheesDePresquePartout()
         {
-            foreach (var depart in Definition.departs)
+            yield return OuvrirLaPorte();
+            var yeux = new List<Vector3>();
+            for (var x = -20f; x <= 24f; x += 1.5f)
             {
-                foreach (var apparition in Definition.apparitions)
-                    Assert.IsFalse(m_Map.LigneDeVue(depart.Monde + Vector3.up * k_Oeil, apparition.Monde + Vector3.up * k_Oeil),
-                        $"L'apparition {apparition.Monde} se voit depuis {depart.Monde}.");
+                for (var z = -20f; z <= 20f; z += 1.5f)
+                {
+                    if (m_Map.AuSol(new Vector3(x, 0f, z), 1.2f, out var sol) && Mathf.Abs(sol.x - x) + Mathf.Abs(sol.z - z) < 0.2f)
+                        yeux.Add(sol + Vector3.up * k_Oeil);
+                }
             }
-            yield break;
+            Assert.Greater(yeux.Count, 200);
+            foreach (var apparition in Definition.apparitions)
+            {
+                var part = yeux.Count(oeil => m_Map.LigneDeVue(oeil, apparition.Monde + Vector3.up * k_Oeil)) / (float)yeux.Count;
+                Assert.Less(part, 0.15f, $"L'apparition {apparition.Monde} se voit de {part:P0} de la map.");
+            }
         }
 
         [UnityTest]

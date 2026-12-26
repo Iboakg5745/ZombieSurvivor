@@ -27,7 +27,7 @@ namespace ZombieSurvivor.Interface
         NomsAllies m_Noms;
         TextesQuiDefilent m_Gains;
         TextesQuiDefilent m_Nouvelles;
-        readonly TableauJoueurs m_Tableau = new();
+        TableauJoueurs m_Tableau;
 
         MondePartie m_Monde;
         JoueurLocal m_Joueur;
@@ -56,7 +56,7 @@ namespace ZombieSurvivor.Interface
             m_Salon = m_Racine.Q("salon");
             m_ActionSalon = m_Racine.Q("actionSalon");
             m_Scores = m_Racine.Q("scores");
-            m_Scores.Add(m_Tableau);
+            m_Scores.Add(m_Tableau = new TableauJoueurs());
             m_AideRecharger = m_Racine.Q("aideRecharger");
             m_AideRecharger.Insert(0, m_IconeRecharger = new IconeCommande());
             m_Points = m_Racine.Q<Label>("points");

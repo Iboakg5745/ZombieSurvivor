@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e0df12901e7be14e8cb31119c98181d, type: 3}
+  m_Name: BrowningM1903
+  m_EditorClassIdentifier: ZombieSurvivor.Armes::ZombieSurvivor.Armes.DonneesArme
+  id: browning-m1903
+  nom: FN Browning M1903
+  description: "Pistolet belge des officiers ottomans. Pr\xE9cis, rapide, et utilisable \xE0 terre."
+  categorie: 0
+  famille: 0
+  mecanisme: 0
+  degats: 34
+  multiplicateurTete: 3
+  multiplicateurMembres: 0.7
+  penetration: 1
+  portee: 60
+  porteeEfficace: 20
+  degatsAuLoin: 0.5
+  cadence: 330
+  dispersionVisee: 0.2
+  dispersionHanche: 1.8
+  recul: {x: 2.2, y: 0.6}
+  capacite: 7
+  cartouchesParLame: 5
+  reserveDepart: 42
+  reserveMaximale: 84
+  dureeGeste: 0.5
+  dureeVerrou: 0.4
+  dureeSortie: 0.3
+  zoomVisee: 0.82
+  prix: 200
+  prixMunitions: 100
+  prefab: {fileID: 6818331356284008216, guid: 04eea7a411ab39b49802f85b9e57509c, type: 3}
+  sonTir: {fileID: 8300000, guid: d696aca17df280f4abaaaebaba95379f, type: 3}
+  sonVide: {fileID: 8300000, guid: 89323b74e445c3e48b12800315ca42ab, type: 3}
+  sonEjection: {fileID: 8300000, guid: 80124f7d21692ac458d27c00e0d38e9f, type: 3}
+  sonInsertion: {fileID: 8300000, guid: d2f08c108d534b44e92d99edaf316a27, type: 3}
+  sonOuverture: {fileID: 8300000, guid: de8e347a391854b49a412130c56b5ea2, type: 3}
+  sonFermeture: {fileID: 8300000, guid: 2c3ac953d356ace42b67020ee2f3b26b, type: 3}

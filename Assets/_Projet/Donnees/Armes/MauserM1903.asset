@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e0df12901e7be14e8cb31119c98181d, type: 3}
+  m_Name: MauserM1903
+  m_EditorClassIdentifier: ZombieSurvivor.Armes::ZombieSurvivor.Armes.DonneesArme
+  id: mauser-m1903
+  nom: Mauser M1903
+  description: "Fusil \xE0 verrou de l'infanterie ottomane. Une balle traverse plusieurs corps, mais il faut man\u0153uvrer apr\xE8s chaque tir."
+  categorie: 0
+  famille: 1
+  mecanisme: 1
+  degats: 260
+  multiplicateurTete: 2.5
+  multiplicateurMembres: 0.6
+  penetration: 3
+  portee: 150
+  porteeEfficace: 70
+  degatsAuLoin: 0.7
+  cadence: 48
+  dispersionVisee: 0.04
+  dispersionHanche: 3.2
+  recul: {x: 5.5, y: 1.2}
+  capacite: 5
+  cartouchesParLame: 5
+  reserveDepart: 30
+  reserveMaximale: 60
+  dureeGeste: 0.6
+  dureeVerrou: 1.05
+  dureeSortie: 0.55
+  zoomVisee: 0.62
+  prix: 750
+  prixMunitions: 300
+  prefab: {fileID: 4888841266269664843, guid: 6551fc8b934997242879e3ac599ece9e, type: 3}
+  sonTir: {fileID: 8300000, guid: 3580dfc81b1996a459a931b1db23336e, type: 3}
+  sonVide: {fileID: 8300000, guid: 1f285c58cb4d2f44f9f17401b99168a1, type: 3}
+  sonEjection: {fileID: 0}
+  sonInsertion: {fileID: 8300000, guid: 0fabea7d417c5b44588d310165baffed, type: 3}
+  sonOuverture: {fileID: 8300000, guid: af46f31279e1ede47aed63f4aeabd702, type: 3}
+  sonFermeture: {fileID: 8300000, guid: ca8b5d5e0fa373b4ea6ab92fe5c9ac4f, type: 3}

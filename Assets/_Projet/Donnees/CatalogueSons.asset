@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5442cc8e9fa1c834ca00ad79051b6066, type: 3}
+  m_Name: CatalogueSons
+  m_EditorClassIdentifier: ZombieSurvivor.Coeur::ZombieSurvivor.Coeur.CatalogueSons
+  zombieRales:
+  - {fileID: 8300000, guid: f8511456a36b5df439c7974cbd2f557b, type: 3}
+  - {fileID: 8300000, guid: c89c339a4ff28dd42b32181bb7fb7e5f, type: 3}
+  - {fileID: 8300000, guid: c3563691d9b9a954982aae59ec1a2ca0, type: 3}
+  - {fileID: 8300000, guid: 244f88e8d87f9c144b3c1d1cbc3306b1, type: 3}
+  - {fileID: 8300000, guid: 46886e123969a9049ac5865a94f5fc73, type: 3}
+  - {fileID: 8300000, guid: bbe8268b4505b334ca7ddb404d81f054, type: 3}
+  - {fileID: 8300000, guid: 46bbb205fd73a2e45851709339e52f72, type: 3}
+  - {fileID: 8300000, guid: fc99cc34e2287c947922037a612410c2, type: 3}
+  zombieAttaques:
+  - {fileID: 8300000, guid: 1fe0d7765c317de488fbdc08bf4b5fb4, type: 3}
+  - {fileID: 8300000, guid: b40daba4e7984bf44b79a90133a5a822, type: 3}
+  - {fileID: 8300000, guid: d472efe6d3e93db4995815bddae727f2, type: 3}
+  - {fileID: 8300000, guid: a819e8affee31844f8f0b772f917c756, type: 3}
+  - {fileID: 8300000, guid: 7f4ba2838e3e30e49b1fa2694ffb1c8e, type: 3}
+  zombieMorts:
+  - {fileID: 8300000, guid: c09f8d5e22b108e4982a2dae5736c868, type: 3}
+  - {fileID: 8300000, guid: ff8669876acfc3e4c87d31a5ab51e050, type: 3}
+  - {fileID: 8300000, guid: 4ec94c18cad2099459521d6861d91a5e, type: 3}
+  - {fileID: 8300000, guid: c31f4863869fc934cb1a9bbc16e0f0cf, type: 3}
+  - {fileID: 8300000, guid: 47c941e124f133849b9a1a76963d39bd, type: 3}
+  pas:
+  - {fileID: 8300000, guid: c406ff4df5e20ea4a8df2126738cafa5, type: 3}
+  - {fileID: 8300000, guid: 2b97f28851fc0be47be4b0c63f09d013, type: 3}
+  - {fileID: 8300000, guid: 04c281355f9843c4a8ef92fd28871fce, type: 3}
+  - {fileID: 8300000, guid: 684e1f117ae5e554ea6da1cef691fec1, type: 3}
+  - {fileID: 8300000, guid: 3b4adeb0d8bd9834b87b1934a54fd6a7, type: 3}
+  - {fileID: 8300000, guid: f41265db3c5a9fb4d8fc3ef6d01825dd, type: 3}
+  blessures:
+  - {fileID: 8300000, guid: 702d31905e77dad438930d394d47b1dc, type: 3}
+  - {fileID: 8300000, guid: d08ab64fd89cca744995cc6c54e84896, type: 3}
+  - {fileID: 8300000, guid: 5557a91274772884ba27da8d0a3d3190, type: 3}
+  - {fileID: 8300000, guid: d8bcbf4bfa182f54e8056a878e04bf65, type: 3}
+  aTerre: {fileID: 8300000, guid: ab730e604a03a7b4881385de5c43dbad, type: 3}
+  releve: {fileID: 8300000, guid: 188d80b91b0205848a8da52b782fe245, type: 3}
+  couteauVide:
+  - {fileID: 8300000, guid: 558d051b031ea6d41ad925953b9372c2, type: 3}
+  - {fileID: 8300000, guid: 0b08f3c8de5c35c4eb960207ce4ba6a0, type: 3}
+  - {fileID: 8300000, guid: 6cb3f73ddc82d084e8624e6afa4a338a, type: 3}
+  couteauTouche:
+  - {fileID: 8300000, guid: d0b81b7a754c4ce488a743fda2a2704b, type: 3}
+  - {fileID: 8300000, guid: c90695a36c9d34f429276dd47592ecd1, type: 3}
+  - {fileID: 8300000, guid: 375894212f7cb1a4cbe48a302f5b2ae8, type: 3}
+  impactsDecor:
+  - {fileID: 8300000, guid: 5307798394e17e3438d63a65edbc74ac, type: 3}
+  - {fileID: 8300000, guid: 5eb0a000203d43e418e1675c31103f5c, type: 3}
+  - {fileID: 8300000, guid: 273efd0fc148f144bacb949ccf223fbf, type: 3}
+  - {fileID: 8300000, guid: d98960d6d348fa34f8fefd89b8682121, type: 3}
+  - {fileID: 8300000, guid: c62e936c053f321468fae4adc45e2341, type: 3}
+  impactsChair:
+  - {fileID: 8300000, guid: 6a061496ead71f2449047496bb2b784e, type: 3}
+  - {fileID: 8300000, guid: a780ec146efc82e46acaccff65d25865, type: 3}
+  - {fileID: 8300000, guid: c74230339215e804ea348d07a8088e31, type: 3}
+  - {fileID: 8300000, guid: f646f3565a8f90846bf64e42650d623a, type: 3}
+  survol: {fileID: 8300000, guid: 291f3b93ef458824ea0eabccf1cfea79, type: 3}
+  clic: {fileID: 8300000, guid: 836026071cbade246ba9c8821e7e13f0, type: 3}
+  achat: {fileID: 8300000, guid: 6a2308bc894e6264b9504e3d5fb7c2c8, type: 3}
+  refus: {fileID: 8300000, guid: 50f5403fa53d547418aeacca03dcc3f7, type: 3}
+  debutRound: {fileID: 8300000, guid: a03357a14edf9d2439231d6970795ab0, type: 3}
+  finRound: {fileID: 8300000, guid: a4982a88900a0a34991fffde84ac9db7, type: 3}
+  finPartie: {fileID: 8300000, guid: 41826afc94c68ee48a24006d04bdd6fa, type: 3}
+  porte: {fileID: 8300000, guid: 87116ca717209d34389027ec5fd440b2, type: 3}
+  ambiance: {fileID: 8300000, guid: 053556f7ced4ca74aa801e83d880fec3, type: 3}

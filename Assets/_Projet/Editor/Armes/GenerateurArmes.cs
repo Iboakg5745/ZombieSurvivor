@@ -15,7 +15,9 @@ namespace ZombieSurvivor.Editeur
     {
         public const string DossierModeles = "Assets/_Projet/Modeles/Armes";
         public const string DossierPrefabs = "Assets/_Projet/Prefabs/Armes";
+        public const string CheminCatalogue = k_Donnees + "/CatalogueArmes.asset";
         const string k_Materiaux = "Assets/_Projet/Materiaux";
+        const string k_Donnees = "Assets/_Projet/Donnees/Armes";
 
         [MenuItem("Tools/Projet/Générer les armes, les effets et les sons", priority = 41)]
         static void GenererDepuisMenu()
@@ -32,12 +34,108 @@ namespace ZombieSurvivor.Editeur
         {
             Prefabs(session);
             GenerateurEffets.Generer(session);
+            GenerateurSons.Generer(session);
+            Donnees(session);
             Debug.Log("Armes, effets et sons générés.");
         }
 
-        static IEnumerable<string> FichiersGeneres() => new[] { "Assets/_Projet/Materiaux", DossierModeles, DossierPrefabs }
-            .Where(Directory.Exists).SelectMany(d => Directory.GetFiles(d)).Select(f => f.Replace('\\', '/'))
-            .Where(f => f.EndsWith(".meta") ? ReglagesImport.DejaRegle(f[..^5]) : f.EndsWith(".mat") || f.EndsWith(".prefab"));
+        /// <summary>Tout ce que ce générateur écrit. Les réglages d'import sont dans les .meta.</summary>
+        static IEnumerable<string> FichiersGeneres()
+        {
+            var reglages = new[] { k_Materiaux, DossierModeles }.Where(Directory.Exists).SelectMany(Directory.GetFiles)
+                .Where(f => !f.EndsWith(".meta")).Concat(GenerateurSons.Fichiers())
+                .Select(f => f.Replace('\\', '/')).Where(ReglagesImport.DejaRegle).Select(f => f + ".meta");
+            var assets = new[] { k_Materiaux, DossierPrefabs, k_Donnees }.Where(Directory.Exists).SelectMany(Directory.GetFiles)
+                .Select(f => f.Replace('\\', '/')).Where(f => !f.EndsWith(".meta"))
+                .Append(GenerateurEffets.CheminPrefab).Append(GenerateurSons.CheminCatalogue);
+            return reglages.Concat(assets);
+        }
+
+        /// <summary>
+        /// Équilibre de départ : un zombie a 100 points de vie au round 1, puis 75 de plus par round. Le Browning tue d'une
+        /// balle dans la tête au round 1, le Mauser d'une balle au torse jusqu'au round 3 et dans la tête jusqu'au round 8.
+        /// </summary>
+        static void Donnees(SessionGeneration session)
+        {
+            var browning = session.Donnees<DonneesArme>($"{k_Donnees}/BrowningM1903.asset", a =>
+            {
+                a.id = "browning-m1903";
+                a.nom = "FN Browning M1903";
+                a.description = "Pistolet belge des officiers ottomans. Précis, rapide, et utilisable à terre.";
+                a.categorie = CategorieArme.Classique;
+                a.famille = FamilleArme.Pistolet;
+                a.mecanisme = Mecanisme.ChargeurAmovible;
+                a.degats = 34f;
+                a.multiplicateurTete = 3f;
+                a.multiplicateurMembres = 0.7f;
+                a.penetration = 1;
+                a.portee = 60f;
+                a.porteeEfficace = 20f;
+                a.degatsAuLoin = 0.5f;
+                a.cadence = 330f;
+                a.dispersionVisee = 0.2f;
+                a.dispersionHanche = 1.8f;
+                a.recul = new Vector2(2.2f, 0.6f);
+                a.capacite = 7;
+                a.reserveDepart = 42;
+                a.reserveMaximale = 84;
+                a.dureeGeste = 0.5f;
+                a.dureeVerrou = 0.4f;
+                a.dureeSortie = 0.3f;
+                a.zoomVisee = 0.82f;
+                a.prix = 200;
+                a.prixMunitions = 100;
+                Presenter(a, "BrowningM1903", "Browning");
+            });
+            var mauser = session.Donnees<DonneesArme>($"{k_Donnees}/MauserM1903.asset", a =>
+            {
+                a.id = "mauser-m1903";
+                a.nom = "Mauser M1903";
+                a.description = "Fusil à verrou de l'infanterie ottomane. Une balle traverse plusieurs corps, mais il faut manœuvrer après chaque tir.";
+                a.categorie = CategorieArme.Classique;
+                a.famille = FamilleArme.Fusil;
+                a.mecanisme = Mecanisme.VerrouLameChargeur;
+                a.degats = 260f;
+                a.multiplicateurTete = 2.5f;
+                a.multiplicateurMembres = 0.6f;
+                a.penetration = 3;
+                a.portee = 150f;
+                a.porteeEfficace = 70f;
+                a.degatsAuLoin = 0.7f;
+                a.cadence = 48f;
+                a.dispersionVisee = 0.04f;
+                a.dispersionHanche = 3.2f;
+                a.recul = new Vector2(5.5f, 1.2f);
+                a.capacite = 5;
+                a.cartouchesParLame = 5;
+                a.reserveDepart = 30;
+                a.reserveMaximale = 60;
+                a.dureeGeste = 0.6f;
+                a.dureeVerrou = 1.05f;
+                a.dureeSortie = 0.55f;
+                a.zoomVisee = 0.62f;
+                a.prix = 750;
+                a.prixMunitions = 300;
+                Presenter(a, "MauserM1903", "Mauser");
+            });
+            session.Donnees<CatalogueArmes>(CheminCatalogue, c =>
+            {
+                c.armes = new[] { browning, mauser }; // l'ordre part sur le réseau : ajouter à la fin
+                c.armeDepart = browning;
+            });
+        }
+
+        static void Presenter(DonneesArme arme, string prefab, string sons)
+        {
+            arme.prefab = SessionGeneration.Charger<GameObject>($"{DossierPrefabs}/{prefab}.prefab").GetComponent<ModeleArme>();
+            arme.sonTir = GenerateurSons.Son($"Armes/{sons}Tir");
+            arme.sonVide = GenerateurSons.Son($"Armes/{sons}Vide");
+            // Un magasin fixe ne s'éjecte pas : ce champ reste vide pour un fusil à lame-chargeur.
+            arme.sonEjection = arme.mecanisme == Mecanisme.ChargeurAmovible ? GenerateurSons.Son($"Armes/{sons}Ejection") : null;
+            arme.sonInsertion = GenerateurSons.Son($"Armes/{sons}Insertion");
+            arme.sonOuverture = GenerateurSons.Son($"Armes/{sons}Ouverture");
+            arme.sonFermeture = GenerateurSons.Son($"Armes/{sons}Fermeture");
+        }
 
         static void Prefabs(SessionGeneration session)
         {

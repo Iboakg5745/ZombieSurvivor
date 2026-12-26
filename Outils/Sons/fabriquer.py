@@ -1,4 +1,4 @@
-"""Tous les sons du jeu, fabriqués par calcul. Aucun enregistrement n'est utilisé.
+"""Tous les sons du jeu. Les plus importants partent de vrais enregistrements (prises.py), les autres sont calculés.
 
     python Outils/Sons/fabriquer.py            tout
     python Outils/Sons/fabriquer.py zombie     seulement les fichiers dont le nom contient ce mot
@@ -12,6 +12,7 @@ import zlib
 
 import numpy as np
 
+import prises
 from synthese import *  # noqa: F403 : bibliothèque écrite pour ce fichier
 
 SORTIE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "_Projet", "Sons")
@@ -804,6 +805,8 @@ def alerte(h, _):
 
 def principal():
     voulu = sys.argv[1].lower() if len(sys.argv) > 1 else ""
+    if not prises.installer(SONS):
+        sys.exit("Enregistrements introuvables : la variable PRISES doit donner leur dossier (voir prises.py).")
     for nom, (recette, i) in SONS.items():
         if voulu not in nom.lower():
             continue

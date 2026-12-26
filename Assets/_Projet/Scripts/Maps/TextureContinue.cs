@@ -4,8 +4,8 @@ using UnityEngine;
 namespace ZombieSurvivor.Maps
 {
     /// <summary>
-    /// Place une texture d'après la position des sommets : 1 unité par mètre, à multiplier par la répétition du
-    /// matériau. Deux surfaces voisines se raccordent ainsi, même si elles viennent de pièces différentes ou tournées.
+    /// Place une matière d'après la position des sommets. Deux surfaces voisines se raccordent ainsi, même si elles
+    /// viennent de pièces différentes ou tournées. Le numéro de la matière et la saleté (z et w) sont gardés.
     /// </summary>
     public static class TextureContinue
     {
@@ -21,11 +21,19 @@ namespace ZombieSurvivor.Maps
             var positions = maillage.vertices;
             var normales = maillage.normals;
             var triangles = maillage.triangles;
+            var matieres = new List<Vector4>();
+            var aretes = new List<Vector4>();
+            var couleurs = new List<Color>();
+            maillage.GetUVs(0, matieres);
+            maillage.GetUVs(1, aretes);
+            maillage.GetColors(couleurs);
 
             var copies = new int[positions.Length * 3]; // 0 : pas encore de copie pour ce côté
             var sommets = new List<Vector3>(positions.Length);
             var directions = new List<Vector3>(positions.Length);
-            var textures = new List<Vector2>(positions.Length);
+            var textures = new List<Vector4>(positions.Length);
+            var bords = new List<Vector4>(positions.Length);
+            var teintes = new List<Color>(positions.Length);
             var tangentes = new List<Vector4>(positions.Length);
             for (var i = 0; i < triangles.Length; i += 3)
             {
@@ -39,7 +47,11 @@ namespace ZombieSurvivor.Maps
                         Placer(positions[sommet], normales[sommet], cote, out var texture, out var tangente);
                         sommets.Add(positions[sommet]);
                         directions.Add(normales[sommet]);
-                        textures.Add(texture);
+                        var matiere = matieres[sommet];
+                        texture /= Surfaces.Metres(matiere.z);
+                        textures.Add(new Vector4(texture.x, texture.y, matiere.z, matiere.w));
+                        bords.Add(aretes[sommet]);
+                        teintes.Add(couleurs[sommet]);
                         tangentes.Add(tangente);
                         copie = sommets.Count;
                     }
@@ -53,6 +65,8 @@ namespace ZombieSurvivor.Maps
             maillage.SetVertices(sommets);
             maillage.SetNormals(directions);
             maillage.SetUVs(0, textures);
+            maillage.SetUVs(1, bords);
+            maillage.SetColors(teintes);
             maillage.SetTangents(tangentes);
             maillage.SetTriangles(triangles, 0);
         }

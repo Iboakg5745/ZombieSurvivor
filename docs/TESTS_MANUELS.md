@@ -1,5 +1,24 @@
 # Tests manuels
 
+## Refonte de l'image et du son
+
+### Écran plat
+1. Lance une partie : la nuit est noire, seule ta lampe éclaire. **F** (ou croix droite) l'éteint et la rallume.
+2. Marche, cours, saute, tourne vite : la caméra respire et suit avec un léger retard. Note si tu as mal au cœur.
+3. Tire contre un mur : la balle touche là où le viseur est, même quand l'image bouge.
+4. Options, onglet **Image** : essaie les quatre niveaux, puis « Choisir selon mon PC » et « Réglage sûr ».
+5. Mets « Caméra-corps » à 0 % : l'image ne bouge plus et la date disparaît.
+6. Écoute au casque audio : tirs, zombies derrière toi, pas dans la boue, canons au loin avec leur lueur dans le ciel.
+7. Laisse venir les zombies : la musique monte, puis bat quand tu es blessé. Options, onglet **Son** : « Musique ».
+
+### En VR
+1. L'image ne bouge jamais sans ta tête, et rien n'est affiché sur les bords.
+2. **Maintiens** le joystick de la main qui tient l'arme : ta lampe s'allume ou s'éteint. Un clic court pose un repère.
+3. Options, onglet **Image** : les réglages du casque sont séparés de ceux de l'écran. Note le niveau qui reste fluide.
+
+### À plusieurs
+1. Chacun voit la lampe des autres s'allumer, bouger et s'éteindre.
+
 ## Phase 4, économie
 Pour tout essayer sans attendre, lance le jeu avec `-points 20000 -evenements` : tu pars riche, et chaque round amène un défi, le
 marchand, et du brouillard ou des obus. Sans ces options, c'est la vraie partie.

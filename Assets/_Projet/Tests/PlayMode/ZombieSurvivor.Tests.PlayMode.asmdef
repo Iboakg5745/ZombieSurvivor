@@ -3,6 +3,7 @@
     "rootNamespace": "ZombieSurvivor.Tests.PlayMode",
     "references": [
         "ZombieSurvivor.Coeur",
+        "ZombieSurvivor.Rendu",
         "ZombieSurvivor.VR",
         "ZombieSurvivor.Reseau",
         "ZombieSurvivor.Maps",

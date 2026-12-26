@@ -76,6 +76,12 @@ namespace ZombieSurvivor.Editeur
 
                 c.porte = Son("Map/Porte");
                 c.ambiance = Son("Map/Ambiance");
+                c.feu = Son("Map/Feu");
+                c.pluie = Son("Map/Pluie");
+                c.canons = Variantes("Map/Canon");
+                c.musiqueNappe = Son("Musique/Nappe");
+                c.musiqueTension = Son("Musique/Tension");
+                c.musiqueTraque = Son("Musique/Traque");
             });
         }
 

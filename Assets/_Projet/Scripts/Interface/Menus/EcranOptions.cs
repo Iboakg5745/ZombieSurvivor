@@ -26,6 +26,7 @@ namespace ZombieSurvivor.Interface
         }
 
         static readonly OptionsJeu s_Origine = new();
+        static readonly string[] s_Niveaux = { "Performance", "Moyenne", "Élevée", "Réaliste", "Personnalisée" };
 
         readonly List<Onglet> m_Onglets = new();
         readonly List<Reglage> m_Reglages = new();
@@ -60,6 +61,7 @@ namespace ZombieSurvivor.Interface
             Bouton("origine", RemettreOrigine);
 
             Ajouter("Jeu", RemplirJeu);
+            Ajouter("Image", RemplirImage);
             Ajouter("Commandes", RemplirCommandes);
             Ajouter("Son", RemplirSon);
             Ajouter("VR", RemplirVr);
@@ -114,7 +116,110 @@ namespace ZombieSurvivor.Interface
         {
             Nombre(nameof(OptionsJeu.champVision), "Champ de vision", "Vertical. Plus il est grand, plus on voit sur les côtés.",
                 1f, v => $"{v:0}°");
-            Pourcent(nameof(OptionsJeu.balancement), "Balancement de la vue", "Mouvement de la caméra en marchant.");
+            Pourcent(nameof(OptionsJeu.balancement), "Balancement de la vue", "Mouvement de la caméra et de l'arme en marchant.");
+        }
+
+        /// <summary>L'écran et le casque ont chacun leurs réglages : l'onglet montre ceux de l'appareil utilisé.</summary>
+        void RemplirImage()
+        {
+            m_Champs.Add(nameof(OptionsJeu.imageEcran));
+            m_Champs.Add(nameof(OptionsJeu.imageCasque));
+            var vr = Jeu.Origine.EnVr;
+            var image = Options.Image(vr);
+
+            Section(vr ? "Dans le casque" : "Sur l'écran");
+            Ligne(new ReglageNombre("Qualité", "« Performance » vise un PC portable, « Réaliste » une grosse carte graphique.",
+                0f, (float)NiveauGraphique.Realiste, 1f, () => (float)image.Niveau, v =>
+                {
+                    image.Choisir((NiveauGraphique)Mathf.RoundToInt(v), vr);
+                    AppliquerImage();
+                }, v => s_Niveaux[Mathf.RoundToInt(v)]));
+            Action("Choisir selon mon PC", $"Carte graphique : {SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsMemorySize / 1024f:0} Go.", () =>
+            {
+                image.Detecter(vr);
+                AppliquerImage();
+                m_Note.text = $"Niveau conseillé : {s_Niveaux[(int)image.Niveau]}.";
+            });
+            Action("Réglage sûr", "Le plus léger, si l'image saccade.", () =>
+            {
+                image.Choisir(NiveauGraphique.Performance, vr);
+                image.definitionAdaptative = true;
+                AppliquerImage();
+                m_Note.text = "Réglage le plus léger appliqué.";
+            });
+
+            Section("Détail de la qualité");
+            PourcentImage(nameof(ReglagesGraphiques.echelleRendu), "Définition", "Le réglage qui change le plus la vitesse.");
+            if (!vr)
+                ChoixImage(nameof(ReglagesGraphiques.definitionAdaptative), "Définition automatique", "Baisse seule quand les images ralentissent.");
+            CranImage(nameof(ReglagesGraphiques.contours), "Contours lissés", null, "Aucun", "Rapide", "Soigné");
+            CranImage(nameof(ReglagesGraphiques.ombres), "Ombres", null, "Simples", "Moyennes", "Hautes", "Très hautes");
+            CranImage(nameof(ReglagesGraphiques.textures), "Textures", "Dépend de la mémoire de la carte graphique.", "Basses", "Moyennes", "Hautes");
+            PourcentImage(nameof(ReglagesGraphiques.distance), "Distance des détails", "Les zombies, eux, se voient toujours d'aussi loin.");
+            CranImage(nameof(ReglagesGraphiques.occlusion), "Ombres dans les creux", null, "Aucune", "Rapides", "Fines");
+            if (!vr)
+            {
+                CranImage(nameof(ReglagesGraphiques.brouillard), "Brouillard", "Éclairé par les lampes. On voit aussi loin à chaque niveau.", "Simple", "Éclairé", "Éclairé et fin");
+                CranImage(nameof(ReglagesGraphiques.reflets), "Reflets", "Sol mouillé et eau.", "Ciel", "Image", "Image et miroir");
+            }
+            ChoixImage(nameof(ReglagesGraphiques.rebonds), "Lumière qui rebondit", "Les lampes éclairent aussi par les murs et le sol.");
+            ChoixImage(nameof(ReglagesGraphiques.detailsFins), "Relief et détails fins", null);
+            PourcentImage(nameof(ReglagesGraphiques.particules), "Particules", null);
+            NombreImage(nameof(ReglagesGraphiques.cadavres), "Corps gardés au sol", null, 4f, v => $"{v:0}", true);
+
+            Section("À ton goût");
+            NombreImage(nameof(ReglagesGraphiques.sang), "Sang", null, 0.05f, EnPourcent, false);
+            if (vr)
+                return;
+            NombreImage(nameof(ReglagesGraphiques.cameraCorps), "Caméra-corps", "Mouvements, objectif large et grain. À 0 %, l'image est nette et stable.", 0.05f, EnPourcent, false);
+            NombreImage(nameof(ReglagesGraphiques.flouMouvement), "Flou de mouvement", null, 0.05f, EnPourcent, false);
+            ChoixImage(nameof(ReglagesGraphiques.synchroVerticale), "Synchronisation verticale", null, false);
+            NombreImage(nameof(ReglagesGraphiques.imagesMaximum), "Images par seconde, au plus", null, 10f, v => v < 20f ? "Sans limite" : $"{v:0}", false);
+        }
+
+        void AppliquerImage()
+        {
+            Jeu.AppliquerImage();
+            m_Reglages.ForEach(r => r.Relire());
+        }
+
+        static string EnPourcent(float v) => $"{Mathf.RoundToInt(v * 100f)} %";
+
+        void PourcentImage(string champ, string nom, string aide) => NombreImage(champ, nom, aide, 0.05f, EnPourcent, true);
+
+        void CranImage(string champ, string nom, string aide, params string[] crans) =>
+            NombreImage(champ, nom, aide, 1f, v => crans[Mathf.Clamp(Mathf.RoundToInt(v), 0, crans.Length - 1)], true);
+
+        /// <param name="niveau">Ce réglage fait partie du niveau : le changer rend la qualité « Personnalisée ».</param>
+        void NombreImage(string champ, string nom, string aide, float pas, Func<float, string> format, bool niveau)
+        {
+            var image = Options.Image(Jeu.Origine.EnVr);
+            var valeur = typeof(ReglagesGraphiques).GetField(champ);
+            var limites = valeur.GetCustomAttribute<RangeAttribute>();
+            Ligne(new ReglageNombre(nom, aide, limites.min, limites.max, pas, () => (float)valeur.GetValue(image), v =>
+            {
+                if (Mathf.Approximately(v, (float)valeur.GetValue(image)))
+                    return;
+                valeur.SetValue(image, v);
+                if (niveau)
+                    image.niveau = (int)NiveauGraphique.Personnalise;
+                AppliquerImage();
+            }, format));
+        }
+
+        void ChoixImage(string champ, string nom, string aide, bool niveau = true)
+        {
+            var image = Options.Image(Jeu.Origine.EnVr);
+            var valeur = typeof(ReglagesGraphiques).GetField(champ);
+            Ligne(new ReglageChoix(nom, aide, "Oui", "Non", () => (bool)valeur.GetValue(image), v =>
+            {
+                if (v == (bool)valeur.GetValue(image))
+                    return;
+                valeur.SetValue(image, v);
+                if (niveau)
+                    image.niveau = (int)NiveauGraphique.Personnalise;
+                AppliquerImage();
+            }));
         }
 
         void RemplirCommandes()
@@ -136,6 +241,7 @@ namespace ZombieSurvivor.Interface
         {
             Pourcent(nameof(OptionsJeu.volume), "Volume général", null);
             Pourcent(nameof(OptionsJeu.volumeAmbiance), "Ambiance", "Vent, mer et combats au loin.");
+            Pourcent(nameof(OptionsJeu.volumeMusique), "Musique", "Elle monte avec le danger.");
             Pourcent(nameof(OptionsJeu.volumeInterface), "Interface et annonces", "Menus, achats et rounds.");
         }
 
@@ -210,6 +316,14 @@ namespace ZombieSurvivor.Interface
             {
                 if (nom == nameof(OptionsJeu.touches))
                     Jeu.Commandes.RemettreOrigine(Options);
+                else if (nom is nameof(OptionsJeu.imageEcran) or nameof(OptionsJeu.imageCasque))
+                {
+                    // Seulement l'appareil utilisé. Le niveau est de nouveau choisi d'après le PC.
+                    if (nom == nameof(OptionsJeu.imageCasque) != Jeu.Origine.EnVr)
+                        continue;
+                    Champ(nom).SetValue(Options, new ReglagesGraphiques());
+                    Jeu.AppliquerImage();
+                }
                 else if (nom is not (nameof(OptionsJeu.pseudo) or nameof(OptionsJeu.adresses)))
                     Champ(nom).SetValue(Options, Champ(nom).GetValue(s_Origine));
             }

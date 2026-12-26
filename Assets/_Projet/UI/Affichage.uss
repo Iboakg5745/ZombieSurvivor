@@ -29,23 +29,24 @@
 }
 
 .petit {
-    font-size: 24px;
-    color: rgb(206, 198, 180);
+    font-size: 17px;
+    color: rgba(208, 204, 194, 0.72);
 }
 
 .bloc--round {
-    left: 56px;
-    top: 44px;
+    left: 48px;
+    top: 40px;
 }
 
 .round {
-    font-size: 46px;
-    color: var(--rouille);
+    font-size: 25px;
+    color: rgb(150, 44, 34);
+    letter-spacing: 2px;
 }
 
 .bloc--joueur {
-    left: 56px;
-    bottom: 48px;
+    left: 48px;
+    bottom: 40px;
 }
 
 .points {
@@ -54,16 +55,17 @@
 }
 
 .points__nombre {
-    font-size: 58px;
-    margin-right: 12px;
+    font-size: 30px;
+    margin-right: 7px;
+    color: rgba(226, 222, 212, 0.86);
 }
 
 .points .petit {
-    margin-bottom: 11px;
+    margin-bottom: 5px;
 }
 
 .gains {
-    height: 150px;
+    height: 110px;
     justify-content: flex-end;
 }
 
@@ -71,12 +73,12 @@
     position: absolute;
     left: 4px;
     bottom: 0;
-    font-size: 32px;
-    color: var(--or);
+    font-size: 20px;
+    color: rgb(196, 176, 132);
 }
 
 .gain--perte {
-    color: rgb(240, 110, 90);
+    color: rgb(178, 76, 62);
 }
 
 .vie {
@@ -85,22 +87,22 @@
 }
 
 .vie__nombre {
-    font-size: 28px;
-    margin-left: 14px;
+    font-size: 16px;
+    margin-left: 9px;
 }
 
 .jauge {
-    width: 340px;
-    height: 14px;
-    background-color: rgba(10, 10, 10, 0.65);
-    border-width: 1px;
+    width: 190px;
+    height: 4px;
+    background-color: rgba(10, 10, 10, 0.55);
+    border-width: 0;
     border-color: rgba(230, 221, 200, 0.35);
 }
 
 .jauge__plein {
     height: 100%;
     width: 100%;
-    background-color: rgb(196, 188, 166);
+    background-color: rgba(206, 202, 192, 0.8);
 }
 
 .jauge__plein--or {
@@ -112,8 +114,8 @@
 }
 
 .bloc--arme {
-    right: 56px;
-    bottom: 48px;
+    right: 48px;
+    bottom: 40px;
     align-items: flex-end;
 }
 
@@ -123,42 +125,44 @@
 }
 
 .munitions__chargees {
-    font-size: 72px;
+    font-size: 38px;
+    color: rgba(226, 222, 212, 0.9);
 }
 
 .munitions__chargees--peu {
-    color: rgb(246, 120, 86);
+    color: rgb(196, 74, 54);
 }
 
 .munitions__reserve {
-    font-size: 34px;
-    margin: 0 0 12px 10px;
-    color: rgb(206, 198, 180);
+    font-size: 20px;
+    margin: 0 0 6px 6px;
+    color: rgba(208, 204, 194, 0.72);
 }
 
 .recharger {
     flex-direction: row;
     align-items: center;
-    margin-top: 12px;
+    margin-top: 6px;
 }
 
 .annonce {
     position: absolute;
     left: 0;
     right: 0;
-    top: 17%;
+    top: 15%;
     align-items: center;
 }
 
 .annonce__titre {
-    font-size: 84px;
-    letter-spacing: 3px;
-    color: rgb(240, 232, 212);
+    font-size: 46px;
+    letter-spacing: 9px;
+    color: rgb(158, 40, 30);
 }
 
 .annonce__sous {
-    font-size: 34px;
-    color: var(--or);
+    font-size: 19px;
+    color: rgba(208, 204, 194, 0.8);
+    letter-spacing: 2px;
 }
 
 .situation {
@@ -170,12 +174,12 @@
 }
 
 .situation__titre {
-    font-size: 46px;
-    color: rgb(246, 120, 86);
+    font-size: 30px;
+    color: rgb(190, 60, 44);
 }
 
 .situation__texte {
-    font-size: 30px;
+    font-size: 20px;
 }
 
 .aide {
@@ -189,13 +193,13 @@
 .aide__ligne {
     flex-direction: row;
     align-items: center;
-    height: 66px;
-    padding: 0 24px 0 14px;
-    background-color: rgba(12, 14, 16, 0.72);
+    height: 42px;
+    padding: 0 14px 0 8px;
+    background-color: rgba(8, 10, 11, 0.5);
 }
 
 .aide__texte {
-    font-size: 30px;
+    font-size: 20px;
 }
 
 .aide__ligne .aide__texte {
@@ -203,9 +207,9 @@
 }
 
 .aide__prix {
-    font-size: 30px;
-    color: var(--or);
-    margin-left: 18px;
+    font-size: 20px;
+    color: rgb(206, 178, 118);
+    margin-left: 12px;
 }
 
 .aide__prix--cher {
@@ -213,9 +217,9 @@
 }
 
 .aide__refus {
-    font-size: 30px;
-    color: rgb(250, 104, 84);
-    margin-bottom: 10px;
+    font-size: 20px;
+    color: rgb(202, 78, 60);
+    margin-bottom: 6px;
 }
 
 .aide__reanimation {
@@ -229,8 +233,8 @@
 
 .nouvelles {
     position: absolute;
-    left: 56px;
-    top: 206px;
+    left: 48px;
+    top: 132px;
 }
 
 .defi {
@@ -244,8 +248,8 @@
     right: 0;
     top: 52px;
     -unity-text-align: middle-center;
-    font-size: 34px;
-    color: var(--or);
+    font-size: 22px;
+    color: rgb(206, 178, 118);
 }
 
 .atouts {
@@ -253,15 +257,15 @@
 }
 
 .bloc--musette {
-    right: 56px;
-    bottom: 236px;
+    right: 48px;
+    bottom: 132px;
     align-items: flex-end;
 }
 
 .musette {
     flex-direction: row;
     align-items: center;
-    margin-top: 8px;
+    margin-top: 4px;
 }
 
 .musette__texte {
@@ -269,29 +273,29 @@
 }
 
 .nouvelle {
-    font-size: 25px;
-    height: 36px;
+    font-size: 17px;
+    height: 25px;
 }
 
 .salon {
     position: absolute;
-    right: 56px;
-    top: 44px;
-    width: 620px;
-    padding: 24px 30px;
-    background-color: rgba(12, 14, 16, 0.82);
-    border-top-width: 4px;
+    right: 48px;
+    top: 76px;
+    width: 470px;
+    padding: 18px 22px;
+    background-color: rgba(8, 10, 11, 0.7);
+    border-top-width: 2px;
     border-color: var(--rouille);
 }
 
 .salon__titre {
-    font-size: 34px;
+    font-size: 24px;
 }
 
 .salon__texte {
-    font-size: 24px;
+    font-size: 18px;
     white-space: normal;
-    margin-top: 12px;
+    margin-top: 9px;
 }
 
 .salon__joueurs {
@@ -313,12 +317,12 @@
 /* Le point placé sur l'image est le milieu du bas du texte. */
 .nom__texte {
     translate: -50% -100%;
-    font-size: 25px;
-    color: rgb(214, 208, 190);
+    font-size: 17px;
+    color: rgba(208, 204, 194, 0.8);
 }
 
 .nom--terre .nom__texte {
-    font-size: 30px;
+    font-size: 20px;
     color: rgb(255, 118, 92);
     padding: 4px 14px;
     background-color: rgba(60, 10, 6, 0.75);
@@ -339,4 +343,62 @@
 /* Les jauges se remplissent par échelle, depuis la gauche. */
 .jauge__plein {
     transform-origin: left center;
+}
+
+/* Les touches rappelées pendant le jeu sont plus petites que dans les menus. */
+.aide .touche, .musette .touche, .recharger .touche {
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    margin: 0 4px;
+    border-width: 1px 1px 3px 1px;
+    border-radius: 4px;
+    background-color: rgba(20, 22, 24, 0.75);
+}
+
+.aide .touche--dessin, .musette .touche--dessin, .recharger .touche--dessin {
+    padding: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.aide .touche__texte, .musette .touche__texte, .recharger .touche__texte {
+    font-size: 15px;
+}
+
+/* La vie n'apparaît que blessé : le reste du temps, l'image suffit. */
+.vie {
+    transition-property: opacity;
+    transition-duration: 0.6s;
+}
+
+.vie--pleine {
+    opacity: 0;
+}
+
+/* Horodatage de la caméra-corps. */
+.camera {
+    position: absolute;
+    right: 48px;
+    top: 38px;
+    align-items: flex-end;
+}
+
+.camera__ligne {
+    flex-direction: row;
+    align-items: center;
+}
+
+.camera__voyant {
+    width: 9px;
+    height: 9px;
+    border-radius: 5px;
+    margin-right: 9px;
+    background-color: rgb(186, 32, 24);
+}
+
+.camera__texte {
+    font-size: 17px;
+    letter-spacing: 1px;
+    color: rgba(214, 212, 206, 0.7);
 }

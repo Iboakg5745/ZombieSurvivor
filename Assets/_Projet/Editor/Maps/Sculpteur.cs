@@ -29,13 +29,27 @@ namespace ZombieSurvivor.Editeur.Maps
         {
             public readonly List<Vector3> Positions = new();
             public readonly List<Vector3> Normales = new();
-            public readonly List<Vector2> Textures = new();
+            public readonly List<Vector4> Textures = new();
+            public readonly List<Vector4> Aretes = new();
+            public readonly List<Color> Couleurs = new();
             public readonly List<int> Triangles = new();
         }
 
         readonly Dictionary<Matiere, Morceau> m_Morceaux = new();
         readonly Random m_Hasard;
         Morceau m_Morceau;
+
+        /// <summary>Loin de toute arête : la surface ne s'use pas.</summary>
+        static readonly Vector4 k_SansArete = new(0f, 0f, 99f, 99f);
+
+        /// <summary>Place du prochain sommet sur sa face, puis demi-tailles de cette face, en mètres.</summary>
+        Vector4 m_Arete = k_SansArete;
+
+        /// <summary>Teinte des prochains sommets. 0,5 : la matière telle quelle.</summary>
+        public Color Teinte = Zone.Neutre;
+
+        /// <summary>Matière des surfaces continues d'une pièce à l'autre.</summary>
+        public Surface Sol = Surface.TerreSeche;
 
         /// <summary>Repère des prochaines formes.</summary>
         public Matrix4x4 Repere = Matrix4x4.identity;
@@ -68,11 +82,13 @@ namespace ZombieSurvivor.Editeur.Maps
             return Matrix4x4.TRS(a, Quaternion.LookRotation(z, Vector3.Cross(z, x)), Vector3.one);
         }
 
-        public int Sommet(Vector3 position, Vector3 normale, Vector2 texture)
+        public int Sommet(Vector3 position, Vector3 normale, Vector3 texture)
         {
             m_Morceau.Positions.Add(Repere.MultiplyPoint3x4(position));
             m_Morceau.Normales.Add(Repere.MultiplyVector(normale).normalized);
             m_Morceau.Textures.Add(texture);
+            m_Morceau.Aretes.Add(m_Arete);
+            m_Morceau.Couleurs.Add(Teinte);
             return Sommets - 1;
         }
 
@@ -99,9 +115,11 @@ namespace ZombieSurvivor.Editeur.Maps
         /// Surface courbe : positions données pour (u, v) entre 0 et 1, normales déduites de la courbure.
         /// </summary>
         /// <param name="sens">Côté visible : 1 si, vu de ce côté, v est à gauche de u ; -1 sinon.</param>
-        public void Surface(int nu, int nv, Func<float, float, Vector3> forme, Func<float, float, Vector2> texture,
+        public void Nappe(int nu, int nv, Func<float, float, Vector3> forme, Func<float, float, Vector3> texture,
             int sens = 1, Matiere matiere = Matiere.Decor)
         {
+            if (matiere == Matiere.Terre)
+                texture = (_, _) => new Vector3(0f, 0f, (int)Sol);
             var avant = m_Morceau;
             m_Morceau = m_Morceaux[matiere];
             var debut = Sommets;
@@ -139,14 +157,14 @@ namespace ZombieSurvivor.Editeur.Maps
         /// sans chanfrein, elle demande moitié moins de triangles.
         /// </summary>
         public void Planche(Matrix4x4 pose, float longueur, float largeur, float epaisseur, int texture = -1,
-            float chanfrein = 0.006f, Rect? matiere = null)
+            float chanfrein = 0.006f, Zone? matiere = null)
         {
             var avant = Repere;
             Repere *= pose;
             var bande = matiere ?? Atlas.Planche(texture < 0 ? Tirer(Atlas.Planches) : texture);
-            var repete = bande.width >= 1f;
-            var u0 = repete ? Entre(0f, 1f) : bande.xMin;
-            var u1 = repete ? u0 + Atlas.Long(longueur) : bande.xMax;
+            var avantTeinte = Teinter(bande);
+            var u0 = bande.Repete ? Entre(0f, 1f) : bande.xMin;
+            var u1 = bande.Repete ? u0 + bande.Long(longueur) : bande.xMax;
             float x = longueur / 2f, y = epaisseur / 2f, z = largeur / 2f, c = Mathf.Min(chanfrein, y * 0.8f);
 
             // Le tour, à partir du dessus. La texture se replie sur les chants : leurs bords restent sombres.
@@ -162,8 +180,12 @@ namespace ZombieSurvivor.Editeur.Maps
             foreach (var t in tour)
             {
                 var v = Mathf.Lerp(bande.yMin, bande.yMax, t.V);
-                Sommet(new Vector3(-x, t.Y, t.Z), t.Normale, new Vector2(u0, v));
-                Sommet(new Vector3(x, t.Y, t.Z), t.Normale, new Vector2(u1, v));
+                var plat = Mathf.Abs(t.Normale.y) > 0.5f;
+                for (var cote = -1; cote <= 1; cote += 2)
+                {
+                    m_Arete = new Vector4(cote * x, plat ? t.Z : t.Y, x, plat ? z : y);
+                    Sommet(new Vector3(cote * x, t.Y, t.Z), t.Normale, bande.Point(cote < 0 ? u0 : u1, v));
+                }
             }
             for (var i = 0; i < 8; i += c > 0f ? 1 : 2)
             {
@@ -171,29 +193,38 @@ namespace ZombieSurvivor.Editeur.Maps
                 Carre(debut + i * 2, debut + j * 2, debut + j * 2 + 1, debut + i * 2 + 1);
             }
 
-            var bout = Atlas.Coupe(Tirer(Atlas.Coupes));
+            // Le bois montre son fil en bout ; les autres matières continuent.
+            var bois = bande.Surface is Surface.Planches or Surface.Plancher or Surface.Rondin;
+            var bout = bois ? Atlas.Coupe(Tirer(Atlas.Coupes)) : bande;
             foreach (var cote in new[] { -1f, 1f })
             {
                 var premier = Sommets;
                 foreach (var t in tour)
-                    Sommet(new Vector3(cote * x, t.Y, t.Z), Vector3.right * cote,
-                        bout.center + new Vector2(t.Z * 0.5f / Mathf.Max(z, y), t.Y * 0.5f / Mathf.Max(z, y)) * bout.size * 0.7f);
+                {
+                    m_Arete = new Vector4(t.Z, t.Y, z, y);
+                    Sommet(new Vector3(cote * x, t.Y, t.Z), Vector3.right * cote, bois
+                        ? bout.Dans(0.5f + t.Z * 0.35f / Mathf.Max(z, y), 0.5f + t.Y * 0.35f / Mathf.Max(z, y))
+                        : bout.Point(u0 + bande.Long(t.Z), bande.yMin + bande.Long(t.Y + y)));
+                }
                 for (var i = 1; i < 7; i++)
                     Triangle(premier, premier + i, premier + i + 1);
             }
+            m_Arete = k_SansArete;
+            Teinte = avantTeinte;
             Repere = avant;
         }
 
         /// <summary>Tronc de a vers b, un peu tordu et bosselé.</summary>
         /// <param name="pointe">Longueur de la pointe taillée au bout b, ou 0 pour un bout scié.</param>
         public void Rondin(Vector3 a, Vector3 b, float rayonA, float rayonB, int cotes = 8, int troncons = 2,
-            float pointe = 0f, float torsion = 0.02f, Rect? matiere = null, bool bouts = true)
+            float pointe = 0f, float torsion = 0.02f, Zone? matiere = null, bool bouts = true)
         {
             var avant = Repere;
             Repere *= LeLong(a, b);
             var longueur = Vector3.Distance(a, b);
             var fut = longueur - pointe;
-            var bande = matiere ?? Atlas.Rondin(Tirer(Atlas.Rondins));
+            var bande = matiere ?? Atlas.Rondin(rayonA, Tirer(4));
+            var avantTeinte = Teinter(bande);
             float u0 = Entre(0f, 1f), phase = Entre(0f, 50f);
             var courbeY = Entre(-torsion, torsion);
             var courbeZ = Entre(-torsion, torsion);
@@ -216,7 +247,7 @@ namespace ZombieSurvivor.Editeur.Maps
                     var angle = i * 2f * Mathf.PI / cotes;
                     // La bande fait le tour du tronc. Elle est périodique : le raccord tombe entre 0 et 1.
                     var v = Mathf.Lerp(bande.yMin, bande.yMax, i / (float)cotes);
-                    Sommet(Point(t, i), new Vector3(0f, Mathf.Sin(angle), Mathf.Cos(angle)), new Vector2(u0 + Atlas.Long(t * fut), v));
+                    Sommet(Point(t, i), new Vector3(0f, Mathf.Sin(angle), Mathf.Cos(angle)), bande.Point(u0 + bande.Long(t * fut), v));
                 }
             }
             for (var j = 0; j < troncons; j++)
@@ -237,9 +268,9 @@ namespace ZombieSurvivor.Editeur.Maps
                     var angle = (i + 0.5f) * 2f * Mathf.PI / cotes;
                     var normale = new Vector3(rayonB / pointe, Mathf.Sin(angle), Mathf.Cos(angle)).normalized;
                     var v = Mathf.Lerp(bois.yMin, bois.yMax, 0.2f + 0.5f * i / cotes);
-                    var p = Sommet(Point(1f, i), normale, new Vector2(u0, v));
-                    var q = Sommet(Point(1f, i + 1), normale, new Vector2(u0, v + bois.height * 0.12f));
-                    Triangle(p, q, Sommet(sommet, normale, new Vector2(u0 + Atlas.Long(pointe), v)));
+                    var p = Sommet(Point(1f, i), normale, bois.Point(u0, v));
+                    var q = Sommet(Point(1f, i + 1), normale, bois.Point(u0, v + bois.height * 0.12f));
+                    Triangle(p, q, Sommet(sommet, normale, bois.Point(u0 + bois.Long(pointe), v)));
                 }
             }
             if (bouts)
@@ -248,6 +279,7 @@ namespace ZombieSurvivor.Editeur.Maps
                 if (pointe <= 0f)
                     Disque(Point, 1f, Vector3.right, cotes);
             }
+            Teinte = avantTeinte;
             Repere = avant;
         }
 
@@ -258,7 +290,7 @@ namespace ZombieSurvivor.Editeur.Maps
             for (var i = 0; i < cotes; i++)
             {
                 var angle = i * 2f * Mathf.PI / cotes;
-                Sommet(point(t, i), normale, bout.center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * bout.size * 0.47f);
+                Sommet(point(t, i), normale, bout.Dans(0.5f + Mathf.Cos(angle) * 0.47f, 0.5f + Mathf.Sin(angle) * 0.47f));
             }
             for (var i = 1; i < cotes - 1; i++)
                 Triangle(premier, premier + i, premier + i + 1);
@@ -301,7 +333,7 @@ namespace ZombieSurvivor.Editeur.Maps
                     var u = retourne ? 0.5f - s * 0.5f : 0.5f + s * 0.5f;
                     // Du dessous vers le dessus par l'avant, puis retour par l'arrière.
                     var v = i <= cotes / 2 ? i / (cotes * 0.5f) : 2f - i / (cotes * 0.5f);
-                    Sommet(Point(s, angle), Vector3.Cross(axe, tour), Dans(vignette, u, v));
+                    Sommet(Point(s, angle), Vector3.Cross(axe, tour), vignette.Dans(u, v));
                 }
             }
             for (var j = 0; j < coupes.Length - 1; j++)
@@ -318,7 +350,7 @@ namespace ZombieSurvivor.Editeur.Maps
                 for (var i = 0; i < cotes; i++)
                 {
                     var p = Point(s, i * 2f * Mathf.PI / cotes);
-                    Sommet(p, Vector3.right * s, Dans(vignette, 0.06f + 0.10f * p.z / profondeur, 0.5f + 0.4f * (p.y / hauteur - 0.5f)));
+                    Sommet(p, Vector3.right * s, vignette.Dans(0.06f + 0.10f * p.z / profondeur, 0.5f + 0.4f * (p.y / hauteur - 0.5f)));
                 }
                 for (var i = 1; i < cotes - 1; i++)
                     Triangle(premier, premier + i, premier + i + 1);
@@ -327,9 +359,10 @@ namespace ZombieSurvivor.Editeur.Maps
         }
 
         /// <summary>Fil, corde ou barre : un tube fin qui suit des points.</summary>
-        public void Tube(IReadOnlyList<Vector3> points, float rayon, int cotes, Rect matiere)
+        public void Tube(IReadOnlyList<Vector3> points, float rayon, int cotes, Zone matiere)
         {
             var debut = Sommets;
+            var avantTeinte = Teinter(matiere);
             var longueur = 0f;
             var haut = Vector3.up;
             for (var i = 0; i < points.Count; i++)
@@ -341,12 +374,12 @@ namespace ZombieSurvivor.Editeur.Maps
                 haut = Vector3.Cross(cote, direction).normalized;
                 if (i > 0)
                     longueur += Vector3.Distance(points[i - 1], points[i]);
-                var u = matiere.width >= 1f ? Atlas.Long(longueur) : Mathf.Lerp(matiere.xMin, matiere.xMax, Mathf.PingPong(longueur * 2f, 1f));
+                var u = matiere.Repete ? matiere.Long(longueur) : Mathf.Lerp(matiere.xMin, matiere.xMax, Mathf.PingPong(longueur * 2f, 1f));
                 for (var j = 0; j <= cotes; j++)
                 {
                     var angle = j * 2f * Mathf.PI / cotes;
                     var normale = Mathf.Cos(angle) * cote + Mathf.Sin(angle) * haut;
-                    Sommet(points[i] + normale * rayon, normale, new Vector2(u, Mathf.Lerp(matiere.yMin, matiere.yMax, j / (float)cotes)));
+                    Sommet(points[i] + normale * rayon, normale, matiere.Point(u, Mathf.Lerp(matiere.yMin, matiere.yMax, j / (float)cotes)));
                 }
             }
             for (var i = 0; i < points.Count - 1; i++)
@@ -357,15 +390,20 @@ namespace ZombieSurvivor.Editeur.Maps
                     Carre(p, p + cotes + 1, p + cotes + 2, p + 1);
                 }
             }
+            Teinte = avantTeinte;
         }
 
         /// <summary>
         /// Objet rond autour de Y, selon un profil (rayon, hauteur) de bas en haut. Chaque côté reçoit toute la vignette,
         /// ou une douelle si la matière est une planche.
         /// </summary>
-        public void Tour(Vector2[] profil, int cotes, Func<int, Rect> matiere, bool lisse = true)
+        public void Tour(Vector2[] profil, int cotes, Func<int, Zone> matiere, bool lisse = true)
         {
             var hauteur = 0f;
+            var large = 0f;
+            foreach (var point in profil)
+                large = Mathf.Max(large, point.x);
+            var tours = Mathf.Max(1, Mathf.RoundToInt(matiere(0).Long(2f * Mathf.PI * large)));
             for (var j = 0; j < profil.Length - 1; j++)
             {
                 var pente = profil[j + 1] - profil[j];
@@ -373,10 +411,14 @@ namespace ZombieSurvivor.Editeur.Maps
                 for (var i = 0; i < cotes; i++)
                 {
                     var bande = matiere(i);
+                    var avantTeinte = Teinter(bande);
                     float a = i * 2f * Mathf.PI / cotes, b = (i + 1) * 2f * Mathf.PI / cotes, m = (a + b) / 2f;
-                    Vector2 Coin(float cote, float h) => bande.width >= 1f
-                        ? new Vector2(i * 0.37f + Atlas.Long(h), Mathf.Lerp(bande.yMin, bande.yMax, cote))
-                        : Dans(bande, cote, h > hauteur ? 1f : 0f);
+                    // Une planche fait une douelle ; les autres matières s'enroulent sans couture.
+                    Vector3 Coin(float cote, float h) => bande.Surface == Surface.Planches
+                        ? bande.Point(i * 0.37f + bande.Long(h), Mathf.Lerp(bande.yMin, bande.yMax, cote))
+                        : bande.Repete
+                            ? bande.Point((i + cote) / cotes * tours, bande.yMin + bande.Long(h))
+                            : bande.Dans(cote, h > hauteur ? 1f : 0f);
                     Vector3 Normale(float angle)
                     {
                         var x = lisse ? angle : m;
@@ -387,13 +429,22 @@ namespace ZombieSurvivor.Editeur.Maps
                         Sommet(Place(a, profil[j + 1]), Normale(a), Coin(0f, suivante)),
                         Sommet(Place(b, profil[j + 1]), Normale(b), Coin(1f, suivante)),
                         Sommet(Place(b, profil[j]), Normale(b), Coin(1f, hauteur)));
+                    Teinte = avantTeinte;
                 }
                 hauteur = suivante;
             }
         }
 
-        public static Vector2 Dans(Rect zone, float u, float v) =>
-            new(Mathf.LerpUnclamped(zone.xMin, zone.xMax, u), Mathf.LerpUnclamped(zone.yMin, zone.yMax, v));
+        /// <summary>Prend la teinte d'une matière et rend la précédente.</summary>
+        Color Teinter(Zone zone)
+        {
+            var avant = Teinte;
+            if (zone.Teinte != Zone.Neutre)
+                Teinte = zone.Teinte;
+            return avant;
+        }
+
+        public static Vector3 Dans(Zone zone, float u, float v) => zone.Dans(u, v);
 
         /// <summary>Bruit doux entre 0 et 1, le même sur toutes les machines.</summary>
         public static float Bruit(float x, float y, float z)
@@ -421,7 +472,8 @@ namespace ZombieSurvivor.Editeur.Maps
         }
 
         /// <summary>Un sous-maillage par matière présente.</summary>
-        public Mesh Terminer(string nom, out List<Matiere> matieres)
+        /// <param name="pose">Posée au sol : son pied est sali par la terre et assombri par le sol.</param>
+        public Mesh Terminer(string nom, bool pose, out List<Matiere> matieres)
         {
             matieres = new List<Matiere>();
             var morceaux = new List<CombineInstance>();
@@ -432,7 +484,15 @@ namespace ZombieSurvivor.Editeur.Maps
                 var partie = new Mesh();
                 partie.SetVertices(morceau.Positions);
                 partie.SetNormals(morceau.Normales);
+                for (var i = 0; pose && i < morceau.Textures.Count; i++)
+                {
+                    var texture = morceau.Textures[i];
+                    texture.w = Mathf.Clamp01(1f - morceau.Positions[i].y / 0.7f);
+                    morceau.Textures[i] = texture;
+                }
                 partie.SetUVs(0, morceau.Textures);
+                partie.SetUVs(1, morceau.Aretes);
+                partie.SetColors(morceau.Couleurs);
                 partie.SetTriangles(morceau.Triangles, 0);
                 // Comme la fusion du décor le refera dans une map : la pièce seule montre déjà le bon aspect.
                 if (matiere == Matiere.Terre)
@@ -447,6 +507,7 @@ namespace ZombieSurvivor.Editeur.Maps
             maillage.CombineMeshes(morceaux.ToArray(), false, false);
             foreach (var morceau in morceaux)
                 Object.DestroyImmediate(morceau.mesh);
+            OmbrePropre.Peindre(maillage, pose);
             return maillage;
         }
     }

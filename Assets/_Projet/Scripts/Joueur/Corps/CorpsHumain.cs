@@ -53,6 +53,7 @@ namespace ZombieSurvivor.Joueur
         BrasJoueur m_BrasGauche;
         BrasJoueur m_BrasDroit;
         JambesJoueur m_Jambes;
+        LampeTorse m_Lampe;
 
         bool m_Soi;
         bool m_Connu;
@@ -97,6 +98,12 @@ namespace ZombieSurvivor.Joueur
             // Sa propre tête n'est jamais dessinée devant la caméra, mais elle porte toujours son ombre.
             m_RenduTete.shadowCastingMode = soi ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
             m_RenduCorps.forceMeshLod = (short)(soi ? 0 : -1); // vu de tout près
+            if (m_Lampe == null)
+            {
+                m_Lampe = new GameObject("Lampe de poitrine").AddComponent<LampeTorse>();
+                m_Lampe.transform.SetParent(transform, false);
+                m_Lampe.Preparer(soi);
+            }
             Oublier();
             m_Debout = 0f;
         }
@@ -116,6 +123,8 @@ namespace ZombieSurvivor.Joueur
         {
             Initialiser();
             dt = dt > 0f ? Mathf.Min(dt, 0.1f) : 0f;
+            if (m_Lampe != null)
+                m_Lampe.Montrer(pose, dt);
 
             var pieds = MembreHumain.Valide(pose.Pieds, m_Pieds, 1e5f);
             var tete = MembreHumain.Valide(pose.Tete, new Vector3(0f, 1.65f, 0f), 6f);

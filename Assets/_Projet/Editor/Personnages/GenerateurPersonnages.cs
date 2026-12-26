@@ -95,6 +95,9 @@ namespace ZombieSurvivor.Editeur.Personnages
         static Material Materiau(SessionGeneration session, string chemin, string couleur) =>
             session.Materiau(chemin, Color.white, 0f, m =>
             {
+                m.SetFloat("_Metallic", couleur == ImportPersonnages.Zombie ? 1f : 0f); // peau morte ou vivante
+                m.SetTexture("_Surfaces", Maps.GenerateurPieces.Tableau("Surfaces_Couleur", true));
+                m.SetTexture("_Reliefs", Maps.GenerateurPieces.Tableau("Surfaces_Relief", false));
                 m.SetTexture("_BaseMap", SessionGeneration.Charger<Texture2D>(couleur));
                 m.SetTexture("_BumpMap", SessionGeneration.Charger<Texture2D>(ImportPersonnages.Normales));
                 m.SetTexture("_MasquePersonnage", SessionGeneration.Charger<Texture2D>(ImportPersonnages.Masque));

@@ -1,0 +1,45 @@
+// Bancs de brume : bruit qui se répète dans les trois directions, déplacé et tordu par le vent.
+#pragma kernel Calculer
+#pragma only_renderers d3d11 vulkan metal
+
+RWTexture3D<float> _Brume;
+float4 _Derive; // déplacement, puis temps de la turbulence
+int _Cote;
+
+float3 Hasard(int3 p, int periode)
+{
+    uint3 q = (uint3)((p % periode + periode) % periode);
+    uint n = q.x * 1597334677u ^ q.y * 3812015801u ^ q.z * 2798796415u;
+    n = (n ^ (n >> 15)) * 2246822519u;
+    uint3 h = uint3(n, n * 3266489917u, n * 668265263u);
+    h ^= h >> 13;
+    return (h & 0xffff) / 32767.5 - 1.0;
+}
+
+// Bruit de gradient, de période entière.
+float Bruit(float3 p, int periode)
+{
+    int3 i = (int3)floor(p);
+    float3 f = p - i;
+    float3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+    float v[8];
+    for (int k = 0; k < 8; k++)
+    {
+        int3 c = int3(k & 1, (k >> 1) & 1, k >> 2);
+        v[k] = dot(Hasard(i + c, periode), f - c);
+    }
+    float4 x = lerp(float4(v[0], v[2], v[4], v[6]), float4(v[1], v[3], v[5], v[7]), u.x);
+    float2 y = lerp(x.xz, x.yw, u.y);
+    return lerp(y.x, y.y, u.z);
+}
+
+[numthreads(4, 4, 4)]
+void Calculer(uint3 id : SV_DispatchThreadID)
+{
+    float3 p = (id + 0.5) / _Cote;
+    float t = _Derive.w;
+    float3 tourbillon = float3(Bruit(p * 3.0 + t * 0.31, 3), Bruit(p * 3.0 + 1.7 - t * 0.23, 3), Bruit(p * 3.0 + 4.1 + t * 0.19, 3));
+    float3 q = p + _Derive.xyz + tourbillon * 0.055;
+    float n = Bruit(q * 3.0, 3) + 0.5 * Bruit(q * 6.0 - _Derive.xyz * 3.0, 6) + 0.28 * Bruit(q * 12.0 + _Derive.zxy * 6.0, 12);
+    _Brume[id] = max(0.12, 1.0 + n * 1.55);
+}

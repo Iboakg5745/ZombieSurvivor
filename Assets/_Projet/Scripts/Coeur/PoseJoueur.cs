@@ -14,7 +14,10 @@ namespace ZombieSurvivor.Coeur
         Vise = 16,
 
         /// <summary>L'arme principale est dans la main gauche.</summary>
-        Gaucher = 32
+        Gaucher = 32,
+
+        /// <summary>Lampe de poitrine allumée.</summary>
+        Lampe = 64
     }
 
     /// <summary>

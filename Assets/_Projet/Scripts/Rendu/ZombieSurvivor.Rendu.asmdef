@@ -1,0 +1,11 @@
+{
+    "name": "ZombieSurvivor.Rendu",
+    "rootNamespace": "ZombieSurvivor.Rendu",
+    "references": [
+        "ZombieSurvivor.Coeur",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [],
+    "autoReferenced": true
+}

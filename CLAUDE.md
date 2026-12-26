@@ -30,6 +30,7 @@ Code dans `Assets/_Projet`, un assembly par domaine, dépendances vers le bas un
 | Assembly | Rôle |
 |---|---|
 | `ZombieSurvivor.Coeur` | arguments, identité, options, tampons de messages, pose d'un joueur, volumes de touche |
+| `ZombieSurvivor.Rendu` | niveaux de qualité appliqués à URP, caméra-corps, brouillard, exposition |
 | `ZombieSurvivor.VR` | démarrage et arrêt d'OpenXR |
 | `ZombieSurvivor.Armes` | données et mécanique des armes, effets, sons |
 | `ZombieSurvivor.Maps` | fichier de map, catalogue de pièces, chargement, NavMesh, validateur |

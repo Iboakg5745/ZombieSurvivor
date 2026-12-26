@@ -83,7 +83,7 @@ namespace ZombieSurvivor.Editeur.Maps
 
         // ---------------------------------------------------------------- Sols
 
-        static void SolTerre(Sculpteur s) => s.Surface(8, 8, (u, v) =>
+        static void SolTerre(Sculpteur s) => s.Nappe(8, 8, (u, v) =>
         {
             // Relief nul au bord : les dalles se raccordent, quelle que soit leur rotation.
             var bord = Mathf.Clamp01(Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v)) * 5f);
@@ -109,9 +109,9 @@ namespace ZombieSurvivor.Editeur.Maps
         static void Rampe(Sculpteur s)
         {
             float Haut(float v) => v + (Bruit(v * 6f, 1f, 7f) - 0.5f) * 0.03f * Mathf.Sin(v * Mathf.PI);
-            s.Surface(4, 8, (u, v) => new Vector3((u - 0.5f) * 2f, Haut(v), (v - 0.5f) * 2f), (u, v) => new Vector2(u, v), 1, Matiere.Terre);
+            s.Nappe(4, 8, (u, v) => new Vector3((u - 0.5f) * 2f, Haut(v), (v - 0.5f) * 2f), (u, v) => new Vector2(u, v), 1, Matiere.Terre);
             foreach (var cote in new[] { -1f, 1f })
-                s.Surface(1, 8, (u, v) => new Vector3(cote, Mathf.Lerp(-0.05f, Haut(v), u), (v - 0.5f) * 2f),
+                s.Nappe(1, 8, (u, v) => new Vector3(cote, Mathf.Lerp(-0.05f, Haut(v), u), (v - 0.5f) * 2f),
                     (u, v) => new Vector2(u, v), cote > 0f ? -1 : 1, Matiere.Terre);
             // Un rondin en travers à chaque pas retient la terre.
             for (var i = 0; i < 4; i++)
@@ -141,7 +141,7 @@ namespace ZombieSurvivor.Editeur.Maps
         /// <param name="demiLargeur">Distance entre l'axe du mur et sa face.</param>
         /// <param name="cote">1 : devant, vers +Z. -1 : derrière.</param>
         static void Pied(Sculpteur s, float demiLargeur, float cote) =>
-            s.Surface(6, 2, (u, v) => PointPied(u, v, demiLargeur, cote), (u, v) => new Vector2(u, v), cote > 0f ? 1 : -1, Matiere.Terre);
+            s.Nappe(6, 2, (u, v) => PointPied(u, v, demiLargeur, cote), (u, v) => new Vector2(u, v), cote > 0f ? 1 : -1, Matiere.Terre);
 
         static Vector3 PointPied(float u, float v, float demiLargeur, float cote)
         {
@@ -197,8 +197,8 @@ namespace ZombieSurvivor.Editeur.Maps
             // Tôle ondulée au-dessus, tenue par deux poteaux et une planche.
             const int ondes = 15;
             foreach (var cote in new[] { 1, -1 })
-                s.Surface(ondes * 4, 1, (u, v) => new Vector3((u - 0.5f) * 2f, Mathf.Lerp(1.38f, 2.94f, v), Mathf.Sin(u * ondes * 2f * Mathf.PI) * 0.019f),
-                    (u, v) => Dans(Atlas.Metal, Atlas.Long(v * 1.55f) + 0.1f, u), -cote);
+                s.Nappe(ondes * 4, 1, (u, v) => new Vector3((u - 0.5f) * 2f, Mathf.Lerp(1.38f, 2.94f, v), Mathf.Sin(u * ondes * 2f * Mathf.PI) * 0.019f),
+                    (u, v) => Dans(Atlas.Metal, Atlas.Metal.Long(v * 1.55f) + 0.1f, u), -cote);
             foreach (var cote in new[] { 1f, -1f })
             {
                 s.Planche(Pose(0f, 2.72f, cote * 0.045f, 90f, 0f, 0.6f), 2f, 0.12f, 0.035f, 1);
@@ -246,7 +246,7 @@ namespace ZombieSurvivor.Editeur.Maps
 
         static void Talus(Sculpteur s)
         {
-            s.Surface(8, 6, (u, v) =>
+            s.Nappe(8, 6, (u, v) =>
             {
                 var x = (u - 0.5f) * 2f;
                 var y = Mathf.Lerp(k_BasTalus, k_HautTalus, v);
@@ -270,7 +270,7 @@ namespace ZombieSurvivor.Editeur.Maps
                 for (var j = 0; j < rangs; j++)
                 {
                     var y0 = -0.02f + j * 0.25f;
-                    s.Surface(2, 1, (u, v) => new Vector3(x0 + u * 0.5f, y0 + v * 0.25f,
+                    s.Nappe(2, 1, (u, v) => new Vector3(x0 + u * 0.5f, y0 + v * 0.25f,
                         z - recul * (y0 + v * 0.25f) / 1.25f - 0.03f * Mathf.Sin(u * Mathf.PI)), (u, v) => Dans(Atlas.Osier, u, v), -1);
                 }
                 s.Rondin(new Vector3(x0, -0.1f, z + 0.015f), new Vector3(x0 + s.Entre(-0.03f, 0.03f), piquets + s.Entre(0f, 0.18f), z - 0.035f),
@@ -284,7 +284,7 @@ namespace ZombieSurvivor.Editeur.Maps
             Pied(s, 0.19f, 1f);
         }
 
-        static void Remblai(Sculpteur s) => s.Surface(6, 6, (u, v) =>
+        static void Remblai(Sculpteur s) => s.Nappe(6, 6, (u, v) =>
         {
             // Le bord reste plat, pour se raccorder aux remblais voisins.
             var bord = Mathf.Clamp01(Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v)) * 4f);
@@ -323,7 +323,7 @@ namespace ZombieSurvivor.Editeur.Maps
             Vector3 Autour(float u, float rayon, float y) =>
                 new(Mathf.Cos(u * 2f * Mathf.PI) * rayon, y, Mathf.Sin(u * 2f * Mathf.PI) * rayon);
 
-            s.Surface(cotes, 6, (u, v) =>
+            s.Nappe(cotes, 6, (u, v) =>
             {
                 var y = Mathf.Lerp(k_BasTalus, k_HautTalus, v);
                 return Autour(u, FaceTalus(1f, y), y);
@@ -332,10 +332,10 @@ namespace ZombieSurvivor.Editeur.Maps
             {
                 var y0 = -0.02f + j * 0.25f;
                 for (var i = 0; i < cotes / 2; i++)
-                    s.Surface(2, 1, (u, v) => Autour((i + u) * 2f / cotes, k_FaceTresse - k_ReculTresse * (y0 + v * 0.25f) / 1.25f, y0 + v * 0.25f),
+                    s.Nappe(2, 1, (u, v) => Autour((i + u) * 2f / cotes, k_FaceTresse - k_ReculTresse * (y0 + v * 0.25f) / 1.25f, y0 + v * 0.25f),
                         (u, v) => Dans(Atlas.Osier, u, v), 1);
             }
-            s.Surface(cotes, 2, (u, v) =>
+            s.Nappe(cotes, 2, (u, v) =>
             {
                 var pied = PointPied(0f, v, 0.44f, 1f);
                 return Autour(u, pied.z, pied.y);
@@ -402,7 +402,7 @@ namespace ZombieSurvivor.Editeur.Maps
                 s.Rondin(new Vector3(Mathf.Cos(angle) * 0.365f, 0f, Mathf.Sin(angle) * 0.365f),
                     new Vector3(Mathf.Cos(angle) * 0.36f, s.Entre(1.08f, 1.18f), Mathf.Sin(angle) * 0.36f), 0.018f, 0.015f, 5, 1);
             }
-            s.Surface(10, 3, (u, v) =>
+            s.Nappe(10, 3, (u, v) =>
             {
                 var angle = u * 2f * Mathf.PI;
                 return new Vector3(Mathf.Cos(angle) * v * 0.35f, 1.14f - 0.15f * v * v + (Bruit(Mathf.Cos(angle) * v * 3f, 2f, Mathf.Sin(angle) * v * 3f) - 0.5f) * 0.05f,
@@ -435,7 +435,7 @@ namespace ZombieSurvivor.Editeur.Maps
                 foreach (var cote in new[] { 1f, -1f })
                 {
                     var pli = s.Entre(0f, 60f);
-                    s.Surface(3, 7, (u, v) =>
+                    s.Nappe(3, 7, (u, v) =>
                     {
                         var p = Profil(v);
                         var z = z0 + u * longueur / laizes;
@@ -443,7 +443,7 @@ namespace ZombieSurvivor.Editeur.Maps
                                     + 0.05f * Mathf.Sin((z / longueur + 0.5f) * Mathf.PI) * (1f - v)
                                     + 0.03f * (Bruit(z * 2.2f + pli, v * 4f, pli) - 0.5f) * Mathf.Sin(u * Mathf.PI);
                         return new Vector3(cote * (p.x - creux * 0.4f), p.y - creux, z);
-                    }, (u, v) => Dans(Atlas.Toile, i * 0.17f + (cote > 0f ? 0f : 0.45f) + Atlas.Long(v * 3.1f), u), cote > 0f ? -1 : 1);
+                    }, (u, v) => Dans(Atlas.Toile, i * 0.17f + (cote > 0f ? 0f : 0.45f) + Atlas.Toile.Long(v * 3.1f), u), cote > 0f ? -1 : 1);
                 }
             }
 
@@ -455,13 +455,13 @@ namespace ZombieSurvivor.Editeur.Maps
                     for (var i = 0; i < 2; i++)
                     {
                         float a = i / 2f, b = (i + 1) / 2f;
-                        s.Surface(2, 4, (u, v) =>
+                        s.Nappe(2, 4, (u, v) =>
                         {
                             var x = Mathf.Lerp(a, b, u) * (demi + 0.03f);
                             var haut = x < demi ? Mathf.Lerp(faite, egout, x / demi) - 0.10f * Mathf.Sin(x / demi * Mathf.PI) : egout;
                             var z = longueur / 2f + (cote > 0f ? 0.012f : 0f) + 0.10f * Mathf.Sin(v * Mathf.PI) * (0.35f + 0.65f * (1f - x / demi)) * 0.5f;
                             return new Vector3(cote * x, Mathf.Lerp(haut, -0.02f, v), bout * z);
-                        }, (u, v) => Dans(Atlas.Toile, 0.31f * i + 0.2f * cote + Atlas.Long(v * 2.4f), u), (int)(cote * bout));
+                        }, (u, v) => Dans(Atlas.Toile, 0.31f * i + 0.2f * cote + Atlas.Toile.Long(v * 2.4f), u), (int)(cote * bout));
                     }
                 }
                 s.Rondin(new Vector3(0.03f, 2.35f, bout * 2.47f), new Vector3(0.03f, 2.68f, bout * 2.47f), 0.028f, 0.024f, 6, 1);
@@ -480,7 +480,7 @@ namespace ZombieSurvivor.Editeur.Maps
             for (var i = 0; i < pans; i++)
             {
                 var pli = s.Entre(0f, 60f);
-                s.Surface(2, 6, (u, v) =>
+                s.Nappe(2, 6, (u, v) =>
                 {
                     var angle = (i + u) * 2f * Mathf.PI / pans;
                     float rayon, y;
@@ -499,7 +499,7 @@ namespace ZombieSurvivor.Editeur.Maps
                     // La toile est tendue sur les coutures et creusée entre elles.
                     rayon *= 1f - 0.035f * Mathf.Sin(u * Mathf.PI) - 0.02f * (Bruit(u * 2f + pli, v * 5f, pli) - 0.5f) * Mathf.Sin(u * Mathf.PI);
                     return new Vector3(Mathf.Cos(angle) * rayon, y, Mathf.Sin(angle) * rayon);
-                }, (u, v) => Dans(Atlas.Toile, i * 0.29f + Atlas.Long(v * 3.6f), u), -1);
+                }, (u, v) => Dans(Atlas.Toile, i * 0.29f + Atlas.Toile.Long(v * 3.6f), u), -1);
 
                 var a = (i + 0.02f) * 2f * Mathf.PI / pans;
                 Hauban(s, new Vector3(Mathf.Cos(a) * 1.90f, 0.64f, Mathf.Sin(a) * 1.90f), new Vector3(Mathf.Cos(a) * 2.32f, 0.03f, Mathf.Sin(a) * 2.32f));
@@ -508,9 +508,9 @@ namespace ZombieSurvivor.Editeur.Maps
             s.Rondin(new Vector3(0f, 3.0f, 0f), new Vector3(0f, 3.28f, 0f), 0.03f, 0.024f, 6, 1);
 
             // Entrée fermée : un rabat plus sombre, lacé.
-            s.Surface(2, 4, (u, v) => new Vector3((u - 0.5f) * Mathf.Lerp(0.34f, 0.82f, v), Mathf.Lerp(1.85f, 0.02f, v),
+            s.Nappe(2, 4, (u, v) => new Vector3((u - 0.5f) * Mathf.Lerp(0.34f, 0.82f, v), Mathf.Lerp(1.85f, 0.02f, v),
                     Mathf.Lerp(1.13f, 2.06f, Mathf.Pow(v, 0.9f)) + 0.03f * Mathf.Sin(u * Mathf.PI)),
-                (u, v) => Dans(Atlas.Toile, 0.62f + Atlas.Long(v * 2f), 0.12f + 0.76f * u));
+                (u, v) => Dans(Atlas.Toile, 0.62f + Atlas.Toile.Long(v * 2f), 0.12f + 0.76f * u));
         }
 
         static void Hauban(Sculpteur s, Vector3 attache, Vector3 piquet)
@@ -555,7 +555,7 @@ namespace ZombieSurvivor.Editeur.Maps
                 }
             }
             s.Repere = Matrix4x4.identity;
-            s.Surface(8, 8, (u, v) => new Vector3((u - 0.5f) * 3.5f, 2.80f + 0.42f * Mathf.Sin(u * Mathf.PI) * Mathf.Sin(v * Mathf.PI)
+            s.Nappe(8, 8, (u, v) => new Vector3((u - 0.5f) * 3.5f, 2.80f + 0.42f * Mathf.Sin(u * Mathf.PI) * Mathf.Sin(v * Mathf.PI)
                     + (Bruit(u * 5f, 8f, v * 5f) - 0.5f) * 0.12f, (v - 0.5f) * 3.5f), (u, v) => new Vector2(u, v), 1, Matiere.Terre);
         }
 
@@ -573,11 +573,11 @@ namespace ZombieSurvivor.Editeur.Maps
                 for (var i = 0; i < planches; i++)
                 {
                     var bande = Atlas.Planche(bois + (s.Tirer(4) == 0 ? 3 : 0));
-                    float u0 = s.Entre(0f, 1f), u1 = u0 + Atlas.Long(long_.magnitude);
+                    float u0 = s.Entre(0f, 1f), u1 = u0 + bande.Long(long_.magnitude);
                     var a = coin + court * (i / (float)planches);
                     var b = coin + court * ((i + 1f) / planches);
-                    s.Carre(s.Sommet(a, normale, new Vector2(u0, bande.yMin)), s.Sommet(b, normale, new Vector2(u0, bande.yMax)),
-                        s.Sommet(b + long_, normale, new Vector2(u1, bande.yMax)), s.Sommet(a + long_, normale, new Vector2(u1, bande.yMin)));
+                    s.Carre(s.Sommet(a, normale, bande.Point(u0, bande.yMin)), s.Sommet(b, normale, bande.Point(u0, bande.yMax)),
+                        s.Sommet(b + long_, normale, bande.Point(u1, bande.yMax)), s.Sommet(a + long_, normale, bande.Point(u1, bande.yMin)));
                 }
             }
             var dx = Vector3.right * largeur;
@@ -728,7 +728,7 @@ namespace ZombieSurvivor.Editeur.Maps
                     float v0 = i / (float)bordages, v1 = (i + 1f) / bordages;
                     var bande = Atlas.Planche(new[] { 1, 3, 4, 0, 1 }[i]);
                     var debut = s.Entre(0f, 1f);
-                    s.Surface(14, 1, (u, v) =>
+                    s.Nappe(14, 1, (u, v) =>
                     {
                         // Chaque bordage recouvre un peu le suivant.
                         var p = Coque(u, Mathf.Lerp(v0, v1, v), cote);
@@ -767,7 +767,7 @@ namespace ZombieSurvivor.Editeur.Maps
             var avant = s.Repere;
             s.Repere *= pose;
             s.Tour(new[] { new Vector2(0.001f, 0f), new Vector2(0.075f, 0f), new Vector2(0.078f, 0.045f), new Vector2(0.045f, 0.062f) }, 10, _ => Atlas.Metal);
-            s.Surface(10, 3, (u, v) =>
+            s.Nappe(10, 3, (u, v) =>
             {
                 var angle = u * 2f * Mathf.PI;
                 var r = 0.036f + 0.021f * Mathf.Sin(Mathf.Pow(v, 0.8f) * Mathf.PI);
@@ -802,14 +802,14 @@ namespace ZombieSurvivor.Editeur.Maps
                 s.Tube(new[] { new Vector3(Mathf.Cos(angle) * 0.20f, 0.46f, Mathf.Sin(angle) * 0.20f), new Vector3(Mathf.Cos(angle) * 0.32f, -0.02f, Mathf.Sin(angle) * 0.32f) },
                     0.016f, 5, Atlas.Metal);
             }
-            s.Surface(10, 4, (u, v) =>
+            s.Nappe(10, 4, (u, v) =>
             {
                 var angle = u * 2f * Mathf.PI;
                 var r = Mathf.Lerp(0.04f, 0.245f, v);
                 var bosse = Bruit(Mathf.Cos(angle) * r * 14f, 3f, Mathf.Sin(angle) * r * 14f);
                 return new Vector3(Mathf.Cos(angle) * r, Mathf.Lerp(0.66f, 0.44f, v * v) + 0.07f * bosse, Mathf.Sin(angle) * r);
             }, (u, v) => Dans(Atlas.Braises, u * 2f, v), -1, Matiere.Lueur);
-            s.Surface(10, 2, (u, v) =>
+            s.Nappe(10, 2, (u, v) =>
             {
                 var angle = u * 2f * Mathf.PI;
                 var r = Mathf.Lerp(0.235f, 0.17f, v);
@@ -904,7 +904,7 @@ namespace ZombieSurvivor.Editeur.Maps
         }
 
         /// <summary>Crête longue de 40 m, à poser loin derrière les murs : une silhouette dans la brume.</summary>
-        static void Colline(Sculpteur s) => s.Surface(28, 5, (u, v) =>
+        static void Colline(Sculpteur s) => s.Nappe(28, 5, (u, v) =>
         {
             var x = (u - 0.5f) * 40f;
             var bord = Mathf.Sin(u * Mathf.PI);

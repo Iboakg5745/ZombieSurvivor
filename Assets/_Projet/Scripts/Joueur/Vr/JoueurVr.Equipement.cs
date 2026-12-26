@@ -7,6 +7,11 @@ namespace ZombieSurvivor.Joueur
     // Grenade et équipement pris sur soi puis lancés d'un vrai geste, gestes à maintenir, repères.
     public sealed partial class JoueurVr
     {
+        /// <summary>Durée d'appui sur le joystick qui agit sur la lampe au lieu de poser un repère.</summary>
+        const float k_AppuiLampe = 0.45f;
+
+        float m_AppuiClic = -1f;
+
         /// <summary>Un bras dans une pièce va moins vite qu'un vrai lancer : la grenade part un peu plus fort que la main.</summary>
         const float k_ForceLancer = 1.6f;
         const float k_PeriodeTic = 0.15f;
@@ -78,11 +83,29 @@ namespace ZombieSurvivor.Joueur
                 m_MainMaintien = null;
         }
 
-        /// <summary>Clic du joystick de la main d'arme : montre aux autres ce que vise l'arme, ou ce que le joueur regarde.</summary>
+        /// <summary>Clic du joystick de la main d'arme : bref, il pose un repère ; tenu, il allume ou éteint la lampe.</summary>
+        void Cliquer(float dt)
+        {
+            if (MainArme.DebutClic)
+                m_AppuiClic = 0f;
+            else if (m_AppuiClic < 0f)
+                return;
+            else if (!MainArme.ClicTenu)
+            {
+                m_AppuiClic = -1f;
+                Marquer();
+            }
+            else if ((m_AppuiClic += dt) > k_AppuiLampe)
+            {
+                m_AppuiClic = -1f;
+                BasculerLampe();
+                Vibrations.Vibrer(MainArme.Gauche, 0.5f, 0.05f);
+            }
+        }
+
+        /// <summary>Montre aux autres ce que vise l'arme, ou ce que le joueur regarde.</summary>
         void Marquer()
         {
-            if (!MainArme.DebutClic)
-                return;
             if (m_Tenue.Poignee != null)
                 Actions.Marquer(Canon(m_Tenue.Vue.Modele.bouche.position), m_Tenue.Vue.Modele.bouche.forward);
             else

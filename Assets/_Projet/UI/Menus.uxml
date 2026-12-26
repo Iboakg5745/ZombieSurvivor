@@ -6,7 +6,6 @@
         <ui:VisualElement name="ecranPrincipal" class="ecran cache">
             <ui:VisualElement class="colonne">
                 <ui:Label text="ZOMBIE SURVIVOR" class="marque gras" />
-                <ui:Label text="Çanakkale, 1915" class="sous-titre" />
                 <ui:Label name="message" class="message cache" />
                 <ui:Button name="boutonSeul" text="Jouer seul" class="bouton bouton--fort" />
                 <ui:Button name="boutonCreer" text="Créer une partie multijoueur" class="bouton" />

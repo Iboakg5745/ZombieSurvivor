@@ -16,6 +16,9 @@ namespace ZombieSurvivor.Maps
     public static class BibliothequeMaps
     {
         public const string MapParDefaut = "camp-de-la-plage";
+
+        /// <summary>Petite map complète, qui sert aux essais.</summary>
+        public const string MapDeTest = "camp-de-la-plage";
         public const string Extension = ".json";
         public const int OctetsMaximum = 4 * 1024 * 1024;
         public const int LongueurId = 64;

@@ -271,7 +271,7 @@ namespace ZombieSurvivor.Tests.PlayMode
         {
             Cliquer("boutonOptions");
             yield return null;
-            m_Menus.Options.Choisir(1);
+            m_Menus.Options.Choisir(2);
             yield return null;
 
             yield return ChangerTouche(Commandes.NomRecharger, Key.K);

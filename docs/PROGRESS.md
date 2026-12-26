@@ -1,6 +1,7 @@
 # Avancement
 
-Mis à jour le 2026-12-26. **Phases 1 à 4 jouables. Tests de l'utilisateur à faire.**
+Mis à jour le 2026-12-26. **Phases 1 à 4 jouables. Refonte de l'image et du son en cours (ambiance « caméra-corps »).
+Tests de l'utilisateur à faire.**
 
 ## Fait
 - **Parties** : jouer seul, créer une partie, ouvrir aux amis une partie solo, rejoindre par IP ou nom de domaine,
@@ -21,6 +22,22 @@ Mis à jour le 2026-12-26. **Phases 1 à 4 jouables. Tests de l'utilisateur à f
 - **Contenu** : map de test « Le camp de la plage », un zombie, FN Browning M1903, Mauser M1903, couteau, effets, 98 sons.
 - **Menus et affichage en jeu** : création, connexion, options, pause, scores, fin de partie, noms des amis. En VR : menus sur un
   panneau fixe avec un pointeur par main et un clavier affiché, montre sur le dos de la main, aide et annonces dans le monde.
+
+## Refonte de l'image et du son (26/12, en cours)
+Fait :
+- **Matières** : 32 surfaces réalistes (relief, rugosité, creux) sur tout le décor ; arêtes usées, boue au pied des murs, pluie qui
+  mouille, relief dans la terre. Zombies à la peau translucide et grise, uniformes pourris.
+- **Lumière** : lumière indirecte calculée au chargement (ciel et lampes), brouillard volumétrique, ombres douces, occlusion, reflets,
+  bloom, tons ACES, exposition automatique, ciel nuageux avec la lune, salves d'artillerie qui éclairent l'horizon.
+- **Caméra-corps** (écran plat seulement) : objectif large, grain, souffle, pas, chocs, retard en tournant, date incrustée. Réglable
+  jusqu'à zéro. L'arme et le viseur restent sur la vraie direction du tir.
+- **Lampe de tranchée** pour chaque joueur, vue par les autres : touche F, croix droite, ou clic long du joystick en VR.
+- **Options, onglet « Image »** : 4 niveaux, choix selon le PC, réglage sûr, tous les réglages séparés, écran et casque à part.
+- **Affichage en jeu** plus petit et désaturé ; la vie n'apparaît que blessé.
+- **Sons** : tirs, explosions, zombies, pas, ambiance et rounds refaits à partir de vrais enregistrements ; musique en trois couches
+  qui suit le danger, canons au loin.
+
+Reste : la grande map Çanakkale, l'eau et le terrain, les effets de combat (sang, fumée, feu), le décor du menu, les mesures et le build.
 
 ## Relecture des phases 1 et 2 (26/12)
 Tout le code du jeu a été relu face à la spec, sections 4, 5, 6, 8 et 10. Corrigé, chacun avec son test automatique, sauf le dernier, contrôlé sur des photos du jeu :

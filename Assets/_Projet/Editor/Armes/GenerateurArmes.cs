@@ -172,7 +172,7 @@ namespace ZombieSurvivor.Editeur
                 m.EnableKeyword("_METALLICSPECGLOSSMAP");
                 m.EnableKeyword("_OCCLUSIONMAP");
                 m.EnableKeyword("_NORMALMAP");
-            });
+            }, "ZombieSurvivor/Objet");
         }
 
         static void Browning(SessionGeneration session, AtelierArme munitions, Material laiton)

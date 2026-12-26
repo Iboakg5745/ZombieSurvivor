@@ -24,13 +24,6 @@ namespace ZombieSurvivor.Editeur.Maps
         public const string Objets = "Assets/_Projet/Prefabs/Objets/";
         const string k_Materiaux = "Assets/_Projet/Materiaux/";
 
-        /// <summary>La texture de terre couvre 2 m, sa variation 16 m.</summary>
-        const float k_RepetitionTerre = 0.5f;
-        const float k_RepetitionVariation = 0.125f;
-
-        /// <summary>L'atlas du décor couvre 4 m, son grain 25 cm.</summary>
-        const float k_RepetitionGrain = 16f;
-
         sealed class Materiaux
         {
             public Material Decor;
@@ -99,21 +92,9 @@ namespace ZombieSurvivor.Editeur.Maps
 
         static Materiaux CreerMateriaux(SessionGeneration session) => new()
         {
-            Decor = session.Materiau(k_Materiaux + "MapDecor.mat", Color.white, 1f, materiau =>
-            {
-                Lissage(materiau);
-                materiau.SetTexture("_BaseMap", Texture("MapDecor_Couleur"));
-                Relief(materiau, "MapDecor_Normale", 1f);
-                Detail(materiau, "MapDecor_Grain", k_RepetitionGrain);
-            }),
-            Terre = session.Materiau(k_Materiaux + "MapTerre.mat", Color.white, 1f, materiau =>
-            {
-                Lissage(materiau);
-                materiau.SetTexture("_BaseMap", Texture("MapTerre_Couleur"));
-                materiau.SetTextureScale("_BaseMap", Vector2.one * k_RepetitionTerre);
-                Relief(materiau, "MapTerre_Normale", 1f);
-                Detail(materiau, "MapTerre_Variation", k_RepetitionVariation);
-            }),
+            // Le même shader et les mêmes textures ; « Terre » se raccorde d'une pièce à l'autre (TextureContinue).
+            Decor = session.Materiau(k_Materiaux + "MapDecor.mat", Color.white, 0f, Matieres, "ZombieSurvivor/Decor"),
+            Terre = session.Materiau(k_Materiaux + "MapTerre.mat", Color.white, 0f, Matieres, "ZombieSurvivor/Decor"),
             Lueur = session.Materiau(k_Materiaux + "MapLueur.mat", new Color(1.6f, 1.6f, 1.6f), 0f,
                 materiau => materiau.SetTexture("_BaseMap", Texture("MapLueur")), "Universal Render Pipeline/Unlit"),
             Flamme = session.Materiau(k_Materiaux + "MapFlamme.mat", new Color(1.3f, 1.3f, 1.3f), 0f, materiau =>
@@ -125,26 +106,46 @@ namespace ZombieSurvivor.Editeur.Maps
             Cable = session.Materiau(k_Materiaux + "MapCable.mat", new Color(0.03f, 0.03f, 0.035f), 0f, null, "Universal Render Pipeline/Unlit")
         };
 
-        /// <summary>Le lissage est rangé dans la transparence de la texture de couleur : une texture de moins à lire.</summary>
-        static void Lissage(Material materiau)
+        static void Matieres(Material materiau)
         {
-            materiau.SetFloat("_SmoothnessTextureChannel", 1f);
-            materiau.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
+            materiau.SetTexture("_Surfaces", Tableau("Surfaces_Couleur", true));
+            materiau.SetTexture("_Reliefs", Tableau("Surfaces_Relief", false));
         }
 
-        static void Relief(Material materiau, string texture, float force)
+        /// <summary>Importe une planche de Outils/Matieres/surfaces.py comme un tableau de trente-deux textures.</summary>
+        public static Texture2DArray Tableau(string nom, bool couleur)
         {
-            materiau.SetTexture("_BumpMap", Texture(texture, true));
-            materiau.SetFloat("_BumpScale", force);
-            materiau.EnableKeyword("_NORMALMAP");
-        }
-
-        /// <summary>Seconde texture, à une autre échelle, qui éclaircit ou assombrit la première.</summary>
-        static void Detail(Material materiau, string texture, float repetition)
-        {
-            materiau.SetTexture("_DetailAlbedoMap", Texture(texture));
-            materiau.SetTextureScale("_DetailAlbedoMap", Vector2.one * repetition);
-            materiau.EnableKeyword("_DETAIL_MULX2");
+            var chemin = k_Textures + nom + ".png";
+            if (AssetImporter.GetAtPath(chemin) is not TextureImporter import)
+                throw new System.IO.FileNotFoundException($"Image introuvable : {chemin}. Lancer Outils/Matieres/surfaces.py.");
+            var reglages = new TextureImporterSettings();
+            import.ReadTextureSettings(reglages);
+            var ordinateur = import.GetPlatformTextureSettings("Standalone");
+            if (reglages.textureShape != TextureImporterShape.Texture2DArray || reglages.sRGBTexture != couleur || !ordinateur.overridden
+                || reglages.flipbookRows != Surfaces.Nombre / 4)
+            {
+                reglages.textureType = TextureImporterType.Default;
+                reglages.textureShape = TextureImporterShape.Texture2DArray;
+                reglages.flipbookColumns = 4;
+                reglages.flipbookRows = Surfaces.Nombre / 4;
+                reglages.sRGBTexture = couleur;
+                reglages.alphaSource = TextureImporterAlphaSource.FromInput;
+                reglages.alphaIsTransparency = false;
+                reglages.mipmapEnabled = true;
+                reglages.streamingMipmaps = false;
+                reglages.npotScale = TextureImporterNPOTScale.None;
+                reglages.wrapMode = TextureWrapMode.Repeat;
+                reglages.filterMode = FilterMode.Trilinear;
+                reglages.aniso = 8;
+                import.SetTextureSettings(reglages);
+                import.maxTextureSize = 8192;
+                ordinateur.overridden = true;
+                ordinateur.maxTextureSize = 8192;
+                ordinateur.format = TextureImporterFormat.BC7;
+                import.SetPlatformTextureSettings(ordinateur);
+                import.SaveAndReimport();
+            }
+            return SessionGeneration.Charger<Texture2DArray>(chemin);
         }
 
         /// <summary>Le feu ajoute sa lumière à ce qui est derrière lui.</summary>
@@ -297,10 +298,10 @@ namespace ZombieSurvivor.Editeur.Maps
         static int Montrer(GameObject objet, ModelePiece modele, string nom, System.Action<Sculpteur> dessin, Materiaux materiaux,
             SessionGeneration session)
         {
-            var sculpteur = new Sculpteur(Graine(nom));
+            var sculpteur = new Sculpteur(Graine(nom)) { Sol = modele.Sol };
             dessin(sculpteur);
             var chemin = k_Modeles + nom + ".asset";
-            Resources.UnloadAsset(session.Maillage(sculpteur.Terminer(nom, out var matieres), chemin));
+            Resources.UnloadAsset(session.Maillage(sculpteur.Terminer(nom, modele.AuSol, out var matieres), chemin));
             // Rechargé : sinon, la carte graphique garde l'ancienne forme jusqu'au redémarrage de l'éditeur.
             var maillage = SessionGeneration.Charger<Mesh>(chemin);
             objet.AddComponent<MeshFilter>().sharedMesh = maillage;

@@ -9,6 +9,9 @@ namespace ZombieSurvivor.Partie
     /// </summary>
     public sealed class EnnemisVus
     {
+        /// <summary>Les numéros d'ennemis vont de 0 à cette valeur, exclue.</summary>
+        public const int Maximum = SimulationEnnemis.Places;
+
         /// <summary>Sans nouvelles depuis ce temps, l'ennemi n'est plus là : il a été replacé ailleurs.</summary>
         const double k_Oubli = 0.5d;
 

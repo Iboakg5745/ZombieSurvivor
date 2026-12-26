@@ -55,6 +55,12 @@ namespace ZombieSurvivor.Maps
         /// <summary>Hauteur et direction de la lune, en degrés.</summary>
         public float hauteurAstre = 40f;
         public float directionAstre = -30f;
+
+        /// <summary>Part du ciel cachée par les nuages, de 0 à 1.</summary>
+        public float nuages = 0.55f;
+
+        /// <summary>Sols et murs exposés au ciel : 0, secs ; 1, trempés.</summary>
+        public float humidite;
     }
 
     /// <summary>Partie de la map. Les zombies n'apparaissent que dans les zones ouvertes.</summary>

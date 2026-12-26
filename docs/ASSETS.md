@@ -8,7 +8,9 @@
 | Uniformes, coiffes, textures des personnages | Fabriqués par `Outils/Personnages` (Blender, Python) à partir du premier pack | Dérivés du pack : mêmes limites | `Assets/_Projet/Modeles/Personnages` | 14 Mo |
 | Browning M1903, Mauser M1903, couteau, munitions | Fabriqués par `Outils/Armes` (Blender, Python) | Création du projet | `Assets/_Projet/Modeles/Armes` | 10 Mo |
 | Éclairs, fumée, sang, impacts | Calculés par `Outils/Effets` | Création du projet | `Assets/_Projet/Materiaux/Effet*` | 1 Mo |
-| 98 sons | Synthétisés par `Outils/Sons` | Création du projet | `Assets/_Projet/Sons` | 26 Mo |
+| Sons calculés | Synthétisés par `Outils/Sons/fabriquer.py` | Création du projet | `Assets/_Projet/Sons` | 60 Mo avec les suivants |
+| Tirs, explosions, zombies, pas, ambiance, musique, rounds | Fabriqués par `Outils/Sons/prises.py` à partir d'enregistrements de UniStorm (foudre, tonnerre, vent, pluie, grêle, feu, pas), Living Birds (corbeaux) et Flare Gun (culasse, combustion), Asset Store | Dérivés des packs | `Assets/_Projet/Sons` | |
+| 32 surfaces du décor | Fabriquées par `Outils/Matieres/surfaces.py` à partir de textures de UniStorm, Altos, Airport Pack, Modular Pumping Station et Industrial Fabric Pack, Asset Store ; le reste est calculé | Dérivés des packs | `Assets/_Projet/Modeles/Maps/Textures/Surfaces_*.png` | 132 Mo |
 | 51 pièces de décor et machines, textures, ciel | Fabriqués par `Editor/Maps` et `Outils/textures_maps.py` | Création du projet | `Assets/_Projet/Modeles/Maps` | 16 Mo |
 | Police Inter | rsms.me/inter | SIL Open Font License 1.1 | `Assets/_Projet/Tiers/Inter` | 1 Mo |
 

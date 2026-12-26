@@ -55,6 +55,7 @@ namespace ZombieSurvivor.Joueur
         readonly InputAction m_Grenade;
         readonly InputAction m_Equipement;
         readonly InputAction m_Marquer;
+        readonly InputAction m_Lampe;
         readonly InputAction m_ArmeSuivante;
         readonly InputAction[] m_Armes = new InputAction[3];
         bool m_CourseManette;
@@ -96,6 +97,7 @@ namespace ZombieSurvivor.Joueur
             m_Grenade = Bouton(NomGrenade, "<Keyboard>/g", "<Gamepad>/leftShoulder");
             m_Equipement = Bouton(NomEquipement, "<Keyboard>/t", "<Gamepad>/dpad/left");
             m_Marquer = Bouton("Marquer un endroit", "<Mouse>/middleButton", "<Gamepad>/dpad/up");
+            m_Lampe = Bouton("Allumer ou éteindre la lampe", "<Keyboard>/f", "<Gamepad>/dpad/right");
             m_Armes[0] = Bouton("Première arme", "<Keyboard>/1");
             m_Armes[1] = Bouton("Deuxième arme", "<Keyboard>/2");
             m_Armes[2] = Bouton("Troisième arme", "<Keyboard>/3");
@@ -139,6 +141,7 @@ namespace ZombieSurvivor.Joueur
                 Grenade = m_Grenade.WasPressedThisFrame(),
                 Equipement = m_Equipement.WasPressedThisFrame(),
                 Marquer = m_Marquer.WasPressedThisFrame(),
+                Lampe = m_Lampe.WasPressedThisFrame(),
                 Utiliser = m_Utiliser.IsPressed(),
                 DebutUtiliser = m_Utiliser.WasPressedThisFrame(),
                 Arme = Array.FindIndex(m_Armes, a => a.WasPressedThisFrame()),

@@ -478,6 +478,8 @@ MonoBehaviour:
   - {fileID: 8762161012048796704}
   - {fileID: 3305366784596044513}
   - {fileID: 6583062597899285866}
+  - {fileID: 7269993272123277790}
+  - {fileID: 5009375189469404992}
 --- !u!114 &853819529557874667
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -1027,6 +1029,94 @@ MonoBehaviour:
   m_StepCount:
     m_OverrideState: 1
     m_Value: 4
+--- !u!114 &5009375189469404992
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d36880d8ecb6d4cf1bcf8af388612970, type: 3}
+  m_Name: FogVolumeComponent
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.FogVolumeComponent
+  active: 1
+  analyticFogColor:
+    m_OverrideState: 1
+    m_Value: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  volumetricFogAlbedo:
+    m_OverrideState: 1
+    m_Value: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  anisotropy:
+    m_OverrideState: 1
+    m_Value: 0.65
+  lightFilter:
+    m_OverrideState: 1
+    m_Value: 0
+  multipleScatteringIntensity:
+    m_OverrideState: 1
+    m_Value: 0
+  denoisingMode:
+    m_OverrideState: 1
+    m_Value: 1
+  volumetricLightingDensityCutoff:
+    m_OverrideState: 1
+    m_Value: 0
+  enableLightCookies:
+    m_OverrideState: 1
+    m_Value: 1
+  screenResolutionPercentage:
+    m_OverrideState: 1
+    m_Value: 12.5
+  volumeSliceCount:
+    m_OverrideState: 1
+    m_Value: 64
+  cutoffDistance:
+    m_OverrideState: 1
+    m_Value: 64
+  sliceDistributionUniformity:
+    m_OverrideState: 1
+    m_Value: 0.75
+  analyticFogBaseHeight:
+    m_OverrideState: 1
+    m_Value: 0
+  analyticFogMaximumHeight:
+    m_OverrideState: 1
+    m_Value: 50
+  maxFogDistance:
+    m_OverrideState: 1
+    m_Value: 5000
+  analyticFogEnabled:
+    m_OverrideState: 1
+    m_Value: 0
+  analyticFogDensityMode:
+    m_OverrideState: 1
+    m_Value: 0
+  analyticFogDensity:
+    m_OverrideState: 1
+    m_Value: 0.01
+  volumetricFogEnabled:
+    m_OverrideState: 1
+    m_Value: 0
+  volumetricFogDensityMode:
+    m_OverrideState: 1
+    m_Value: 0
+  volumetricFogDensity:
+    m_OverrideState: 1
+    m_Value: 0.01
+  volumetricFogDensityTexture:
+    m_OverrideState: 1
+    m_Value: {fileID: 0}
+  volumetricFogDensityTextureTiling:
+    m_OverrideState: 1
+    m_Value: 1
+  volumetricFogBaseHeight:
+    m_OverrideState: 1
+    m_Value: 0
+  volumetricFogMaximumHeight:
+    m_OverrideState: 1
+    m_Value: 50
 --- !u!114 &6583062597899285866
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -1085,6 +1175,43 @@ MonoBehaviour:
     m_OverrideState: 1
     m_Value: 0.2
   rounded:
+    m_OverrideState: 1
+    m_Value: 0
+--- !u!114 &7269993272123277790
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 607191770edde06439364d26c14c14b0, type: 3}
+  m_Name: ReglageCameraCorps
+  m_EditorClassIdentifier: ZombieSurvivor.Rendu::ZombieSurvivor.Rendu.ReglageCameraCorps
+  active: 1
+  force:
+    m_OverrideState: 1
+    m_Value: 0
+  courbure:
+    m_OverrideState: 1
+    m_Value: 0.22
+  franges:
+    m_OverrideState: 1
+    m_Value: 0.011
+  bordsSombres:
+    m_OverrideState: 1
+    m_Value: 0.75
+  grain:
+    m_OverrideState: 1
+    m_Value: 0.055
+  nettete:
+    m_OverrideState: 1
+    m_Value: 0.35
+  glissement:
+    m_OverrideState: 1
+    m_Value: {x: 0, y: 0}
+  blessure:
     m_OverrideState: 1
     m_Value: 0
 --- !u!114 &7518938298396184218

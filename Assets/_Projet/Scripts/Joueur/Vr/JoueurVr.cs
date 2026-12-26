@@ -160,7 +160,7 @@ namespace ZombieSurvivor.Joueur
                     Saisir(main, heure, dt);
                 Maintenir(heure, dt);
                 Manier(heure, dt);
-                Marquer();
+                Cliquer(dt);
             }
             else
             {
@@ -429,7 +429,7 @@ namespace ZombieSurvivor.Joueur
                 RotationDroite = droite.rotation,
                 Arme = m_Tenue.Existe ? m_Tenue.Racine.position - pieds : Vector3.zero,
                 RotationArme = m_Tenue.Existe ? m_Tenue.Racine.rotation : Quaternion.identity,
-                Posture = Posture.EnVr | (m_Locomotion.Accroupi ? Posture.Accroupi : 0) | (m_Locomotion.Court ? Posture.Course : 0)
+                Posture = Posture.EnVr | (Lampe ? Posture.Lampe : 0) | (m_Locomotion.Accroupi ? Posture.Accroupi : 0) | (m_Locomotion.Court ? Posture.Course : 0)
                     | (m_Locomotion.EnLAir > 0.12f ? Posture.EnLAir : 0) | (Vise() ? Posture.Vise : 0)
                     | ((porteuse ?? MainArme).Gauche ? Posture.Gaucher : 0),
                 TenuGauche = Objet(m_Mains[0], porteuse),

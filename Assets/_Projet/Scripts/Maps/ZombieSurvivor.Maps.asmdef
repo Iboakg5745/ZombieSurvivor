@@ -1,7 +1,7 @@
 {
     "name": "ZombieSurvivor.Maps",
     "rootNamespace": "ZombieSurvivor.Maps",
-    "references": ["ZombieSurvivor.Coeur", "Unity.AI.Navigation"],
+    "references": ["ZombieSurvivor.Coeur", "Unity.AI.Navigation", "Unity.Burst", "Unity.Collections", "Unity.Mathematics"],
     "includePlatforms": [],
     "autoReferenced": true
 }

@@ -20,6 +20,8 @@ namespace ZombieSurvivor.Maps
         static readonly int k_Horizon = Shader.PropertyToID("_Horizon");
         static readonly int k_Astre = Shader.PropertyToID("_Astre");
         static readonly int k_VersAstre = Shader.PropertyToID("_VersAstre");
+        static readonly int k_Couverture = Shader.PropertyToID("_Couverture");
+        static readonly int k_Humidite = Shader.PropertyToID("_Humidite");
 
         readonly Scene m_Scene = SceneManager.GetActiveScene();
         readonly AmbientMode m_Mode = RenderSettings.ambientMode;
@@ -80,7 +82,9 @@ namespace ZombieSurvivor.Maps
                 m_Ciel.SetColor(k_Horizon, brouillard);
                 m_Ciel.SetColor(k_Astre, astre);
                 m_Ciel.SetVector(k_VersAstre, versAstre);
+                m_Ciel.SetFloat(k_Couverture, ambiance.nuages);
             }
+            Shader.SetGlobalFloat(k_Humidite, ambiance.humidite);
             RenderSettings.skybox = m_Ciel;
 
             m_Reflet = CreerReflet(ciel, brouillard, astre * ambiance.intensiteAstre, versAstre);
@@ -121,6 +125,7 @@ namespace ZombieSurvivor.Maps
                 RenderSettings.customReflectionTexture = m_AncienReflet;
                 RenderSettings.reflectionIntensity = m_IntensiteReflet;
             }
+            Shader.SetGlobalFloat(k_Humidite, 0f);
             Object.Destroy(m_Ciel);
             Object.Destroy(m_Reflet);
         }

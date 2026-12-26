@@ -131,11 +131,11 @@ namespace ZombieSurvivor.Editeur.Maps
         // ---------------------------------------------------------------- Formes communes
 
         /// <summary>Boule de verre allumée, ou d'une autre matière.</summary>
-        static void Globe(Sculpteur s, Vector3 centre, float rayon, Rect? matiere = null, float hauteur = 1f, int cotes = 10)
+        static void Globe(Sculpteur s, Vector3 centre, float rayon, Zone? matiere = null, float hauteur = 1f, int cotes = 10)
         {
             var zone = matiere ?? Atlas.Verre;
             var large = matiere is { width: >= 1f } ? 0.12f : 1f;
-            s.Surface(cotes, cotes / 2 + 1, (u, v) =>
+            s.Nappe(cotes, cotes / 2 + 1, (u, v) =>
             {
                 float angle = u * 2f * Mathf.PI, h = (v - 0.5f) * Mathf.PI;
                 return centre + new Vector3(Mathf.Cos(angle) * Mathf.Cos(h), Mathf.Sin(h) * hauteur, Mathf.Sin(angle) * Mathf.Cos(h)) * rayon;
@@ -162,11 +162,11 @@ namespace ZombieSurvivor.Editeur.Maps
         }
 
         /// <summary>Surface plate qui brille : fond d'une caisse ouverte.</summary>
-        static void Plateau(Sculpteur s, float largeur, float profondeur, float y) => s.Surface(4, 2,
+        static void Plateau(Sculpteur s, float largeur, float profondeur, float y) => s.Nappe(4, 2,
             (u, v) => new Vector3((u - 0.5f) * largeur, y, (v - 0.5f) * profondeur), (u, v) => Dans(Atlas.Verre, u, v), 1, Matiere.Lueur);
 
         /// <summary>Caisse ouverte : quatre côtés et un fond, en planches épaisses.</summary>
-        static void Bac(Sculpteur s, float largeur, float hauteur, float profondeur, Rect? matiere = null)
+        static void Bac(Sculpteur s, float largeur, float hauteur, float profondeur, Zone? matiere = null)
         {
             var rangs = Mathf.Max(1, Mathf.RoundToInt(hauteur / 0.2f));
             var h = hauteur / rangs;
@@ -191,7 +191,7 @@ namespace ZombieSurvivor.Editeur.Maps
         static void Toile(Sculpteur s, Vector3 a, Vector3 b, Vector3 c, Vector3 d, float creux)
         {
             foreach (var sens in new[] { 1, -1 })
-                s.Surface(8, 5, (u, v) => Vector3.Lerp(Vector3.Lerp(a, b, u), Vector3.Lerp(d, c, u), v)
+                s.Nappe(8, 5, (u, v) => Vector3.Lerp(Vector3.Lerp(a, b, u), Vector3.Lerp(d, c, u), v)
                         + Vector3.down * (creux * Mathf.Sin(u * Mathf.PI) * Mathf.Sin(v * Mathf.PI) + 0.012f * Mathf.Sin(u * 22f) * v),
                     (u, v) => Dans(Atlas.Toile, u * 0.4f, v), sens);
         }
@@ -363,7 +363,7 @@ namespace ZombieSurvivor.Editeur.Maps
         }
 
         /// <summary>Le verre du flacon, à la couleur de l'atout.</summary>
-        static void LiquideFlacon(Sculpteur s) => s.Surface(12, 8, (u, v) =>
+        static void LiquideFlacon(Sculpteur s) => s.Nappe(12, 8, (u, v) =>
         {
             var angle = u * 2f * Mathf.PI;
             var r = Mathf.Lerp(0.068f, 0.028f, Mathf.SmoothStep(0f, 1f, (v - 0.5f) * 2f));
@@ -384,7 +384,7 @@ namespace ZombieSurvivor.Editeur.Maps
             }
             // Hotte, à l'arrière, et son tuyau.
             foreach (var sens in new[] { 1, -1 })
-                s.Surface(12, 3, (u, v) =>
+                s.Nappe(12, 3, (u, v) =>
                 {
                     var angle = Mathf.Lerp(Mathf.PI * 0.95f, Mathf.PI * 2.05f, u);
                     var r = Mathf.Lerp(0.42f, 0.1f, v * v);
@@ -407,7 +407,7 @@ namespace ZombieSurvivor.Editeur.Maps
             s.Rondin(new Vector3(0.86f, 0.74f, 0.05f), new Vector3(0.7f, 0.73f, 0.27f), 0.013f, 0.015f, 6, 1, 0f, 0f, Atlas.Planche(3));
         }
 
-        static void Braises(Sculpteur s) => s.Surface(12, 4, (u, v) =>
+        static void Braises(Sculpteur s) => s.Nappe(12, 4, (u, v) =>
         {
             var angle = u * 2f * Mathf.PI;
             var r = Mathf.Lerp(0.02f, 0.37f, v);
@@ -682,7 +682,7 @@ namespace ZombieSurvivor.Editeur.Maps
             }, 14, _ => Atlas.Toile);
             // Capuchon ouvert vers l'avant, puis le vide à l'intérieur.
             foreach (var sens in new[] { 1, -1 })
-                s.Surface(12, 7, (u, v) =>
+                s.Nappe(12, 7, (u, v) =>
                 {
                     float angle = Mathf.Lerp(Mathf.PI * 0.72f, Mathf.PI * 2.28f, u), h = (v - 0.42f) * Mathf.PI * 0.92f;
                     var rayon = 0.165f - (sens < 0 ? 0.012f : 0f);
@@ -749,7 +749,7 @@ namespace ZombieSurvivor.Editeur.Maps
         // ---------------------------------------------------------------- Bonus
 
         /// <summary>Anneau lumineux au sol, qui montre un bonus de loin.</summary>
-        static void Halo(Sculpteur s) => s.Surface(24, 1, (u, v) =>
+        static void Halo(Sculpteur s) => s.Nappe(24, 1, (u, v) =>
         {
             var angle = u * 2f * Mathf.PI;
             var r = Mathf.Lerp(0.3f, 0.36f, v);

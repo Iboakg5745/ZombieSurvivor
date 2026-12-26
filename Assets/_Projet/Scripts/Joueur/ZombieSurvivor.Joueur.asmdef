@@ -1,7 +1,7 @@
 {
     "name": "ZombieSurvivor.Joueur",
     "rootNamespace": "ZombieSurvivor.Joueur",
-    "references": ["ZombieSurvivor.Coeur", "ZombieSurvivor.VR", "ZombieSurvivor.Maps", "ZombieSurvivor.Armes", "ZombieSurvivor.Ennemis", "ZombieSurvivor.Partie", "Unity.InputSystem", "Unity.XR.CoreUtils", "Unity.XR.OpenXR", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+    "references": ["ZombieSurvivor.Coeur", "ZombieSurvivor.Rendu", "ZombieSurvivor.VR", "ZombieSurvivor.Maps", "ZombieSurvivor.Armes", "ZombieSurvivor.Ennemis", "ZombieSurvivor.Partie", "Unity.InputSystem", "Unity.XR.CoreUtils", "Unity.XR.OpenXR", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
     "includePlatforms": [],
     "autoReferenced": true
 }

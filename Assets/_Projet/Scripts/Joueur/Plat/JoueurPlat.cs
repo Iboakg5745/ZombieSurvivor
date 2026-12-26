@@ -43,6 +43,8 @@ namespace ZombieSurvivor.Joueur
         Vector2 m_ReculVise;
         Vector2 m_Recul;
         Vector2 m_Secousse;
+        readonly CameraPortee m_Portee = new();
+        Transform m_Repere;
         float m_TirVoulu;
         bool m_CoupDonne = true;
         GenreProjectile? m_ALancer;
@@ -62,6 +64,9 @@ namespace ZombieSurvivor.Joueur
         /// <summary>Hauteur de la vue, en degrés vers le haut.</summary>
         public float Tangage => m_Tangage;
         public Vector3 Yeux => Pieds + Vector3.up * m_Yeux;
+
+        /// <summary>Du milieu de l'image au point visé, en part de l'image.</summary>
+        public Vector2 EcartViseur { get; private set; }
         public Vector3 Direction => Quaternion.Euler(-m_Tangage - m_Recul.y, m_Lacet + m_Recul.x, 0f) * Vector3.forward;
 
         /// <summary>Visée, de 0 à 1 : la croix disparaît quand on regarde dans la mire.</summary>
@@ -129,6 +134,8 @@ namespace ZombieSurvivor.Joueur
             if (Interaction.Existe && entrees.DebutUtiliser)
                 entrees.Recharger = false;
             Actions.Utiliser(Interaction, entrees.DebutUtiliser, entrees.Utiliser, Emplacement, heure);
+            if (entrees.Lampe)
+                BasculerLampe();
             if (entrees.Marquer && EnVie)
                 Actions.Marquer(origine, Direction);
             var reanime = Interaction.Type == TypeInteraction.Reanimer && entrees.Utiliser ? Interaction.Numero : -1;
@@ -147,9 +154,23 @@ namespace ZombieSurvivor.Joueur
             var corps = Quaternion.Euler(0f, m_Lacet, 0f);
             var camera = Origine.Camera;
             Origine.transform.SetPositionAndRotation(Pieds, corps);
-            camera.transform.localPosition = Vector3.up * (m_Yeux + m_Tenue.BalancementVue);
-            camera.transform.rotation = Quaternion.Euler(-m_Tangage - m_Recul.y - m_Secousse.y, m_Lacet + m_Recul.x, -m_Secousse.x);
+            var force = Monde.Options.Image(false).cameraCorps * Mathf.Lerp(0.4f, 1f, Monde.Options.balancement);
+            m_Portee.Avancer(m_Regard, Quaternion.Inverse(corps) * m_Vitesse, m_EnLAir, m_Court, m_Tenue.Visee, force, dt);
+            var angles = m_Portee.Angles;
+            camera.transform.localPosition = Vector3.up * (m_Yeux + m_Tenue.BalancementVue) + m_Portee.Decalage;
+            camera.transform.rotation = Quaternion.Euler(-m_Tangage - m_Recul.y - m_Secousse.y + angles.x, m_Lacet + m_Recul.x + angles.y, -m_Secousse.x + angles.z);
             Zoomer(camera);
+
+            // L'arme suit la vraie visée, pas la caméra : elle la devance quand le joueur se tourne.
+            if (m_Repere == null)
+            {
+                m_Repere = new GameObject("Repère de visée").transform;
+                m_Repere.SetParent(transform, false);
+            }
+            m_Repere.SetPositionAndRotation(camera.transform.position,
+                Quaternion.Euler(-m_Tangage - m_Recul.y - m_Secousse.y, m_Lacet + m_Recul.x, -m_Secousse.x + angles.z * 0.5f));
+            var visee = camera.WorldToViewportPoint(camera.transform.position + Direction * 40f);
+            EcartViseur = new Vector2(visee.x - 0.5f, visee.y - 0.5f);
 
             var pose = new PoseJoueur
             {
@@ -162,7 +183,7 @@ namespace ZombieSurvivor.Joueur
                 MainDroite = Vector3.up * (m_Yeux * 0.55f) + corps * new Vector3(0.28f, 0f, 0.05f),
                 RotationDroite = corps * Quaternion.Euler(70f, 0f, 0f),
                 RotationArme = corps,
-                Posture = (m_Accroupi ? Posture.Accroupi : 0) | (m_Court ? Posture.Course : 0)
+                Posture = (Lampe ? Posture.Lampe : 0) | (m_Accroupi ? Posture.Accroupi : 0) | (m_Court ? Posture.Course : 0)
                     | (m_EnLAir > 0.12f ? Posture.EnLAir : 0) | (m_Tenue.Visee > 0.5f ? Posture.Vise : 0)
             };
 
@@ -171,7 +192,7 @@ namespace ZombieSurvivor.Joueur
             if (m_Vue != null)
             {
                 m_Vue.Suivre(Monde.Client.Arme(Emplacement), dt);
-                m_Tenue.Placer(camera.transform, m_Vue, ObjetsTenus.DeLArme(Emplacement), corps, ref pose);
+                m_Tenue.Placer(m_Repere, m_Vue, ObjetsTenus.DeLArme(Emplacement), corps, ref pose);
             }
             else
                 m_Tenue.Cacher();
@@ -397,6 +418,7 @@ namespace ZombieSurvivor.Joueur
             m_TirVoulu = 0f;
             m_ReculVise += new Vector2(Random.Range(-donnees.recul.y, donnees.recul.y), donnees.recul.x) * Mathf.Lerp(1f, 0.75f, m_Tenue.Visee);
             m_Tenue.Reculer(donnees.recul.x * 9f);
+            m_Portee.Frapper(new Vector3(-26f, Random.Range(-9f, 9f), Random.Range(-34f, 34f)));
             if (donnees.mecanisme == Mecanisme.VerrouLameChargeur)
                 m_Tenue.Rechargement.Commencer(Emplacement, m_Vue, true);
         }

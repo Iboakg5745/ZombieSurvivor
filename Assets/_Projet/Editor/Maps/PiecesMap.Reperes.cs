@@ -45,7 +45,7 @@ namespace ZombieSurvivor.Editeur.Maps
                 Anneau(s, i / 4f - 0.004f, i / 4f + 0.004f, 0.55f, 0.94f, 1);
         }
 
-        static void Anneau(Sculpteur s, float debut, float fin, float dedans, float dehors, int cotes) => s.Surface(cotes, 1, (u, v) =>
+        static void Anneau(Sculpteur s, float debut, float fin, float dedans, float dehors, int cotes) => s.Nappe(cotes, 1, (u, v) =>
         {
             var angle = Mathf.LerpUnclamped(debut, fin, u) * 2f * Mathf.PI;
             var rayon = Mathf.LerpUnclamped(dedans, dehors, v);

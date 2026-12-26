@@ -113,3 +113,13 @@ MonoBehaviour:
   alerte: {fileID: 8300000, guid: c014f1f07450f73498c86e201ec6e9e0, type: 3}
   porte: {fileID: 8300000, guid: 87116ca717209d34389027ec5fd440b2, type: 3}
   ambiance: {fileID: 8300000, guid: 053556f7ced4ca74aa801e83d880fec3, type: 3}
+  feu: {fileID: 8300000, guid: b38c0496cc29796478e178fdefcf3441, type: 3}
+  pluie: {fileID: 8300000, guid: dd4a2a057337b7443871b017fa118fe6, type: 3}
+  canons:
+  - {fileID: 8300000, guid: 7b35f2643779e094e853613f5b6e34da, type: 3}
+  - {fileID: 8300000, guid: f2335ac1217e1a740929c0ebda370bf1, type: 3}
+  - {fileID: 8300000, guid: 5232be6e00c6eae44903391f55c95f1b, type: 3}
+  - {fileID: 8300000, guid: 30f03126019b84343b8b59b3fc39d31c, type: 3}
+  musiqueNappe: {fileID: 8300000, guid: 6910a26d3b3e76044bce516c33f6f918, type: 3}
+  musiqueTension: {fileID: 8300000, guid: 2a6fd875a07e7fb4ea0cd5b60e735e64, type: 3}
+  musiqueTraque: {fileID: 8300000, guid: ec3e8bd404c609c43ba2afdefe037a81, type: 3}

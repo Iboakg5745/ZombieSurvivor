@@ -69,3 +69,10 @@ Toutes datées du 2026-12-25 sauf mention contraire.
 | Explosifs | Aucun dégât aux amis. Dégâts à soi-même réglables (`degatsSurSoi`), nuls avec le gilet | Section 5 de la spec. |
 | Règles de map | « Quand, Si, Alors » dans le fichier de map, 32 événements traités par image au plus | Deux règles qui se relancent sans fin ne figent pas le jeu. |
 | Barrières | Une couche « Barriere » arrête les joueurs, pas les balles ni les zombies | On tire par une fenêtre, on n'en sort pas. |
+
+## Refonte de l'image et du son (26/12/2026)
+- **Lumière indirecte maison**, calculée au chargement par des rayons (Burst) dans un volume, au lieu de lightmaps : une map reste un
+  simple fichier JSON, et l'éditeur de maps en profitera. L'illumination globale temps réel d'Unity 6.7 est expérimentale et trop lourde.
+- **Une seule matière pour tout le décor**, avec 32 surfaces dans un tableau de textures : le décor se fusionne et coûte peu.
+- **Caméra-corps jamais en VR** : la vue n'y bouge pas sans la tête. Le brouillard volumétrique d'URP ne gère pas la VR : brouillard simple.
+- **Vrais enregistrements** pour les sons importants. Un cri de corbeau très ralenti fait la voix des zombies.

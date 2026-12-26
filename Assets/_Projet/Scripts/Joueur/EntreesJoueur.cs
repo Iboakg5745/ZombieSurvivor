@@ -33,6 +33,9 @@ namespace ZombieSurvivor.Joueur
         /// <summary>Montrer aux autres ce que l'on vise.</summary>
         public bool Marquer;
 
+        /// <summary>Allumer ou éteindre la lampe de poitrine.</summary>
+        public bool Lampe;
+
         /// <summary>Touche « utiliser » maintenue, et vrai seulement à l'image où elle est enfoncée.</summary>
         public bool Utiliser;
         public bool DebutUtiliser;

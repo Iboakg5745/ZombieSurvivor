@@ -40,10 +40,17 @@ namespace ZombieSurvivor.Coeur
         /// <summary>Touches changées par le joueur, écrites et lues par Commandes. Vide : touches d'origine.</summary>
         public string touches = string.Empty;
 
+        [Header("Image")]
+        public ReglagesGraphiques imageEcran = new();
+
+        /// <summary>Le casque a ses propres réglages : il demande bien plus au PC.</summary>
+        public ReglagesGraphiques imageCasque = new();
+
         [Header("Son")]
         [Range(0f, 1f)] public float volume = 0.8f;
         [Range(0f, 1f)] public float volumeAmbiance = 0.7f;
         [Range(0f, 1f)] public float volumeInterface = 0.7f;
+        [Range(0f, 1f)] public float volumeMusique = 0.6f;
 
         [Header("VR")]
         public bool rotationParCrans = true;
@@ -122,21 +129,39 @@ namespace ZombieSurvivor.Coeur
                 adresses.RemoveRange(k_AdressesMaximum, adresses.Count - k_AdressesMaximum);
         }
 
+        /// <summary>Réglages de l'image pour l'écran ou le casque. Choisis selon le PC la première fois.</summary>
+        public ReglagesGraphiques Image(bool vr)
+        {
+            var image = vr ? imageCasque : imageEcran;
+            if (image.niveau < 0)
+                image.Detecter(vr);
+            return image;
+        }
+
         /// <summary>Le fichier peut avoir été changé à la main : aucune valeur ne doit rendre le jeu inutilisable.</summary>
         void Borner()
         {
-            foreach (var champ in typeof(OptionsJeu).GetFields())
-            {
-                if (champ.GetCustomAttributes(typeof(RangeAttribute), false) is not RangeAttribute[] { Length: 1 } limites)
-                    continue;
-                var valeur = (float)champ.GetValue(this);
-                champ.SetValue(this, float.IsNaN(valeur) ? limites[0].min : Mathf.Clamp(valeur, limites[0].min, limites[0].max));
-            }
+            imageEcran ??= new ReglagesGraphiques();
+            imageCasque ??= new ReglagesGraphiques();
+            Borner(this);
+            Borner(imageEcran);
+            Borner(imageCasque);
             port = Mathf.Clamp(port, 1, ushort.MaxValue);
             pseudo ??= string.Empty;
             touches ??= string.Empty;
             adresses ??= new List<string>();
             adresses.RemoveAll(string.IsNullOrWhiteSpace);
+        }
+
+        static void Borner(object reglages)
+        {
+            foreach (var champ in reglages.GetType().GetFields())
+            {
+                if (champ.GetCustomAttributes(typeof(RangeAttribute), false) is not RangeAttribute[] { Length: 1 } limites)
+                    continue;
+                var valeur = (float)champ.GetValue(reglages);
+                champ.SetValue(reglages, float.IsNaN(valeur) ? limites[0].min : Mathf.Clamp(valeur, limites[0].min, limites[0].max));
+            }
         }
     }
 }

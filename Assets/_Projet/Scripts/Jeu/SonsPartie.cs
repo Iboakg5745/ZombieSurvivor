@@ -16,6 +16,8 @@ namespace ZombieSurvivor.Jeu
         readonly MondePartie m_Monde;
         readonly CatalogueSons m_Sons;
         readonly AudioSource m_Ambiance;
+        readonly Musique m_Musique;
+        readonly Canonnade m_Canonnade;
         readonly SituationJoueur[] m_Situations = new SituationJoueur[256];
 
         /// <param name="racine">Porte le fond sonore. La détruire l'arrête.</param>
@@ -28,6 +30,8 @@ namespace ZombieSurvivor.Jeu
             m_Ambiance.loop = true;
             m_Ambiance.volume = 0f;
             m_Ambiance.Play();
+            m_Musique = new Musique(monde, racine);
+            m_Canonnade = new Canonnade(monde, racine);
 
             var client = monde.Client;
             foreach (var fiche in client.Joueurs)
@@ -40,8 +44,16 @@ namespace ZombieSurvivor.Jeu
             client.ChoseRetiree += Ramasser;
         }
 
-        public void Avancer(float dt) =>
+        /// <param name="oreille">Position de la tête du joueur.</param>
+        public void Avancer(Vector3 oreille, double heure, float dt)
+        {
             m_Ambiance.volume = Mathf.MoveTowards(m_Ambiance.volume, m_Monde.Options.volumeAmbiance, dt * 0.5f);
+            m_Musique.Avancer(oreille, heure, dt);
+            m_Canonnade.Avancer(oreille, dt);
+        }
+
+        /// <summary>À la fin de la partie, avant de détruire ses objets.</summary>
+        public void Arreter() => m_Canonnade.Arreter();
 
         /// <summary>Un achat tinte, une arme ramassée claque dans la main, une arme jetée ne s'entend qu'en tombant.</summary>
         void Repondre(ReponseServeur reponse, int objet, int emplacement)

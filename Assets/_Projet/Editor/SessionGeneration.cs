@@ -125,7 +125,8 @@ namespace ZombieSurvivor.Editeur
             }
             materiau.shader = Shader.Find(shader);
             materiau.enableInstancing = true;
-            materiau.SetColor("_BaseColor", couleur);
+            if (materiau.HasColor("_BaseColor"))
+                materiau.SetColor("_BaseColor", couleur);
             if (materiau.HasFloat("_Smoothness"))
                 materiau.SetFloat("_Smoothness", lissage);
             regler?.Invoke(materiau);

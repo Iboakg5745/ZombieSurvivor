@@ -2414,6 +2414,9 @@ MonoBehaviour:
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
   m_SoftShadowQuality: 0
+  m_AffectsVolumetricFog: 1
+  m_VolumetricMultiplier: 1
+  m_VolumetricShadowDimmer: 1
   m_RenderingLayersMask:
     serializedVersion: 0
     m_Bits: 1
@@ -2541,6 +2544,9 @@ MonoBehaviour:
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
   m_SoftShadowQuality: 0
+  m_AffectsVolumetricFog: 1
+  m_VolumetricMultiplier: 1
+  m_VolumetricShadowDimmer: 1
   m_RenderingLayersMask:
     serializedVersion: 0
     m_Bits: 1
@@ -2668,6 +2674,9 @@ MonoBehaviour:
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
   m_SoftShadowQuality: 0
+  m_AffectsVolumetricFog: 1
+  m_VolumetricMultiplier: 1
+  m_VolumetricShadowDimmer: 1
   m_RenderingLayersMask:
     serializedVersion: 0
     m_Bits: 1
@@ -9736,6 +9745,9 @@ MonoBehaviour:
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
   m_SoftShadowQuality: 0
+  m_AffectsVolumetricFog: 1
+  m_VolumetricMultiplier: 1
+  m_VolumetricShadowDimmer: 1
   m_RenderingLayersMask:
     serializedVersion: 0
     m_Bits: 1
@@ -19055,6 +19067,9 @@ MonoBehaviour:
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
   m_SoftShadowQuality: 0
+  m_AffectsVolumetricFog: 1
+  m_VolumetricMultiplier: 1
+  m_VolumetricShadowDimmer: 1
   m_RenderingLayersMask:
     serializedVersion: 0
     m_Bits: 1
@@ -21480,6 +21495,9 @@ MonoBehaviour:
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
   m_SoftShadowQuality: 0
+  m_AffectsVolumetricFog: 1
+  m_VolumetricMultiplier: 1
+  m_VolumetricShadowDimmer: 1
   m_RenderingLayersMask:
     serializedVersion: 0
     m_Bits: 1

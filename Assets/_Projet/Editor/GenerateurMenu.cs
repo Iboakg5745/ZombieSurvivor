@@ -15,6 +15,7 @@ using ZombieSurvivor.Coeur;
 using ZombieSurvivor.Interface;
 using ZombieSurvivor.Jeu;
 using ZombieSurvivor.Joueur;
+using ZombieSurvivor.Rendu;
 
 namespace ZombieSurvivor.Editeur
 {
@@ -117,6 +118,10 @@ namespace ZombieSurvivor.Editeur
             Relier(jeu, ("m_Contenu", SessionGeneration.Charger<ContenuJeu>(GenerateurContenu.Chemin)), ("m_Origine", origine),
                 ("m_Sons", sons), ("m_DecorMenu", decor));
             objet.AddComponent<EssaiPartie>();
+            var image = objet.AddComponent<RegieImage>();
+            Relier(image, ("m_Camera", origine.Camera), ("m_Profil", Charger<VolumeProfile>(GenerateurRendu.CheminProfil)),
+                ("m_CalculBrume", Charger<ComputeShader>($"{k_DossierMateriaux}/Shaders/BancsDeBrume.compute")));
+            Relier(jeu, ("m_Image", image));
             return jeu;
         }
 

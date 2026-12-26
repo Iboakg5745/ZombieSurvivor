@@ -38,6 +38,7 @@ namespace ZombieSurvivor.Maps
         FusionDecor m_Fusion;
         NavigationMap m_Navigation;
         AmbianceAppliquee m_Ambiance;
+        EclairageIndirect m_Indirect;
         int m_NombreMarcheurs;
 
         public MapDefinition Definition => m_Fichier.Definition;
@@ -126,13 +127,20 @@ namespace ZombieSurvivor.Maps
                 budget.Reprendre();
             }
 
-            var fusion = m_Fusion.Construire(decor, m_Catalogue.continus, budget, part => Progression = 0.5f + 0.3f * part);
+            var fusion = m_Fusion.Construire(decor, m_Catalogue.continus, budget, part => Progression = 0.5f + 0.2f * part);
             while (fusion.MoveNext())
                 yield return fusion.Current;
 
+            // Avant les portes : fermées, elles garderaient dans le noir ce qu'on découvre en les ouvrant.
+            Physics.SyncTransforms();
+            m_Zones = Array.ConvertAll(Definition.zones, zone => Array.ConvertAll(zone.boites, boite => boite.Monde()));
+            m_Indirect = new EclairageIndirect();
+            var indirect = CalculerIndirect();
+            while (indirect.MoveNext())
+                yield return indirect.Current;
+
             PoserLesObjets();
             PoserLesLumieres();
-            m_Zones = Array.ConvertAll(Definition.zones, zone => Array.ConvertAll(zone.boites, boite => boite.Monde()));
             m_Ambiance = new AmbianceAppliquee(Definition.ambiance, m_Catalogue.ciel, transform);
 
             if (m_Serveur)
@@ -147,6 +155,26 @@ namespace ZombieSurvivor.Maps
             Physics.SyncTransforms();
             Progression = 1f;
             Prete = true;
+        }
+
+        IEnumerator CalculerIndirect()
+        {
+            var limites = m_Zones[0][0];
+            foreach (var zone in m_Zones)
+                foreach (var boite in zone)
+                    limites.Encapsulate(boite);
+            // Un peu sous le sol, et assez haut pour les toits.
+            limites.min -= Vector3.up;
+            limites.max += Vector3.up * 3f;
+
+            var lampes = new List<EclairageIndirect.Lampe>();
+            foreach (var definition in Definition.lumieres)
+                lampes.Add(new EclairageIndirect.Lampe(MapDefinition.Monde(definition.x, definition.y, definition.z),
+                    AmbianceAppliquee.Couleur(definition.couleur), definition.intensite, definition.portee, definition.courant));
+            var ambiance = Definition.ambiance;
+            var versAstre = Quaternion.Euler(ambiance.hauteurAstre, ambiance.directionAstre, 0f) * Vector3.back;
+            return m_Indirect.Calculer(limites, lampes, versAstre, AmbianceAppliquee.Couleur(ambiance.astre) * ambiance.intensiteAstre,
+                part => Progression = 0.7f + 0.15f * part);
         }
 
         void PoserLesObjets()
@@ -269,6 +297,7 @@ namespace ZombieSurvivor.Maps
             m_Navigation?.Liberer();
             m_Fusion?.Liberer();
             m_Ambiance?.Retirer();
+            m_Indirect?.Liberer();
         }
 
         public Vector3 PositionObjet(int objet) =>
@@ -279,6 +308,7 @@ namespace ZombieSurvivor.Maps
         {
             foreach (var lumiere in m_Electriques)
                 lumiere.enabled = courant;
+            m_Indirect.Alimenter(courant);
         }
 
         /// <summary>Fait monter ou retomber une nappe de brouillard.</summary>

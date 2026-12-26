@@ -64,6 +64,9 @@ namespace ZombieSurvivor.Joueur
         public bool DebutPrincipal { get; private set; }
         public bool DebutSecondaire { get; private set; }
         public bool DebutClic { get; private set; }
+
+        /// <summary>Joystick enfoncé en ce moment.</summary>
+        public bool ClicTenu => m_Clic;
         public float Gachette { get; private set; }
         public float Poignee { get; private set; }
         public Vector2 Joystick { get; private set; }

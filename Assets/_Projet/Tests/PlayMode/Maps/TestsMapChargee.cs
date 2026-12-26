@@ -48,7 +48,7 @@ namespace ZombieSurvivor.Tests.PlayMode
         IEnumerator Charger(bool serveur)
         {
             var catalogue = AssetDatabase.LoadAssetAtPath<CataloguePieces>("Assets/_Projet/Donnees/Maps/CataloguePieces.asset");
-            m_Map = MapChargee.Creer(BibliothequeMaps.Trouver(BibliothequeMaps.MapParDefaut), catalogue, null, serveur);
+            m_Map = MapChargee.Creer(BibliothequeMaps.Trouver(BibliothequeMaps.MapDeTest), catalogue, null, serveur);
             Assert.IsFalse(m_Map.Prete);
             yield return m_Map.StartCoroutine(m_Map.Charger());
             Assert.IsNull(m_Map.Erreur);
@@ -350,7 +350,7 @@ namespace ZombieSurvivor.Tests.PlayMode
             Object.Destroy(m_Map.gameObject);
             yield return null;
             var catalogue = AssetDatabase.LoadAssetAtPath<CataloguePieces>("Assets/_Projet/Donnees/Maps/CataloguePieces.asset");
-            var coupee = MapChargee.Creer(BibliothequeMaps.Trouver(BibliothequeMaps.MapParDefaut), catalogue, null, true);
+            var coupee = MapChargee.Creer(BibliothequeMaps.Trouver(BibliothequeMaps.MapDeTest), catalogue, null, true);
             coupee.StartCoroutine(coupee.Charger());
             for (var i = 0; i < 4; i++)
                 yield return null;

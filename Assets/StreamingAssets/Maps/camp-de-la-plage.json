@@ -5,14 +5,16 @@
     "description": "Un camp débarqué trop près des tranchées. Les tentes sont vides depuis trois nuits.",
     "version": 2,
     "ambiance": {
-        "ciel": "#0E1728",
-        "ambiante": "#52637D",
-        "brouillard": "#1B2735",
-        "densiteBrouillard": 0.022,
-        "astre": "#A9C4E6",
-        "intensiteAstre": 1.0,
+        "ciel": "#0A111C",
+        "ambiante": "#4E5C72",
+        "brouillard": "#121A24",
+        "densiteBrouillard": 0.02,
+        "astre": "#B5CBE8",
+        "intensiteAstre": 1.25,
         "hauteurAstre": 38.0,
-        "directionAstre": -140.0
+        "directionAstre": -140.0,
+        "nuages": 0.55,
+        "humidite": 0.4
     },
     "zones": [
         {

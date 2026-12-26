@@ -60,6 +60,8 @@ namespace ZombieSurvivor.Editeur
                 () => VSyncPc() == 1, () => VSyncPc(1)),
             new("Couches Map et Joueur", () => Couches.Toutes.All(c => LayerMask.LayerToName(c.Numero) == c.Nom), NommerLesCouches),
             new("Gabarit des zombies pour la navigation", () => Gabarit(false), () => Gabarit(true)),
+            new("Brume volumétrique compilée", () => GenerateurRendu.BrumeCompilee, GenerateurRendu.CompilerBrume),
+            new("Fonctions du rendu et étalonnage", GenerateurRendu.EstPret, GenerateurRendu.Preparer),
             // L'ordre compte : les réglages suivants modifient ce que celui-ci crée.
             new("OpenXR installé pour Windows, démarré seulement depuis le menu du jeu", OpenXrEstInstalle, InstallerOpenXr),
             new("Rendu VR en Single Pass Instanced",

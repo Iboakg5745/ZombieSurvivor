@@ -6,6 +6,7 @@ using ZombieSurvivor.Coeur;
 using ZombieSurvivor.Joueur;
 using ZombieSurvivor.Maps;
 using ZombieSurvivor.Partie;
+using ZombieSurvivor.Rendu;
 using ZombieSurvivor.VR;
 
 namespace ZombieSurvivor.Jeu
@@ -36,6 +37,7 @@ namespace ZombieSurvivor.Jeu
         [SerializeField] OrigineJoueur m_Origine;
         [SerializeField] LecteurSons m_Sons;
         [SerializeField] GameObject m_DecorMenu;
+        [SerializeField] RegieImage m_Image;
 
         readonly TamponLecture m_Lecture = new();
         Transform m_Racine;
@@ -63,6 +65,7 @@ namespace ZombieSurvivor.Jeu
         public ContenuJeu Contenu => m_Contenu;
         public OrigineJoueur Origine => m_Origine;
         public LecteurSons Sons => m_Sons;
+        public RegieImage Image => m_Image;
         public IdentiteJoueur Identite { get; private set; }
         public OptionsJeu Options { get; private set; }
         public Commandes Commandes { get; private set; }
@@ -89,6 +92,9 @@ namespace ZombieSurvivor.Jeu
         /// <summary>Essai automatique : plusieurs jeux tournent côte à côte et ne prennent pas la souris.</summary>
         public bool Automatique { get; set; }
 
+        /// <summary>Identifiant de la map de la prochaine partie créée ici.</summary>
+        public string MapVoulue { get; set; } = BibliothequeMaps.MapParDefaut;
+
         public event Action<EtatJeu> EtatChange;
 
         /// <summary>L'éditeur a sa propre identité : il peut jouer avec un build sur le même PC.</summary>
@@ -107,6 +113,7 @@ namespace ZombieSurvivor.Jeu
             m_Regles = ReglagesDemandes.Lire(arguments, m_Contenu.reglages);
             m_FondMenu = m_Origine.Camera.clearFlags;
             UtiliserSession(new SessionVr(new MoteurOpenXr()));
+            AppliquerImage();
             Liaison.Message += Recevoir;
             Liaison.Coupure += Quitter;
             Application.wantsToQuit += RetenirLaSortie;
@@ -133,6 +140,12 @@ namespace ZombieSurvivor.Jeu
             }
             Session = session;
             Session.EtatChange += SuivreLaVr;
+        }
+
+        public void AppliquerImage()
+        {
+            var vr = m_Origine.EnVr;
+            m_Image.Appliquer(Options.Image(vr), vr);
         }
 
         public void BasculerVr()
@@ -259,7 +272,7 @@ namespace ZombieSurvivor.Jeu
             m_Sol.Afficher(heure, dt);
             m_Decor.Afficher(heure, dt);
             m_Projectiles.Afficher(heure);
-            m_SonsPartie.Avancer(dt);
+            m_SonsPartie.Avancer(m_Origine.Camera.transform.position, heure, dt);
             var pose = Joueur.Montrer(heure, dt);
             m_Marques.Afficher(heure, m_Origine.Camera.transform.position, dt);
             Monde.Effets.SuivreLesCanons();
@@ -279,7 +292,7 @@ namespace ZombieSurvivor.Jeu
 
         IEnumerator PreparerServeur(bool salon)
         {
-            var fichier = Trouver(BibliothequeMaps.MapParDefaut, out var erreur);
+            var fichier = Trouver(MapVoulue, out var erreur);
             if (fichier != null)
             {
                 yield return ChargerMap(fichier, true);
@@ -442,6 +455,7 @@ namespace ZombieSurvivor.Jeu
             if (actif == m_Origine.EnVr)
                 return;
             m_Origine.SuivreLeCasque(actif);
+            AppliquerImage();
             if (Etat == EtatJeu.EnPartie)
                 CreerJoueur(Joueur.Pieds, Joueur.Lacet);
         }
@@ -460,6 +474,7 @@ namespace ZombieSurvivor.Jeu
             m_Decor = null;
             m_Projectiles = null;
             m_Marques = null;
+            m_SonsPartie?.Arreter();
             m_SonsPartie = null;
             m_Map = null;
             if (m_Racine != null)

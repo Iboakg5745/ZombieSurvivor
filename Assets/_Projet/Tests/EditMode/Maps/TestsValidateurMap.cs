@@ -41,7 +41,7 @@ namespace ZombieSurvivor.Tests.EditMode
         [Test]
         public void MapLivreeCorrecte()
         {
-            Assert.IsEmpty(ValidateurMap.Valider(BibliothequeMaps.Trouver(BibliothequeMaps.MapParDefaut).Definition, m_Catalogue, Contenu.NomsConnus()));
+            Assert.IsEmpty(ValidateurMap.Valider(BibliothequeMaps.Trouver(BibliothequeMaps.MapDeTest).Definition, m_Catalogue, Contenu.NomsConnus()));
             Assert.IsEmpty(Valider());
         }
 

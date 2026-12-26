@@ -70,8 +70,9 @@ namespace ZombieSurvivor.Editeur
             a.ambisonic = false;
             a.defaultSampleSettings = new AudioImporterSampleSettings
             {
-                preloadAudioData = true,
-                loadType = duree < 1.5f ? AudioClipLoadType.DecompressOnLoad : AudioClipLoadType.CompressedInMemory,
+                preloadAudioData = duree <= 20f,
+                loadType = duree < 1.5f ? AudioClipLoadType.DecompressOnLoad
+                    : duree > 20f ? AudioClipLoadType.Streaming : AudioClipLoadType.CompressedInMemory,
                 compressionFormat = duree < 1.5f ? AudioCompressionFormat.PCM
                     : duree < 4f ? AudioCompressionFormat.ADPCM : AudioCompressionFormat.Vorbis,
                 quality = 0.7f,

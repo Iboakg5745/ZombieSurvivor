@@ -3,6 +3,7 @@
     "rootNamespace": "ZombieSurvivor.Interface",
     "references": [
         "ZombieSurvivor.Coeur",
+        "ZombieSurvivor.Rendu",
         "ZombieSurvivor.VR",
         "ZombieSurvivor.Reseau",
         "ZombieSurvivor.Maps",

@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.Rendering;
+using ZombieSurvivor.Maps;
 
 namespace ZombieSurvivor.Editeur.Maps
 {
@@ -35,6 +36,12 @@ namespace ZombieSurvivor.Editeur.Maps
         public bool Praticable;
 
         /// <summary>Aucune ombre pour ce qui est plat ou très loin. Des deux côtés pour ce qui n'a qu'une face.</summary>
+        /// <summary>Repose sur le sol : son pied reçoit de la boue et de l'ombre.</summary>
+        public bool AuSol = true;
+
+        /// <summary>Matière des surfaces continues de cette pièce.</summary>
+        public Surface Sol = Surface.TerreSeche;
+
         public ShadowCastingMode Ombre = ShadowCastingMode.On;
 
         /// <summary>Éléments d'une porte, dessinés à part car ils s'effacent un par un.</summary>

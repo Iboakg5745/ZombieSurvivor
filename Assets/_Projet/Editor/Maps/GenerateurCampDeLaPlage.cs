@@ -15,7 +15,7 @@ namespace ZombieSurvivor.Editeur.Maps
     /// </summary>
     public static partial class GenerateurCampDeLaPlage
     {
-        public const string Chemin = "Assets/StreamingAssets/Maps/" + BibliothequeMaps.MapParDefaut + BibliothequeMaps.Extension;
+        public const string Chemin = "Assets/StreamingAssets/Maps/" + BibliothequeMaps.MapDeTest + BibliothequeMaps.Extension;
 
         // Directions vers lesquelles une pièce est tournée. X va vers l'est, Z vers le nord.
         const float k_Nord = 0f;
@@ -159,18 +159,19 @@ namespace ZombieSurvivor.Editeur.Maps
             Lointains(plan);
             return new MapDefinition
             {
-                id = BibliothequeMaps.MapParDefaut,
+                id = BibliothequeMaps.MapDeTest,
                 nom = "Le camp de la plage",
                 description = "Un camp débarqué trop près des tranchées. Les tentes sont vides depuis trois nuits.",
                 version = 2,
                 ambiance = new AmbianceMap
                 {
-                    ciel = "#0E1728",
-                    ambiante = "#52637D",
-                    brouillard = "#1B2735",
-                    densiteBrouillard = 0.022f,
-                    astre = "#A9C4E6",
-                    intensiteAstre = 1f,
+                    ciel = "#0A111C",
+                    ambiante = "#4E5C72",
+                    brouillard = "#121A24",
+                    densiteBrouillard = 0.02f,
+                    astre = "#B5CBE8",
+                    intensiteAstre = 1.25f,
+                    humidite = 0.4f,
                     hauteurAstre = 38f,
                     directionAstre = -140f
                 },

@@ -80,8 +80,33 @@ MonoBehaviour:
       - rid: 9058604201989373956
       - rid: 9058604201989373957
       - rid: 9058604201989373958
+      - rid: 9058604223801590149
     m_RuntimeSettings:
-      m_List: []
+      m_List:
+      - rid: 6852985685364965378
+      - rid: 6852985685364965380
+      - rid: 6852985685364965381
+      - rid: 6852985685364965384
+      - rid: 6852985685364965392
+      - rid: 6852985685364965394
+      - rid: 8712630790384254976
+      - rid: 4284062438471237637
+      - rid: 5747374308340793346
+      - rid: 5747374308340793347
+      - rid: 5747374308340793348
+      - rid: 6588237625532874753
+      - rid: 6588237625532874756
+      - rid: 6588237625532874757
+      - rid: 6588237625532874759
+      - rid: 6588237625532874761
+      - rid: 8712630790384254977
+      - rid: 8712630790384254978
+      - rid: 5029281862420267008
+      - rid: 5029281862420267010
+      - rid: 9058604201989373956
+      - rid: 9058604201989373957
+      - rid: 9058604201989373958
+      - rid: 9058604223801590149
   m_AssetVersion: 14
   m_ObsoleteDefaultVolumeProfile: {fileID: 0}
   m_RenderingLayerNames:
@@ -560,3 +585,12 @@ MonoBehaviour:
       data:
         m_Version: 0
         m_reactiveMaskPS: {fileID: 4800000, guid: a32e79e9a0e86a14894684c864a169a3, type: 3}
+    - rid: 9058604223801590149
+      type: {class: VolumetricFogResources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.Runtime}
+      data:
+        m_GenerateMaxZCS: {fileID: 7200000, guid: 024ad9c980d204f7f92294698d5e75e7, type: 3}
+        m_VolumetricLightingCS: {fileID: 7200000, guid: 2f769128790ff47a08b7b59e4ab55514, type: 3}
+        m_VolumetricLightingFilteringCS: {fileID: 7200000, guid: a8375a24216146dca5ea6b85e2c0ebc4, type: 3}
+        m_VolumeVoxelizationCS: {fileID: 7200000, guid: 4db526993be047f3beddd1bdb473987c, type: 3}
+        m_ApplyVolumetricFogPS: {fileID: 4800000, guid: 626ea649d972a4024a222609afe7c0aa, type: 3}
+        m_ScreenSpaceMultipleScatteringPS: {fileID: 4800000, guid: 8adee7bc8c4d44d3aea47ab223d28034, type: 3}

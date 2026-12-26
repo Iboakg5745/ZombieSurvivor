@@ -12,7 +12,7 @@ namespace ZombieSurvivor.Interface
         const float k_DureeTouche = 0.28f;
         const float k_DureeCoup = 1.3f;
         const float k_RayonCoups = 210f;
-        const float k_Trait = 13f;
+        const float k_Trait = 7f;
 
         struct Coup
         {
@@ -21,10 +21,10 @@ namespace ZombieSurvivor.Interface
             public float Reste;
         }
 
-        static readonly Color s_Croix = new(0.96f, 0.94f, 0.88f, 0.9f);
-        static readonly Color s_Ombre = new(0f, 0f, 0f, 0.55f);
-        static readonly Color s_Tete = new(1f, 0.72f, 0.2f);
-        static readonly Color s_Coup = new(0.86f, 0.14f, 0.1f);
+        static readonly Color s_Croix = new(0.90f, 0.89f, 0.86f, 0.62f);
+        static readonly Color s_Ombre = new(0f, 0f, 0f, 0.35f);
+        static readonly Color s_Tete = new(0.80f, 0.20f, 0.14f);
+        static readonly Color s_Coup = new(0.42f, 0.03f, 0.02f, 0.7f);
 
         readonly Coup[] m_Coups = new Coup[4];
         float m_Ecart;
@@ -86,8 +86,8 @@ namespace ZombieSurvivor.Interface
             p.lineCap = LineCap.Butt;
             if (m_Opacite > 0.01f)
             {
-                Croix(p, c, s_Ombre, 5f);
-                Croix(p, c, s_Croix, 2.5f);
+                Croix(p, c, s_Ombre, 3.5f);
+                Croix(p, c, s_Croix, 1.6f);
             }
             if (m_Touche > 0f)
             {
@@ -108,10 +108,10 @@ namespace ZombieSurvivor.Interface
                 if (coup.Reste <= 0f)
                     continue;
                 var couleur = s_Coup;
-                couleur.a = Mathf.Clamp01(coup.Reste / k_DureeCoup * 1.6f) * 0.9f;
+                couleur.a = Mathf.Clamp01(coup.Reste / k_DureeCoup * 1.6f) * 0.6f;
                 var angle = coup.Lacet - m_Lacet - 90f; // zéro : à droite de l'écran
                 p.strokeColor = couleur;
-                p.lineWidth = 22f;
+                p.lineWidth = 9f;
                 p.BeginPath();
                 p.Arc(c, k_RayonCoups, angle - 17f, angle + 17f);
                 p.Stroke();

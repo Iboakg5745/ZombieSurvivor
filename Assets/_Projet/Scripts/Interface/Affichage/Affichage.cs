@@ -1,3 +1,4 @@
+using System;
 using System.Text;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -14,6 +15,9 @@ namespace ZombieSurvivor.Interface
         /// <summary>Part de vie sous laquelle les bords rougissent.</summary>
         const float k_VieFaible = 0.75f;
 
+        /// <summary>Le 25 avril 1915, juste avant l'aube : l'horloge de la caméra-corps avance depuis là.</summary>
+        static readonly DateTime s_Debut = new(1915, 4, 25, 3, 12, 0);
+
         [SerializeField] MaitreDuJeu m_Jeu;
 
         VisualElement m_Racine, m_BlocArme, m_BlocJoueur, m_LigneAide, m_ZoneReanimation, m_PleinReanimation, m_PleinVie;
@@ -23,6 +27,9 @@ namespace ZombieSurvivor.Interface
         Label m_TitreSalon, m_TexteSalon, m_JoueursSalon, m_TexteRecharger;
         Label m_Grenades, m_Equipement, m_Atouts, m_Bonus, m_Defi;
         IconeCommande m_IconeAide, m_IconeRecharger, m_IconeGrenade, m_IconeEquipement;
+        VisualElement m_LigneVie, m_Camera, m_Voyant;
+        Label m_Date;
+        int m_Seconde = -1;
         BordsRouges m_Bords;
         Viseur m_Viseur;
         NomsAllies m_Noms;
@@ -49,6 +56,10 @@ namespace ZombieSurvivor.Interface
             m_BlocArme = m_Racine.Q("blocArme");
             m_BlocJoueur = m_Racine.Q("blocJoueur");
             m_PleinVie = m_Racine.Q("pleinVie");
+            m_LigneVie = m_Racine.Q("ligneVie");
+            m_Camera = m_Racine.Q("camera");
+            m_Voyant = m_Racine.Q("voyant");
+            m_Date = m_Racine.Q<Label>("date");
             m_LigneAide = m_Racine.Q("ligneAide");
             m_LigneAide.Insert(0, m_IconeAide = new IconeCommande());
             m_ZoneReanimation = m_Racine.Q("reanimation");
@@ -106,6 +117,17 @@ namespace ZombieSurvivor.Interface
                 Avancer(Time.timeAsDouble, Time.deltaTime);
         }
 
+        /// <summary>Date et heure incrustées par la caméra-corps, si elle est réglée dans les options.</summary>
+        void Dater(double heure)
+        {
+            Voir(m_Camera, m_Jeu.Image.Reglages is { cameraCorps: > 0.01f });
+            m_Voyant.style.opacity = Time.unscaledTime % 1.6f < 1f ? 1f : 0f;
+            if ((int)heure == m_Seconde)
+                return;
+            m_Seconde = (int)heure;
+            m_Date.text = s_Debut.AddSeconds(m_Seconde).ToString("dd.MM.yyyy   HH:mm:ss");
+        }
+
         void Suivre(MondePartie monde, JoueurLocal joueur)
         {
             if (m_Monde == monde && m_Joueur == joueur)
@@ -148,8 +170,12 @@ namespace ZombieSurvivor.Interface
             m_SousAnnonce.text = infos.SousAnnonce;
             Remplir(m_PleinVie, infos.PartVie);
             m_PleinVie.EnableInClassList("jauge__plein--faible", infos.PartVie < 0.35f);
+            m_LigneVie.EnableInClassList("vie--pleine", infos.PartVie >= 0.999f);
+            Dater(heure);
             Voir(m_BlocJoueur, !fini);
-            m_Bords.Regler(m_Joueur.EnVie && !fini ? Mathf.InverseLerp(k_VieFaible, 0f, infos.PartVie) : 0f);
+var blessure = m_Joueur.EnVie && !fini ? Mathf.InverseLerp(k_VieFaible, 0f, infos.PartVie) : 0f;
+            m_Bords.Regler(blessure);
+            m_Jeu.Image.Blessure = blessure;
 
             Voir(m_BlocArme, infos.Arme.Length > 0 && m_Joueur.EnVie && !fini);
             m_Arme.text = infos.Arme;
@@ -193,6 +219,8 @@ namespace ZombieSurvivor.Interface
                 opacite = plat.EnVie && plat.Emplacement >= 0 && !fini ? Mathf.Clamp01(1f - plat.Visee * 2f) : 0f;
             }
             m_Viseur.Avancer(ecart, opacite, m_Joueur.Lacet, dt);
+            if (m_Joueur is JoueurPlat surEcran)
+                m_Viseur.style.translate = new Translate(surEcran.EcartViseur.x * m_Racine.layout.width, -surEcran.EcartViseur.y * m_Racine.layout.height);
         }
 
         void MontrerRechargement(InfosPartie infos)

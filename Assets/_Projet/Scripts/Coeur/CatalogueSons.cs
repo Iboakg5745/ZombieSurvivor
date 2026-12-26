@@ -76,5 +76,17 @@ namespace ZombieSurvivor.Coeur
 
         [Tooltip("Boucle de fond, en stéréo.")]
         public AudioClip ambiance;
+
+        [Tooltip("Boucles de la map, là où il y a du feu ou de la pluie.")]
+        public AudioClip feu;
+        public AudioClip pluie;
+
+        [Tooltip("Artillerie très lointaine.")]
+        public AudioClip[] canons = Array.Empty<AudioClip>();
+
+        [Header("Musique, en couches jouées ensemble")]
+        public AudioClip musiqueNappe;
+        public AudioClip musiqueTension;
+        public AudioClip musiqueTraque;
     }
 }

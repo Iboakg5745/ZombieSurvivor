@@ -37,6 +37,11 @@ namespace ZombieSurvivor.Joueur
 
         public abstract Vector3 Pieds { get; }
 
+        /// <summary>Lampe de poitrine allumée. La nuit est noire : elle l'est dès le début.</summary>
+        public bool Lampe { get; private set; } = true;
+
+        public void BasculerLampe() => Lampe = !Lampe;
+
         /// <summary>Direction du corps, en degrés.</summary>
         public abstract float Lacet { get; }
 

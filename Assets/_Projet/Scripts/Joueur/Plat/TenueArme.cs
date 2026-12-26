@@ -17,6 +17,10 @@ namespace ZombieSurvivor.Joueur
         static readonly Vector3 k_PoigneePistolet = new(0.13f, -0.19f, 0.42f);
         static readonly Vector3 k_PoigneeFusil = new(0.13f, -0.19f, 0.2f);
 
+        /// <summary>Sur un fusil, la main tourne autour de la poignée : vue de près, elle cacherait la mire.</summary>
+        static readonly Quaternion k_MainFusil = Quaternion.Inverse(Quaternion.Euler(25f, 0f, 0f)) * Quaternion.Euler(10f, -45f, -20f);
+        const float k_ReculOeilFusil = 0.08f;
+
         readonly ModeleCouteau m_Couteau;
         readonly Transform m_Bouche;
         Vector2 m_Inertie;
@@ -95,7 +99,8 @@ namespace ZombieSurvivor.Joueur
             var hanche = pistolet ? k_PoigneePistolet : k_PoigneeFusil;
             var rotationHanche = Quaternion.Euler(0f, pistolet ? -2.5f : -4f, 0f);
             var rotationVisee = Quaternion.Inverse(Quaternion.Inverse(racine.rotation) * modele.visee.rotation);
-            var positionVisee = -(rotationVisee * racine.InverseTransformPoint(modele.visee.position));
+            var positionVisee = Vector3.forward * (pistolet ? 0f : k_ReculOeilFusil)
+                                - rotationVisee * racine.InverseTransformPoint(modele.visee.position);
             var visee = Mathf.SmoothStep(0f, 1f, Visee);
             var rotation = Quaternion.Slerp(rotationHanche, rotationVisee, visee);
             var main = Vector3.Lerp(hanche, positionVisee + rotationVisee * poignee, visee);
@@ -118,7 +123,7 @@ namespace ZombieSurvivor.Joueur
 
             vue.Placer(camera.TransformPoint(main - rotation * poignee), camera.rotation * rotation);
 
-            var droite = new Pose(modele.prise.position, modele.prise.rotation);
+            var droite = new Pose(modele.prise.position, modele.prise.rotation * (pistolet ? Quaternion.identity : k_MainFusil));
             var gauche = new Pose(modele.priseAvant.position, modele.priseAvant.rotation);
             Rechargement.PlacerMains(ref gauche, ref droite, Ceinture(pose.Pieds, camera, corps, -1f), Ceinture(pose.Pieds, camera, corps, 1f));
             pose.TenuDroite = objet;

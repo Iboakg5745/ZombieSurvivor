@@ -1,6 +1,18 @@
 # Assets
 
-Le jeu n'utilise pour l'instant que des formes provisoires. Rien n'a été importé de l'Asset Store.
+## Utilisés dans le jeu
+| Quoi | Source | Licence | Où | Poids |
+|---|---|---|---|---|
+| Corps, pantalon, chaussures, tee-shirt | « npc casual set 00 », Asset Store, acheté par l'utilisateur | Licence de l'Asset Store ; texte non relu | `Assets/_Projet/Tiers/NpcCasualSet00` | 4 Mo |
+| 17 animations humaines environ | « City Characters », Asset Store, acheté par l'utilisateur | Licence de l'Asset Store ; texte non relu | `Assets/_Projet/Tiers/CityCharacters` | 10 Mo |
+| Uniformes, coiffes, textures des personnages | Fabriqués par `Outils/Personnages` (Blender, Python) à partir du premier pack | Dérivés du pack : mêmes limites | `Assets/_Projet/Modeles/Personnages` | 14 Mo |
+| Browning M1903, Mauser M1903, couteau, munitions | Fabriqués par `Outils/Armes` (Blender, Python) | Création du projet | `Assets/_Projet/Modeles/Armes` | 10 Mo |
+| Éclairs, fumée, sang, impacts | Calculés par `Outils/Effets` | Création du projet | `Assets/_Projet/Materiaux/Effet*` | 1 Mo |
+| 57 sons | Synthétisés par `Outils/Sons` | Création du projet | `Assets/_Projet/Sons` | 15 Mo |
+| 32 pièces de décor, textures, ciel | Fabriqués par `Editor/Maps` et `Outils/textures_maps.py` | Création du projet | `Assets/_Projet/Modeles/Maps` | 13 Mo |
+| Police Inter | rsms.me/inter | SIL Open Font License 1.1 | `Assets/_Projet/Tiers/Inter` | 1 Mo |
+
+Le dépôt GitHub doit rester **privé** : il contient des fichiers de l'Asset Store.
 
 ## Déjà téléchargés sur ce PC et utiles
 Contenu lu dans les fichiers `.unitypackage` du cache. Rendu, échelle et animations restent à vérifier à l'import.
@@ -17,7 +29,6 @@ Contenu lu dans les fichiers `.unitypackage` du cache. Rendu, échelle et animat
 | Altos (OccaSoftware) | nuages, pluie, éclairs pour URP | Météo. Compatibilité avec Unity 6.7 et la VR à vérifier | 7, 8 |
 | UniStorm (Black Horizon) | météo, brume, sons, préfab VR | Autre solution météo. N'en garder qu'une | 7, 8 |
 | AllSky Free (rpgwhitelock) | 10 ciels | Ciel de nuit simple, solution légère | 7 |
-| npc casual set 00, City Characters | personnages modernes, animations pour le second | Mannequins d'essai seulement : tenues hors époque | 1, 2 |
 
 Non retenus : aéroports, chambre, meubles, Spring Isles, Travel Set, Google Maps, AR. Les outils KAMGAM peuvent servir à découper des modèles pour le démembrement.
 

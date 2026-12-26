@@ -43,6 +43,7 @@ namespace ZombieSurvivor.Jeu
         ClientPartie m_Client;
         SonsPartie m_SonsPartie;
         Coroutine m_Chargement;
+        CameraClearFlags m_FondMenu;
         double m_ProchainePose;
         bool m_Sortie;
 
@@ -98,6 +99,7 @@ namespace ZombieSurvivor.Jeu
             if (arguments.TryValeur(ArgumentsLancement.Pseudo, out var pseudo))
                 Options.pseudo = pseudo;
             Commandes = new Commandes(Options);
+            m_FondMenu = m_Origine.Camera.clearFlags;
             UtiliserSession(new SessionVr(new MoteurOpenXr()));
             Liaison.Message += Recevoir;
             Liaison.Coupure += Quitter;
@@ -187,6 +189,7 @@ namespace ZombieSurvivor.Jeu
             Nettoyer();
             m_DecorMenu.SetActive(true);
             m_Origine.RevenirAuMenu();
+            m_Origine.Camera.clearFlags = m_FondMenu;
             MenuOuvert = false;
             Changer(EtatJeu.Menu, message);
         }
@@ -357,6 +360,7 @@ namespace ZombieSurvivor.Jeu
             Autres = new VueJoueurs(monde, m_Racine);
             m_SonsPartie = new SonsPartie(monde, m_Racine);
             m_DecorMenu.SetActive(false);
+            m_Origine.Camera.clearFlags = CameraClearFlags.Skybox; // le ciel de la map
             var depart = m_Map.Definition.departs[client.Numero % m_Map.Definition.departs.Length];
             CreerJoueur(depart.Monde, depart.rotation);
             m_ProchainePose = 0d;

@@ -61,6 +61,22 @@ namespace ZombieSurvivor.Tests.PlayMode
             Assert.AreEqual(1, Object.FindObjectsByType<Camera>().Count(c => c.enabled));
         }
 
+        [UnityTest]
+        public IEnumerator QuitterPendantLeChargementNeLaisseRien()
+        {
+            for (var images = 0; images < 6; images++)
+            {
+                m_Jeu.JouerSeul();
+                for (var i = 0; i < images; i++)
+                    yield return null;
+                m_Jeu.Quitter();
+                for (var i = 0; i < 20; i++)
+                    yield return null;
+                Assert.AreEqual(EtatJeu.Menu, m_Jeu.Etat, $"Quitté après {images} images.");
+                Assert.IsNull(GameObject.Find("Partie"), $"Quitté après {images} images.");
+            }
+        }
+
         IEnumerator Attendre(Func<bool> condition, float secondes, string quoi)
         {
             var limite = Time.realtimeSinceStartup + secondes;

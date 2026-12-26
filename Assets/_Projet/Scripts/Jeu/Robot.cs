@@ -28,6 +28,7 @@ namespace ZombieSurvivor.Jeu
         readonly NavMeshQueryFilter m_Filtre = new() { agentTypeID = 0, areaMask = 1 };
         readonly Vector3[] m_Coins = new Vector3[64];
         Vector3 m_But;
+        Vector3 m_Etape;
         float m_FinBut;
         bool m_Appuye;
 
@@ -64,7 +65,8 @@ namespace ZombieSurvivor.Jeu
 
             if (cible < 0 || !m_Combat)
             {
-                Regarder(ref entrees, m_Joueur.Yeux + (m_But - m_Joueur.Pieds), dt);
+                var pres = (m_But - m_Joueur.Pieds).sqrMagnitude < 6f;
+                Regarder(ref entrees, m_Joueur.Yeux + ((pres ? m_But : m_Etape) - m_Joueur.Pieds), dt);
                 entrees.Recharger = m_Combat && m_Joueur.Emplacement >= 0 && !Chargee();
                 return entrees;
             }
@@ -182,6 +184,7 @@ namespace ZombieSurvivor.Jeu
                 if (nombre > 2 && (vers - pieds).sqrMagnitude < 0.16f)
                     vers = m_Coins[2];
             }
+            m_Etape = vers;
             var direction = Quaternion.Euler(0f, -m_Joueur.Lacet, 0f) * (vers - pieds);
             direction.y = 0f;
             if (direction.sqrMagnitude < 0.04f)

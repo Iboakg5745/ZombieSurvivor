@@ -1,9 +1,12 @@
 using System;
 using System.Collections;
+using System.Runtime.InteropServices;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.XR.Management;
+using UnityEngine.XR.OpenXR.Features.Mock;
 using ZombieSurvivor.Coeur;
 using ZombieSurvivor.Jeu;
 using ZombieSurvivor.Joueur;
@@ -34,6 +37,9 @@ namespace ZombieSurvivor.Tests.PlayMode
             public void Arreter() => EstInitialise = false;
         }
 
+        [DllImport("UnityOpenXR", EntryPoint = "messagepump_PumpMessageLoop")]
+        static extern void LireLesEvenementsDuCasque();
+
         MaitreDuJeu m_Jeu;
         EntreesVr m_Entrees;
 
@@ -53,7 +59,11 @@ namespace ZombieSurvivor.Tests.PlayMode
         }
 
         [TearDown]
-        public void Debrancher() => m_Jeu.Session.Arreter();
+        public void Debrancher()
+        {
+            m_Jeu.Session.Arreter();
+            MockRuntime.Instance.enabled = false;
+        }
 
         [UnityTest]
         public IEnumerator OnTueUnZombieEnVrPuisOnPasseSurEcranPlatEtOnRevient()
@@ -97,6 +107,28 @@ namespace ZombieSurvivor.Tests.PlayMode
             yield return null;
             Assert.Less(Vector3.Distance(pieds, Vr.Pieds), 0.3f);
             Assert.AreEqual(1, Object.FindObjectsByType<JoueurLocal>().Length);
+        }
+
+        /// <summary>Vrai OpenXR et vraie lecture des manettes, avec le casque simulé du package : rien ne doit planter.</summary>
+        [UnityTest]
+        public IEnumerator UnePartieTourneAvecLeCasqueSimuleDOpenXr()
+        {
+            MockRuntime.ResetDefaults();
+            MockRuntime.Instance.enabled = true;
+            m_Jeu.UtiliserSession(new SessionVr(new MoteurOpenXr()));
+            m_Jeu.BasculerVr();
+            yield return Attendre(() => m_Jeu.Session.Etat == EtatVr.Active, 20f, "OpenXR simulé");
+            m_Jeu.JouerSeul();
+            yield return Attendre(() => m_Jeu.Etat == EtatJeu.EnPartie && m_Jeu.Monde.Client.Moi.EnVie, 30f, "chargement");
+            Vr.Vibrations.Vibrer(true, 1f, 0.05f);
+            Vr.Vibrations.Vibrer(false, 1f, 0.05f);
+            for (var i = 0; i < 60; i++)
+                yield return null;
+            Assert.AreEqual(EtatVr.Active, m_Jeu.Session.Etat, m_Jeu.Session.Message);
+
+            m_Jeu.BasculerVr();
+            yield return null;
+            Assert.IsInstanceOf<JoueurPlat>(m_Jeu.Joueur);
         }
 
         /// <summary>Met la tête à hauteur d'homme et les mains devant le torse.</summary>
@@ -151,6 +183,9 @@ namespace ZombieSurvivor.Tests.PlayMode
             while (!condition())
             {
                 Assert.Less(Time.realtimeSinceStartup, limite, $"Trop long : {quoi}. {m_Jeu.Etat} {m_Jeu.Message} {m_Jeu.Monde?.Client.Moi.Situation} {m_Jeu.Monde?.Client.Arme(0)}");
+                // OpenXR lit ces évènements pendant le rendu, absent quand l'éditeur n'est pas affiché.
+                if (XRGeneralSettings.Instance.Manager.activeLoader != null)
+                    LireLesEvenementsDuCasque();
                 yield return null;
             }
         }

@@ -188,6 +188,8 @@ namespace ZombieSurvivor.Partie
             joueur.DerniereDemande = numero;
 
             var reponse = Utiliser(joueur, objet, ref emplacement);
+            if (joueur.Modifiee)
+                EnvoyerFiche(joueur); // avant la réponse : le joueur prend tout de suite en main ce qu'il vient d'acheter
             Message(VersClient.Reponse).Octet((byte)reponse).Octet(objet).Octet(emplacement);
             Envoyer(joueur, true);
         }

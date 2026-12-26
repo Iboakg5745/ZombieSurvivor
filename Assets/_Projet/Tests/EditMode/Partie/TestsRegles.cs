@@ -298,11 +298,6 @@ namespace ZombieSurvivor.Tests.EditMode
         [Test]
         public void DeuxJoueursNePaientPasDeuxFoisLaMemePorte()
         {
-            Commencer(2);
-            m_Partie.Reglages.pointsDepart = 2000;
-            m_Partie.Dispose();
-            m_Partie = null;
-
             using var partie = new PartieDeTest();
             partie.Reglages.pointsDepart = 2000;
             partie.Nouvelle();
@@ -341,7 +336,10 @@ namespace ZombieSurvivor.Tests.EditMode
             m_Partie = new PartieDeTest();
             m_Partie.Avancer(0.2f);
             var poste = m_Partie.Postes[0];
+            var recue = EtatArme.Aucune;
+            poste.Jeu.Reponse += (_, _, emplacement) => recue = poste.Jeu.Arme(emplacement);
             Acheter(poste, MapFactice.ArmeAuMur);
+            Assert.AreEqual(1, recue.Arme, "L'arme doit être là avant la réponse : le joueur la prend en main à ce moment.");
             Assert.AreEqual(100, poste.Fiche.Points);
             Assert.AreEqual(1, poste.Jeu.Arme(1).Arme, "L'arme va dans l'emplacement libre.");
             Assert.AreEqual(5, poste.Jeu.Arme(1).Chargees);

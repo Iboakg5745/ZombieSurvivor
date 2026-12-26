@@ -131,12 +131,12 @@ namespace ZombieSurvivor.Jeu
         void ChoisirBut(FicheJoueur moi)
         {
             m_FinBut = Time.time + k_DureeBut;
-            var objets = m_Monde.Map.Definition.objets;
-            var objet = objets.Length > 0 ? Random.Range(0, objets.Length) : -1;
-            if (objet >= 0 && Prix(objet) <= moi.Points && Utile(objet, moi))
+            var map = m_Monde.Map.Definition;
+            var objet = Random.Range(0, map.objets.Length);
+            if (map.objets.Length > 0 && Prix(objet) <= moi.Points && Utile(objet, moi))
                 m_But = m_Monde.Map.PositionObjet(objet);
             else
-                m_But = m_Joueur.Pieds + Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward * Random.Range(3f, 12f);
+                m_But = map.departs[Random.Range(0, map.departs.Length)].Monde;
         }
 
         int Prix(int objet)

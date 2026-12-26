@@ -90,11 +90,7 @@ namespace ZombieSurvivor.Partie
             {
                 if (!joueur.Modifiee || !joueur.Urgente && m_Heure < joueur.ProchaineFiche)
                     continue;
-                joueur.Modifiee = joueur.Urgente = false;
-                joueur.ProchaineFiche = m_Heure + k_PeriodeFiche;
-                Message(VersClient.Fiche);
-                joueur.Fiche.Ecrire(m_Message);
-                Diffuser(true);
+                EnvoyerFiche(joueur);
             }
 
             if (m_Heure >= m_ProchainesPoses)
@@ -107,6 +103,15 @@ namespace ZombieSurvivor.Partie
                 m_ProchainsEnnemis = Suivante(m_ProchainsEnnemis, PeriodeEnnemis);
                 EnvoyerEnnemis();
             }
+        }
+
+        void EnvoyerFiche(JoueurServeur joueur)
+        {
+            joueur.Modifiee = joueur.Urgente = false;
+            joueur.ProchaineFiche = m_Heure + k_PeriodeFiche;
+            Message(VersClient.Fiche);
+            joueur.Fiche.Ecrire(m_Message);
+            Diffuser(true);
         }
 
         /// <summary>Garde un rythme régulier quelle que soit la durée des images, sans rattraper un long arrêt.</summary>

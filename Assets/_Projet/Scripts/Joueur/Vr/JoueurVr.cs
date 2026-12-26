@@ -276,7 +276,7 @@ namespace ZombieSurvivor.Joueur
             m_TirVoulu = tenante.DebutTir ? k_MemoireTir : Mathf.Max(0f, m_TirVoulu - dt);
             if (m_TirVoulu <= 0f || m_Voile.Aveugle || m_Tenue.Main(PriseVr.Culasse) != null)
                 return;
-            if (Monde.Client.PeutTirer(Emplacement, heure))
+            if (Monde.Client.PeutTirer(m_Tenue.Emplacement, heure))
                 Tirer(tenante, heure);
             else if (!Mecanique.PeutTirer(Monde.Client.Arme(m_Tenue.Emplacement)))
             {

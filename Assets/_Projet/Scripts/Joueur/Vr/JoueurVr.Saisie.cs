@@ -182,7 +182,10 @@ namespace ZombieSurvivor.Joueur
 
         void PrendreArme(int emplacement, MainVr main)
         {
-            m_Tenue.Prendre(emplacement, m_Vues[Monde.Client.Arme(emplacement).Arme], main, Origine.transform);
+            var vue = m_Vues[Monde.Client.Arme(emplacement).Arme];
+            if (!vue.Modele.gameObject.activeSelf)
+                vue.Placer(main.Monde.position, main.Monde.rotation); // tout juste achetée : elle n'a pas encore d'étui
+            m_Tenue.Prendre(emplacement, vue, main, Origine.transform);
             m_Manipulation.Preparer();
             m_DerniereArme = emplacement;
             m_TirVoulu = 0f;
@@ -201,8 +204,7 @@ namespace ZombieSurvivor.Joueur
                     m_Sursis = main.Serree ? 0f : m_Sursis - dt;
                     return m_Sursis <= 0f && !main.Serree;
                 case PriseVr.Allie:
-                    return !main.Serree || Actions.Chercher(Pieds, Tete.position, Vector3.forward, heure) is var allie
-                        && (allie.Type != TypeInteraction.Reanimer || allie.Numero != m_Allie || !PresDe(main, m_Allie, heure));
+                    return !main.Serree || Monde.Client.Joueurs[m_Allie].Situation != SituationJoueur.ATerre || !PresDe(main, m_Allie, heure);
                 default:
                     return !main.Serree;
             }

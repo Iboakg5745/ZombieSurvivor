@@ -1,0 +1,178 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cbe3e9b7a52f2b449f8149446e78b79, type: 3}
+  m_Name: CataloguePieces
+  m_EditorClassIdentifier: ZombieSurvivor.Maps::ZombieSurvivor.Maps.CataloguePieces
+  pieces:
+  - id: sol-terre
+    nom: Sol de terre
+    prefab: {fileID: 5405890000482090590, guid: fad3306bcef107442bd8cd78714fbb41, type: 3}
+    praticable: 1
+    triangles: 128
+  - id: sol-planches
+    nom: Plancher
+    prefab: {fileID: 2914570290873221917, guid: 0009cd250e6f05249bd377f266c352b2, type: 3}
+    praticable: 1
+    triangles: 224
+  - id: caillebotis
+    nom: Caillebotis
+    prefab: {fileID: 3696403601836713275, guid: 087421e946b230a44a29e18a4b39f91f, type: 3}
+    praticable: 0
+    triangles: 212
+  - id: rampe
+    nom: Rampe
+    prefab: {fileID: 3879080488693514370, guid: a5fd07404e0fb0d41b1c6d4dac5d6bc9, type: 3}
+    praticable: 1
+    triangles: 224
+  - id: mur-rondins
+    nom: Palissade
+    prefab: {fileID: 6656343300402981391, guid: 20bfa5e9e821c0b4d9c844d4fa54b9d0, type: 3}
+    praticable: 0
+    triangles: 411
+  - id: mur-rondins-b
+    nom: Palissade, variante
+    prefab: {fileID: 4220377358855982484, guid: 1c7eaaf4706c9d24ea8a1a30c74ffba2, type: 3}
+    praticable: 0
+    triangles: 411
+  - id: mur-planches
+    nom: Mur de planches
+    prefab: {fileID: 907561184640999178, guid: c2216e4ca3031034eba8aa5758dcb90c, type: 3}
+    praticable: 0
+    triangles: 1228
+  - id: mur-planches-b
+    nom: Mur de planches, variante
+    prefab: {fileID: 7566021872288815805, guid: a8a1cbf1a69dc1540876dd94978b66e8, type: 3}
+    praticable: 0
+    triangles: 1228
+  - id: mur-sacs
+    nom: "Mur de sacs et de t\xF4le"
+    prefab: {fileID: 7285407206213790785, guid: 222f8def720c3084c8bf9f75bd0e0243, type: 3}
+    praticable: 0
+    triangles: 2008
+  - id: mur-meurtriere
+    nom: "Mur \xE0 meurtri\xE8re"
+    prefab: {fileID: 8220868910946843356, guid: d6dec6a79b5806f458c11b9ad0d9b676, type: 3}
+    praticable: 0
+    triangles: 1800
+  - id: talus
+    nom: "Talus de tranch\xE9e"
+    prefab: {fileID: 4347718284800947574, guid: 082d5daee094ce2478ad2ec923b3179f, type: 3}
+    praticable: 0
+    triangles: 660
+  - id: clayonnage
+    nom: "Clayonnage de sout\xE8nement"
+    prefab: {fileID: 857259140147808949, guid: eac9c87ae87f3244d98fcc6fc744184f, type: 3}
+    praticable: 0
+    triangles: 152
+  - id: remblai
+    nom: Remblai
+    prefab: {fileID: 3529313963392581446, guid: 7d367c46e0739b343acdb9713c65fa4c, type: 3}
+    praticable: 0
+    triangles: 72
+  - id: poteau-angle
+    nom: Poteau d'angle
+    prefab: {fileID: 8553669197041440208, guid: 2bd26aae65c394f45898849b2eaa3dcd, type: 3}
+    praticable: 0
+    triangles: 620
+  - id: talus-angle
+    nom: Angle de talus
+    prefab: {fileID: 7564734451464376384, guid: 385797626972d074b834a443db909b83, type: 3}
+    praticable: 0
+    triangles: 680
+  - id: parapet-sacs
+    nom: Parapet de sacs
+    prefab: {fileID: 2007902828541967683, guid: fdf252197a65a3a43b952f7d5db73649, type: 3}
+    praticable: 0
+    triangles: 1396
+  - id: barbeles
+    nom: "Barbel\xE9s"
+    prefab: {fileID: 2828191653345417088, guid: 16d1ffe2ea42f2c4780bea05c9090c0b, type: 3}
+    praticable: 0
+    triangles: 1048
+  - id: gabion
+    nom: Gabion
+    prefab: {fileID: 624979723957582367, guid: a88ac9830ce378b43a1bd502552df689, type: 3}
+    praticable: 0
+    triangles: 242
+  - id: tente
+    nom: Tente
+    prefab: {fileID: 912171389047831743, guid: f37a223084005d04fa1e6efe95618403, type: 3}
+    praticable: 0
+    triangles: 892
+  - id: tente-conique
+    nom: Tente conique
+    prefab: {fileID: 2135602089082964764, guid: 9ff7e6dcf47734447b2bb4c5e05d0c77, type: 3}
+    praticable: 0
+    triangles: 620
+  - id: abri
+    nom: Abri
+    prefab: {fileID: 2288437324581729287, guid: 740cd04f7a3782e4691f2ddac8b8d8c5, type: 3}
+    praticable: 0
+    triangles: 5016
+  - id: caisses
+    nom: "Caisses empil\xE9es"
+    prefab: {fileID: 2167088286278790056, guid: 5b1257aadcf3c244a957a11a043c0c99, type: 3}
+    praticable: 0
+    triangles: 574
+  - id: caisse-munitions
+    nom: Caisse de munitions
+    prefab: {fileID: 178807320482941598, guid: e3c0ce55c1ad505448e2f9b953b5cb12, type: 3}
+    praticable: 0
+    triangles: 140
+  - id: tonneaux
+    nom: Tonneaux
+    prefab: {fileID: 4112785848605681372, guid: 5ca58e9cca3162746a631641938d4357, type: 3}
+    praticable: 0
+    triangles: 1056
+  - id: charrette
+    nom: Charrette
+    prefab: {fileID: 8365831356292551388, guid: 3d51214232b9f9a42a674ba3caf9eae8, type: 3}
+    praticable: 0
+    triangles: 1456
+  - id: barque
+    nom: "Barque retourn\xE9e"
+    prefab: {fileID: 3429854507806395529, guid: f6d2be0e4e98167419b74eded3e1997c, type: 3}
+    praticable: 0
+    triangles: 376
+  - id: poteau-lanterne
+    nom: "Poteau \xE0 lanterne"
+    prefab: {fileID: 7816985050910693556, guid: 2f6972f1dcc0b244b8d9f34f5e399796, type: 3}
+    praticable: 0
+    triangles: 582
+  - id: brasero
+    nom: Brasero
+    prefab: {fileID: 2583613284785833864, guid: 4c4fa1e1e33e81542a51518254277cdc, type: 3}
+    praticable: 0
+    triangles: 786
+  - id: panneau-arme
+    nom: Panneau d'arme murale
+    prefab: {fileID: 7803840487641009210, guid: 2f6782c9af323b4469c6b00692285bd3, type: 3}
+    praticable: 0
+    triangles: 256
+  - id: porte-debris
+    nom: "D\xE9bris"
+    prefab: {fileID: 2661762621715098860, guid: 7b609e0e1367bb446998222b96ac0cfd, type: 3}
+    praticable: 0
+    triangles: 2692
+  - id: arbre-mort
+    nom: Arbre mort
+    prefab: {fileID: 864035083705160970, guid: 9fb1a63dc6ff54f4ea0fa89e263fcce7, type: 3}
+    praticable: 0
+    triangles: 1192
+  - id: colline
+    nom: Colline au loin
+    prefab: {fileID: 3218996729247890147, guid: 5f36fbad1b01db5438b48f3eebeea90b, type: 3}
+    praticable: 0
+    triangles: 280
+  continus:
+  - {fileID: 2100000, guid: 083b8c62b55b9964984b4bc90ed96afb, type: 2}
+  ciel: {fileID: 2100000, guid: d16b413f0097d024b9a615e54043fe02, type: 2}

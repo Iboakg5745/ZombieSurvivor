@@ -39,8 +39,19 @@ namespace ZombieSurvivor.Armes
         public float relevageLevier;
         [Tooltip("Endroit à saisir en VR pour manœuvrer la culasse.")]
         public Transform priseCulasse;
+        [Tooltip("Pièces qui reculent avec le verrou sans tourner avec son levier : noix, sûreté, extracteur. Facultatif.")]
+        public Transform culasseSansRotation;
+
+        [Header("Cartouches visibles, facultatif")]
+        [Tooltip("Cartouche tenue par la culasse : elle sort de la chambre avec elle.")]
+        public GameObject cartouche;
+        [Tooltip("Étui tiré, à la même place. Sert aussi de modèle à la douille éjectée.")]
+        public MeshRenderer douille;
+        [Tooltip("Cartouches du magasin ou du chargeur en place, visibles culasse ouverte.")]
+        public GameObject cartouchesMagasin;
 
         Vector3 m_CulasseFermee;
+        Vector3 m_SansRotationFermee;
         Quaternion m_RotationFermee;
         bool m_Memorise;
 
@@ -57,6 +68,8 @@ namespace ZombieSurvivor.Armes
             if (!m_Memorise)
             {
                 culasse.GetLocalPositionAndRotation(out m_CulasseFermee, out m_RotationFermee);
+                if (culasseSansRotation != null)
+                    m_SansRotationFermee = culasseSansRotation.localPosition;
                 m_Memorise = true;
             }
 
@@ -66,12 +79,25 @@ namespace ZombieSurvivor.Armes
             var recul = Mathf.Clamp01((Ouverture - part) / (1f - part));
             culasse.SetLocalPositionAndRotation(m_CulasseFermee + courseCulasse * recul,
                 m_RotationFermee * Quaternion.Euler(0f, 0f, relevageLevier * levier));
+            if (culasseSansRotation != null)
+                culasseSansRotation.localPosition = m_SansRotationFermee + courseCulasse * recul;
         }
 
         public void MontrerChargeur(bool visible)
         {
             if (chargeur != null)
                 chargeur.gameObject.SetActive(visible);
+        }
+
+        /// <summary>Accorde les cartouches visibles avec les munitions. À appeler après chaque geste.</summary>
+        public void MontrerCartouches(in EtatArme etat)
+        {
+            if (cartouche != null)
+                cartouche.SetActive(etat.Chambre == Chambre.Cartouche);
+            if (douille != null)
+                douille.gameObject.SetActive(etat.Chambre == Chambre.Douille);
+            if (cartouchesMagasin != null)
+                cartouchesMagasin.SetActive(etat.Magasin > 0);
         }
     }
 }

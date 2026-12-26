@@ -3,6 +3,126 @@
         {
             "chemin": "Assets/_Projet/Scenes/Menu.unity",
             "empreinte": "A9528D2F528C33967D63F4B7399AD7329EBCF524216AB4F441B42D54CE364C4B"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Armes/Munitions.fbx.meta",
+            "empreinte": "073EF3E70FA6D83EEF8703AD9F0DFA6DFD97681384E4DE81856C4D564A11FF13"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Armes/Munitions_Couleur.png.meta",
+            "empreinte": "A8703A9D37F21D29139F46D620A274FCAF3243366CD5A63A2750D6BEBCD6F88F"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Armes/Munitions_Masque.png.meta",
+            "empreinte": "4E53BED94F15DDBA994FF2B3B5D327792D2F8D545EF01EE56CD56A19E586C5B0"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Armes/Munitions_Normale.png.meta",
+            "empreinte": "AD5036C80F696146E87E542456D11E5099D33710E8EC78D36D8706858F1FA32F"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Armes/BrowningM1903.fbx.meta",
+            "empreinte": "95F9EBDC292FE87C43B0C5D2EBBAD79533CFE9AB050B44DC78D7F0EC54626404"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Armes/BrowningM1903_Couleur.png.meta",
+            "empreinte": "4671FBB54B840BD6AC8A91E9A04CAF0D9E602CB0631867DE1E1EB05076E47298"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Armes/BrowningM1903_Masque.png.meta",
+            "empreinte": "93BE17569C054B8EB9596CE5628C971A29BD763F09EE9146694766E493486B18"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Armes/BrowningM1903_Normale.png.meta",
+            "empreinte": "1105A4AD93C04F0EA94AF26332541BBB6AC12EF911410D928FDE87C0038EA08C"
+        },
+        {
+            "chemin": "Assets/_Projet/Materiaux/ArmeMunitions.mat",
+            "empreinte": "889E28E11546B135763CD23634A5ACA7B6EF514158D4952CBA67881CA5D63B96"
+        },
+        {
+            "chemin": "Assets/_Projet/Materiaux/ArmeBrowning.mat",
+            "empreinte": "E2D344D3814239DB8E2DF4B160D6468CFC81A7BFBD31D0ACF615A9B7CE419829"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Armes/BrowningM1903.prefab",
+            "empreinte": "94FA650780692CD440F64517432B903481914A7CF8424FFEC8970FA697945517"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Armes/Munitions_Couleur.jpg.meta",
+            "empreinte": "8134DAF21105DA60B4047C4D0371B88A5AE357E1FD69E48BA2629B9B6FA0B9F2"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Armes/BrowningM1903_Couleur.jpg.meta",
+            "empreinte": "920C860D0F6F2A7DC158120B24ADE260462C39D9C0753C9EDC7E7938E93BEB5B"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Armes/MauserM1903.fbx.meta",
+            "empreinte": "5A09F5141A87965E4D067ACA771905F0D82AE065868993DD4B44B9317A408C0D"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Armes/MauserM1903_Couleur.jpg.meta",
+            "empreinte": "B66325A855EB1E6386A53C75A4557C4E39A2F1C5DC329934D28E89D90D53A4A4"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Armes/MauserM1903_Masque.png.meta",
+            "empreinte": "1CFB5FE91C143D2498F2178190010B78A77A44916468E7AC17A7C152FFD9CA08"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Armes/MauserM1903_Normale.png.meta",
+            "empreinte": "8B8361AB705631105083A8464AA1B5F181BAB117E7F11AC657A77E877563AC87"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Armes/Couteau.fbx.meta",
+            "empreinte": "03A3BFBC61DADD7056CE436A9F6E1F367425A07FDB7CDBE9BE9FCC414C9B5986"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Armes/Couteau_Couleur.jpg.meta",
+            "empreinte": "D9443CCE04B3713A1D21FA58ABC48CB5F203337EC2618A3C6C586986A0B35BCC"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Armes/Couteau_Masque.png.meta",
+            "empreinte": "F775397309413F5E6B7E8A7A8CBE86114CCFF15277770DCC692DA80F9CC7DFDA"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Armes/Couteau_Normale.png.meta",
+            "empreinte": "5B22E2711093ACE8EA2F6D6C76A1111AD570DBE7210F8717F371AF53B946B1EB"
+        },
+        {
+            "chemin": "Assets/_Projet/Materiaux/ArmeMauser.mat",
+            "empreinte": "72EFA6916087D5F46ABC61FDB8616F3AFDAAB4F8EE30A447D099F4C3A58818A7"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Armes/MauserM1903.prefab",
+            "empreinte": "E9A9E63F252321CC877B22733768DC0B96C8C2C2AD82A4A014D482D795FDE9C7"
+        },
+        {
+            "chemin": "Assets/_Projet/Materiaux/ArmeCouteau.mat",
+            "empreinte": "8B93ABB848BF30C5C75CB10D90DF13591B9C2777DB666B7A33F51E052C1284CC"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Armes/Couteau.prefab",
+            "empreinte": "B54765C1B3E9FB65751FF2D799067C11A1E1138F4AE964C5B49BCD53D27AF3D4"
+        },
+        {
+            "chemin": "Assets/_Projet/Materiaux/EffetLueurs.png.meta",
+            "empreinte": "C231B0616B666C4C3F388556005D9A764A1E83C70E0D8650F1342654DC22C9B9"
+        },
+        {
+            "chemin": "Assets/_Projet/Materiaux/EffetMatieres.png.meta",
+            "empreinte": "74841FDE0542E207659400082AF205A157E54D7B9F04E1633F676C993D14CFF4"
+        },
+        {
+            "chemin": "Assets/_Projet/Materiaux/EffetLueurs.mat",
+            "empreinte": "C75D886A1FC15BA9F487EF01BB3927A3D6FF869D82C0E4B97999CE303B3EDDE5"
+        },
+        {
+            "chemin": "Assets/_Projet/Materiaux/EffetMatieres.mat",
+            "empreinte": "22975BDB69EED3A85A4D2AF1E9A7E5AF1A8E3666E620770DB34E2D64BC3BF9EC"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Effets/EffetsCombat.prefab",
+            "empreinte": "1FD897DE5496CD494508352163C1364AEE5ED1F18886BDCD049C11E9653B3914"
         }
     ]
 }

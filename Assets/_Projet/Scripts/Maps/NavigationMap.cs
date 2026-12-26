@@ -63,6 +63,7 @@ namespace ZombieSurvivor.Maps
             reglages.voxelSize = k_Voxel;
             reglages.overrideTileSize = true;
             reglages.tileSize = k_Tuile;
+            reglages.buildHeightMesh = true; // sinon, les pieds flottent de 5 cm, et de 20 cm sur les rampes
             // Un cœur sur deux : l'image continue de s'afficher dans le casque pendant le calcul.
             reglages.maxJobWorkers = (uint)Mathf.Max(1, SystemInfo.processorCount / 2);
 

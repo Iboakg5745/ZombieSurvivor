@@ -63,7 +63,8 @@ namespace ZombieSurvivor.Maps
             normale.Normalize();
             if (Mathf.Abs(normale.y) >= k_Plat)
                 return 0;
-            return Mathf.Abs(normale.x) > Mathf.Abs(normale.z) ? 1 : 2;
+            // La petite marge évite qu'une face à 45° change de côté d'un triangle à l'autre.
+            return Mathf.Abs(normale.x) * 1.05f > Mathf.Abs(normale.z) ? 1 : 2;
         }
 
         static void Placer(Vector3 position, Vector3 normale, int cote, out Vector2 texture, out Vector4 tangente)

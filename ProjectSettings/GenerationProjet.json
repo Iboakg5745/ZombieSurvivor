@@ -795,6 +795,18 @@
         {
             "chemin": "Assets/_Projet/Prefabs/Personnages/Joueur.prefab",
             "empreinte": "1AD4092C4763BEBAC2E6892F84AA1E99DE3FB72692E1019C3C2D5497FF8B30B7"
+        },
+        {
+            "chemin": "Assets/_Projet/Materiaux/VrVoile.mat",
+            "empreinte": "DE173D7F478529BDBB81A1B798B92789488C6B9E2CE7B9CB0186F3E64D24B7F8"
+        },
+        {
+            "chemin": "Assets/_Projet/Materiaux/VrRepere.mat",
+            "empreinte": "1752C1897DDC5F4BDC01F9C107EBC15CE032C7DB5DD7099922199526D4861E2C"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Joueur/JoueurVr.prefab",
+            "empreinte": "70E73008F97ACE9031B17D7EFE506596C1419840EB26F6A20B6DA24F9C670BC4"
         }
     ]
 }

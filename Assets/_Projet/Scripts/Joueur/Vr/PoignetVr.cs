@@ -1,0 +1,27 @@
+using UnityEngine;
+
+namespace ZombieSurvivor.Joueur
+{
+    /// <summary>Repère au dos du poignet, où l'interface affiche une montre : +Z sort du bras, +Y vers le haut du texte.</summary>
+    public sealed class PoignetVr
+    {
+        /// <summary>Depuis la paume : vers le dos de la main, puis en arrière jusqu'au poignet.</summary>
+        static readonly Vector3 k_Place = new(0.042f, 0.005f, -0.1f);
+
+        public Transform Repere { get; private set; }
+
+        public void Creer(Transform racine)
+        {
+            Repere = new GameObject("Poignet").transform;
+            Repere.SetParent(racine, false);
+        }
+
+        public void Placer(MainVr main, in Pose paume)
+        {
+            var place = k_Place;
+            place.x *= main.Cote; // le dos de la main gauche regarde à gauche
+            Repere.SetPositionAndRotation(paume.position + paume.rotation * place,
+                paume.rotation * Quaternion.LookRotation(Vector3.right * main.Cote, Vector3.up));
+        }
+    }
+}

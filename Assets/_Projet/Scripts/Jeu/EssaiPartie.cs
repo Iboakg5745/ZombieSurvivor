@@ -130,6 +130,9 @@ namespace ZombieSurvivor.Jeu
             var relance = m_Arguments.Contient(ArgumentsLancement.Relance)
                 ? Time.realtimeSinceStartup + m_Arguments.Nombre(ArgumentsLancement.Relance, 30f)
                 : float.PositiveInfinity;
+            var photo = m_Arguments.TryValeur(ArgumentsLancement.Capture, out var image)
+                ? Time.realtimeSinceStartup + duree * 0.6f
+                : float.PositiveInfinity;
             var partie = Guid.Empty;
             while (Time.realtimeSinceStartup < fin && m_Jeu.Etat is EtatJeu.EnPartie or EtatJeu.Chargement)
             {
@@ -137,6 +140,11 @@ namespace ZombieSurvivor.Jeu
                 {
                     relance = float.PositiveInfinity;
                     m_Jeu.Relancer();
+                }
+                if (Time.realtimeSinceStartup > photo)
+                {
+                    photo = float.PositiveInfinity;
+                    ScreenCapture.CaptureScreenshot(image);
                 }
                 if (m_Jeu.Etat == EtatJeu.EnPartie)
                 {

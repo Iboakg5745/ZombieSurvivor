@@ -1,5 +1,43 @@
 # Tests manuels
 
+## Phases 1 et 2
+Programme : `Builds/Windows/ZombieSurvivor.exe`. À me dire à chaque fois : le numéro de l'étape et ce que tu as vu.
+
+### A. Seul, sur écran plat
+1. « Jouer seul ». Tu pars avec un pistolet et un couteau. Tue les zombies du premier round.
+2. Vise la tête, tire, recharge (R), donne un coup de couteau (V). Regarde tes mains : elles doivent bien tenir l'arme.
+3. Au mur éclairé, achète le Mauser (E, 750 points). Vise : la mire doit être dégagée. Une balle traverse plusieurs zombies.
+4. Ouvre la porte de débris (750 points), descends dans la tranchée et remonte par la rampe, sans accrocher.
+5. Essaie de sortir de la map en sautant sur les caisses, la charrette et la barque.
+6. Échap : le jeu s'arrête. Change la sensibilité et une touche dans « Options ». Reprends.
+7. Laisse-toi mordre : l'écran rougit, la vie remonte si tu t'éloignes. À terre, tu peux encore tirer au pistolet.
+8. Perds la partie, puis « Rejouer » : tout repart de zéro.
+9. Joue avec une manette : les touches affichées doivent changer.
+10. Écoute les tirs, les râles, les pas et l'ambiance. Note ce qui sonne faux ou trop fort.
+
+### B. À plusieurs
+1. Sur le même PC : lance le jeu deux fois, la seconde avec `-playerId joueur2`. L'un crée la partie, l'autre rejoint `127.0.0.1`.
+   Windows demande d'autoriser le jeu dans le pare-feu la première fois : accepte pour les réseaux privés.
+2. Regarde l'autre joueur marcher, courir, s'accroupir et recharger. Ses pieds ne doivent pas glisser.
+3. L'un tombe, l'autre le relève (maintenir E près de lui). S'il meurt, il revient au round suivant.
+4. L'invité quitte puis revient : il retrouve ses points et ses armes au round suivant.
+5. L'hôte quitte : l'invité revient au menu avec un message.
+6. Depuis un autre réseau : ouvre le port 7777 en UDP sur ta box vers le PC hôte. L'ami rejoint ton adresse IP publique.
+7. Commence seul, puis Échap et « Ouvrir aux amis » : un ami doit pouvoir entrer.
+
+### C. En VR
+Lance Link, Air Link, Steam Link ou Virtual Desktop, puis choisis « Passer en VR » et mets le casque.
+1. Le sol et ta hauteur semblent-ils justes ? Sinon : Options, « Régler ma hauteur ».
+2. Prends le pistolet à ta hanche et vise : le canon doit pointer là où ta main pointe.
+3. Recharge le pistolet : éjecte le chargeur, prends-en un à la ceinture, insère-le, tire la glissière.
+4. Achète le Mauser au mur, tiens-le à deux mains, tire. Recharge : verrou, lame-chargeur, pousser, refermer.
+5. Prends le couteau sur ta poitrine et frappe. Un vrai coup blesse, un petit mouvement non.
+6. Marche, cours et tourne pendant cinq minutes. Note si tu as la nausée et essaie les bords assombris.
+7. Passe la tête dans un mur : l'image devient noire, puis revient.
+8. Essaie « gaucher » et « assis ».
+9. Un joueur VR et un joueur sur écran plat : chacun doit voir la tête et les mains de l'autre bouger.
+10. Reviens sur écran plat en pleine partie, puis repasse en VR.
+
 ## Phase 0
 Programme : `Builds/Windows/ZombieSurvivor.exe`
 

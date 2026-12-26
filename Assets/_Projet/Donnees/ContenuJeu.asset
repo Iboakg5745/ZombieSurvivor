@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6efa1fd67e8ec0d4b854e1fe1a5c1fbb, type: 3}
+  m_Name: ContenuJeu
+  m_EditorClassIdentifier: ZombieSurvivor.Joueur::ZombieSurvivor.Joueur.ContenuJeu
+  reglages: {fileID: 11400000, guid: 78a451a319ac6164bae4592be0a80248, type: 2}
+  joueur: {fileID: 11400000, guid: c34fe47d914d18e45a78e8dc95ff7de8, type: 2}
+  armes: {fileID: 11400000, guid: a15c025c153ed23459419ab17407a85c, type: 2}
+  ennemis: {fileID: 11400000, guid: 548aa46e944b43a408d9b98959d091a0, type: 2}
+  pieces: {fileID: 11400000, guid: a6f5ecdbb80fd704cac403b6f5cfd105, type: 2}
+  sons: {fileID: 11400000, guid: aa2ea7f045f8e764495140941b460f98, type: 2}
+  corps: {fileID: 1674201658721417821, guid: 48b1851975e9bb04ea80fb0c4ad1d2ac, type: 3}
+  joueurVr: {fileID: 7666018929088610212, guid: 1ca7e9b5da76c864490f3b1b67b0a02b, type: 3}
+  couteau: {fileID: 3147935341081191401, guid: f28f70b9b57c6a245951d1675f2e7ee1, type: 3}
+  effets: {fileID: 7115326635117922437, guid: cd433dd777870e64d97945710c81d960, type: 3}

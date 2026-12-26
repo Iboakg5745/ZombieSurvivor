@@ -2,7 +2,7 @@
     "fichiers": [
         {
             "chemin": "Assets/_Projet/Scenes/Menu.unity",
-            "empreinte": "A9528D2F528C33967D63F4B7399AD7329EBCF524216AB4F441B42D54CE364C4B"
+            "empreinte": "A9D821E67A5A86A4A662A8D2B8CA92DD6D38507A5C0F749A159799DA8E0B5BA9"
         },
         {
             "chemin": "Assets/_Projet/Materiaux/MapDecor.mat",
@@ -807,6 +807,18 @@
         {
             "chemin": "Assets/_Projet/Prefabs/Joueur/JoueurVr.prefab",
             "empreinte": "70E73008F97ACE9031B17D7EFE506596C1419840EB26F6A20B6DA24F9C670BC4"
+        },
+        {
+            "chemin": "Assets/_Projet/Donnees/Partie/ReglagesPartie.asset",
+            "empreinte": "1ED15BE1EFB545CA2F85E2F0E6D464F3E999EA95EC1646A07352341BECCF4611"
+        },
+        {
+            "chemin": "Assets/_Projet/Donnees/Partie/ReglagesJoueur.asset",
+            "empreinte": "32CC49983CC09F1B65FE9F928CCD08557048BD0FFD5FB1EAF58F608C16B26E66"
+        },
+        {
+            "chemin": "Assets/_Projet/Donnees/ContenuJeu.asset",
+            "empreinte": "06E00DAEA885B8EAEFC924290078017F282EE75E46B1CEB8C53022F1A50970C0"
         }
     ]
 }

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f4dc3669c3c1234abe82fd8806a35b8, type: 3}
+  m_Name: ReglagesJoueur
+  m_EditorClassIdentifier: ZombieSurvivor.Joueur::ZombieSurvivor.Joueur.ReglagesJoueur
+  rayon: 0.3
+  hauteur: 1.8
+  yeux: 1.65
+  hauteurAccroupi: 1.2
+  yeuxAccroupi: 1.05
+  yeuxATerre: 0.55
+  marche: 0.35
+  vitesseMarche: 3.4
+  vitesseCourse: 5.4
+  vitesseAccroupi: 1.7
+  vitesseVisee: 2
+  vitesseATerre: 0.6
+  vitesseSpectateur: 6
+  acceleration: 12
+  hauteurSaut: 0.95
+  gravite: 18

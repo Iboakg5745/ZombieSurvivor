@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08ea02b7dbb08004886ebba5a5b21cf7, type: 3}
+  m_Name: ReglagesPartie
+  m_EditorClassIdentifier: ZombieSurvivor.Partie::ZombieSurvivor.Partie.ReglagesPartie
+  joueursMaximum: 8
+  vie: 100
+  delaiRegeneration: 5
+  regenerationParSeconde: 30
+  pasRegeneration: 6
+  dureeAgonie: 40
+  dureeReanimation: 3.5
+  porteeReanimation: 2
+  vieApresReanimation: 60
+  reanimationsSeul: 2
+  delaiReanimationSeul: 6
+  protectionReleve: 2
+  pointsDepart: 500
+  pointsTouche: 8
+  pointsElimination: 50
+  pointsTete: 40
+  pointsCouteau: 70
+  pointsReanimation: 100
+  attentePremiere: 8
+  attenteEntre: 10
+  totalBase: 8
+  totalParRound: 4
+  totalCarre: 0.15
+  totalParJoueur: 0.5
+  vivantsBase: 24
+  vivantsParJoueur: 6
+  vivantsPlafond: 64
+  vieBase: 100
+  vieParRound: 75
+  roundPalier: 9
+  vieFacteur: 1.1
+  viePlafond: 1000000
+  intervalle: 2
+  intervalleFacteur: 0.93
+  intervalleMinimum: 0.2
+  distanceMinimale: 9
+  trajetMaximal: 60
+  distanceAbandon: 55
+  delaiBlocage: 10
+  premierRoundCoureurs: 3
+  coureursParRound: 0.08
+  coureursMaximum: 0.85
+  degatsCouteau: 160
+  intervalleCouteau: 0.6
+  porteeCouteau: 1.9
+  porteeObjets: 2.5
+  toleranceTir: 0.6
+  retardMaximal: 0.8

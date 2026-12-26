@@ -34,5 +34,5 @@ Toutes datées du 2026-12-25 sauf mention contraire.
 | Mort et arrivée en cours | Spectateur libre jusqu'au round suivant | Voir la partie sans la gêner. |
 | Casque débranché chez l'hôte | Retour à l'écran plat, la partie continue | Un câble ne doit pas couper la partie des amis. |
 | Corps | Placement des bras par un calcul maison à deux os | Même code pour soi, les autres et la VR, sans graphe d'animation par joueur. |
-| Fichiers du jeu | Images, modèles et sons de `Assets/_Projet` hors Git LFS | Quota LFS du compte GitHub dépassé. LFS reste pour les gros packs. |
+| Fichiers du jeu | Images, modèles, sons et polices de `Assets/_Projet`, et icône du modèle Unity, hors Git LFS | Quota LFS du compte GitHub dépassé. Commits locaux réécrits le 26/12/2026, avec accord, pour retirer les 3 fichiers LFS. LFS reste pour les gros packs. |
 | Essais automatiques | Un robot remplace seulement le clavier (`-robot`) | Il passe par le même chemin qu'un vrai joueur et peut jouer à plusieurs sur un PC. |

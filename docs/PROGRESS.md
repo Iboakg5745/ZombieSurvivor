@@ -45,8 +45,8 @@ Mis à jour le 2026-12-26. **Phases 1 et 2 jouables. Relecture, mesures et tests
 - Le modèle Unity a laissé `SampleScene.unity`, `TutorialInfo` et `Readme.asset`. Suppression possible avec l'accord de l'utilisateur.
 
 ## Bloqué
-- Le push sur `origin` est refusé : quota Git LFS du compte GitHub dépassé, à cause de l'icône `URP.png` du modèle Unity.
-  Il faut l'accord de l'utilisateur pour réécrire les commits locaux, ou augmenter le quota.
+- Le quota Git LFS du compte GitHub est dépassé. Plus aucun fichier du projet n'utilise LFS, mais un pack ajouté hors de
+  `Assets/_Projet` l'utiliserait et bloquerait de nouveau l'envoi.
 
 ## Prochaine action
 Relire tout le code des phases 1 et 2, mesurer 64 zombies et 8 joueurs, puis attendre le retour sur `docs/TESTS_MANUELS.md`.

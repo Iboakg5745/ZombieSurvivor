@@ -240,8 +240,9 @@ namespace ZombieSurvivor.Interface
             var touche = new IconeCommande();
             touche.Montrer("<Keyboard>/enter");
             m_ActionSalon.Add(touche);
-            m_ActionSalon.Add(new Label("lancer la partie, ou par le menu Pause") { pickingMode = PickingMode.Ignore });
-            m_ActionSalon.Q<Label>(className: "unity-label").AddToClassList("petit");
+            var texte = new Label("lance la partie, ou passe par le menu Pause") { pickingMode = PickingMode.Ignore };
+            texte.AddToClassList("petit");
+            m_ActionSalon.Add(texte);
         }
 
         void RefaireSalon(FicheJoueur fiche) => m_SalonARefaire = true;

@@ -7,8 +7,9 @@ namespace ZombieSurvivor.Interface
     public sealed class BordsRouges : VisualElement
     {
         const int k_Cotes = 48;
-        static readonly Color s_Bord = new(0.55f, 0.02f, 0.01f, 0.85f);
-        static readonly Color s_Centre = new(0.55f, 0.02f, 0.01f, 0f);
+        const int k_Anneaux = 6;
+        const float k_Opacite = 0.62f;
+        static readonly Color s_Rouge = new(0.5f, 0.02f, 0.01f);
 
         float m_Force = -1f;
 
@@ -31,26 +32,35 @@ namespace ZombieSurvivor.Interface
         void Dessiner(MeshGenerationContext contexte)
         {
             var zone = contentRect;
-            var maillage = contexte.Allocate(k_Cotes * 2, k_Cotes * 6);
+            const int parCote = k_Anneaux + 1;
+            var maillage = contexte.Allocate(k_Cotes * parCote, k_Cotes * k_Anneaux * 6);
             for (var i = 0; i < k_Cotes; i++)
             {
                 var angle = i * Mathf.PI * 2f / k_Cotes;
                 var sens = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-                // Du bord de l'écran vers une ellipse transparente.
+                // Du bord de l'écran vers une ellipse transparente. L'opacité tombe vite : le centre reste net.
                 var bord = sens / Mathf.Max(Mathf.Abs(sens.x), Mathf.Abs(sens.y));
-                Point(maillage, zone, bord, s_Bord);
-                Point(maillage, zone, sens * 0.72f, s_Centre);
+                for (var anneau = 0; anneau <= k_Anneaux; anneau++)
+                {
+                    var part = anneau / (float)k_Anneaux;
+                    var couleur = s_Rouge;
+                    couleur.a = k_Opacite * (1f - part) * (1f - part);
+                    Point(maillage, zone, Vector2.Lerp(bord, sens * 0.7f, part), couleur);
+                }
             }
             for (var i = 0; i < k_Cotes; i++)
             {
-                var a = (ushort)(i * 2);
-                var b = (ushort)((i + 1) % k_Cotes * 2);
-                maillage.SetNextIndex(a);
-                maillage.SetNextIndex(b);
-                maillage.SetNextIndex((ushort)(a + 1));
-                maillage.SetNextIndex((ushort)(a + 1));
-                maillage.SetNextIndex(b);
-                maillage.SetNextIndex((ushort)(b + 1));
+                for (var anneau = 0; anneau < k_Anneaux; anneau++)
+                {
+                    var a = (ushort)(i * parCote + anneau);
+                    var b = (ushort)((i + 1) % k_Cotes * parCote + anneau);
+                    maillage.SetNextIndex(a);
+                    maillage.SetNextIndex(b);
+                    maillage.SetNextIndex((ushort)(a + 1));
+                    maillage.SetNextIndex((ushort)(a + 1));
+                    maillage.SetNextIndex(b);
+                    maillage.SetNextIndex((ushort)(b + 1));
+                }
             }
         }
 

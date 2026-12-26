@@ -86,6 +86,7 @@ namespace ZombieSurvivor.Joueur
             Scores = Bouton("Tableau des scores", "<Keyboard>/tab", "<Gamepad>/select");
             Pause = m_Carte.AddAction("Pause", InputActionType.Button, "<Keyboard>/escape");
             Pause.AddBinding("<Gamepad>/start");
+            Pause.AddBinding("<XRController>/{MenuButton}");
 
             m_Carte.actionTriggered += Suivre;
             if (!string.IsNullOrEmpty(options.touches))

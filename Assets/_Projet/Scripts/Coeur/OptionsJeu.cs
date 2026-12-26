@@ -63,6 +63,9 @@ namespace ZombieSurvivor.Coeur
         [Range(-0.6f, 1f)] public float hauteurAjoutee;
         public bool gaucher;
 
+        /// <summary>Vrai : garder la poignée serrée pour tenir une arme. Faux : un appui la prend, un autre la range.</summary>
+        public bool serrerEnMaintenant = true;
+
         /// <summary>Angle de l'arme dans la main, en degrés, pour s'adapter à la forme de la manette.</summary>
         [Range(-40f, 40f)] public float angleArme;
         [Range(0f, 1f)] public float vibrations = 0.8f;

@@ -1,11 +1,13 @@
 using UnityEngine;
 using UnityEngine.InputSystem.XR;
+using ZombieSurvivor.Coeur;
 
 namespace ZombieSurvivor.Joueur
 {
     /// <summary>
     /// La seule caméra du jeu et son point d'attache au sol. Le menu, le joueur sur écran plat et le joueur en VR
-    /// s'en servent à tour de rôle. En VR, seul le suivi du casque bouge la caméra par rapport à cet objet.
+    /// s'en servent à tour de rôle. En VR, seul le suivi du casque bouge la caméra par rapport à cet objet, et tout
+    /// ce qui vient du casque ou des manettes se lit dans son repère.
     /// </summary>
     public sealed class OrigineJoueur : MonoBehaviour
     {
@@ -32,6 +34,12 @@ namespace ZombieSurvivor.Joueur
             if (!actif)
                 ReplacerCamera();
         }
+
+        /// <summary>
+        /// Recalibrage : règle la hauteur ajoutée pour que les yeux du joueur, dans sa position actuelle, assis ou debout,
+        /// soient à la hauteur voulue.
+        /// </summary>
+        public void Recalibrer(OptionsJeu options, float yeux) => options.hauteurAjoutee = yeux - m_Camera.transform.localPosition.y;
 
         /// <summary>Remet la caméra à sa place dans le décor du menu.</summary>
         public void RevenirAuMenu()

@@ -24,6 +24,12 @@ namespace ZombieSurvivor.Joueur
         /// <summary>Ce que le joueur peut utiliser ici, à montrer dans l'aide.</summary>
         public Interaction Interaction { get; protected set; }
 
+        /// <summary>
+        /// Dos du poignet de la main libre, où afficher la montre en VR : +Z sort du bras, +Y vers le haut du texte.
+        /// Null sur écran plat.
+        /// </summary>
+        public virtual Transform Poignet => null;
+
         public abstract Vector3 Pieds { get; }
 
         /// <summary>Direction du corps, en degrés.</summary>

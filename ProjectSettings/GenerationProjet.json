@@ -3,6 +3,66 @@
         {
             "chemin": "Assets/_Projet/Scenes/Menu.unity",
             "empreinte": "A9528D2F528C33967D63F4B7399AD7329EBCF524216AB4F441B42D54CE364C4B"
+        },
+        {
+            "chemin": "Assets/_Projet/Donnees/Ennemis/Animations.asset",
+            "empreinte": "4DC303C236803DB75E8946430B2CE863932643F0D5EFA276CC6CF9B5396E520A"
+        },
+        {
+            "chemin": "Assets/_Projet/Materiaux/Personnage Zombie.mat",
+            "empreinte": "9FE34E80FBA7A1795D4DF9EC4983B045FD6780C47C20A731B836F37BFAFE6D38"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Zombie EntierToile.asset",
+            "empreinte": "CC9910D37B1B8E6C07009CACC5BC78BFBD33A462CD3BD195FC5B179931BEC0F4"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Zombie DechireBonnet.asset",
+            "empreinte": "EE3C4CB7B43A4F59E6E0A3EFAE560B3FE47C1CD62C7B2D8851B3AD7E4713E2CF"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Zombie DechireToile.asset",
+            "empreinte": "2F05EF9A27C86FB4C45D7436D66D851E4A30A19BCA61D1AA725D61BE2E315223"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Zombie DechireNu.asset",
+            "empreinte": "0B7DB4A0DD094B3CF74DAB35DC0CAA8A22026FFFCF1DA042DD4EC2A12A4182F1"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Zombie EntierCasque.asset",
+            "empreinte": "AA18EA5AC11B6AF51B4F241DB263AC87C161C9AFB5E63665AB2D8E2B8B92253F"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Zombie DechireCasquette.asset",
+            "empreinte": "F100D74B0E14AC889C2BF4D13EB7B654F5E0F358C7F7A267DB72EF564D008F30"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Zombie EntierNu.asset",
+            "empreinte": "89E16A45F90D90DC9F92572E515EAAA5C9F56CCB6BB9ADD99F4236501DB26B03"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Zombie EntierChapeau.asset",
+            "empreinte": "C2DFD11C88B95398EBA1E59264BBD93E67B344B094D172DEE71BAB019D20F6B9"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Zombie EntierKepi.asset",
+            "empreinte": "85CFB663A9C9B6899A77B7F74511E4EA568D984036FC15987824DC355A01DF6B"
+        },
+        {
+            "chemin": "Assets/_Projet/Modeles/Personnages/Maillages/Zombie DechireKepi.asset",
+            "empreinte": "CCA6743D65670D529E718EF041EC935B05F8A4A34C88BAE5667A48BAB63592E2"
+        },
+        {
+            "chemin": "Assets/_Projet/Donnees/Ennemis/Zombie.asset",
+            "empreinte": "F01583F7CAFDAC07349A7B70F783745248B38E6CB7D3EE8983E056D520B3292B"
+        },
+        {
+            "chemin": "Assets/_Projet/Prefabs/Personnages/Zombie.prefab",
+            "empreinte": "D19BFDC8EC7FD15347757F57AB76155804F1271F3412AF9C0775DD0ECFED28B3"
+        },
+        {
+            "chemin": "Assets/_Projet/Donnees/Ennemis/CatalogueEnnemis.asset",
+            "empreinte": "829D95CC373EF2EBE712887831308407282C3D4E7BB5E47CCFF4CF7CD73CB33A"
         }
     ]
 }

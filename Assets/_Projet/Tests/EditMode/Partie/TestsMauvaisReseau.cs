@@ -176,7 +176,7 @@ namespace ZombieSurvivor.Tests.EditMode
             pose.TenuDroite = ObjetTenu.Arme1;
             pose.DoigtsDroite = new Vector2(1f, 0.4f);
             pose.Ecrire(ecriture);
-            Assert.AreEqual(43, ecriture.Longueur);
+            Assert.AreEqual(53, ecriture.Longueur);
             var relue = PoseJoueur.Lire(lecture.Lire(ecriture.Octets, ecriture.Longueur));
             Assert.AreEqual(0, lecture.Restant);
             Assert.Less((relue.Pieds - pose.Pieds).magnitude, 0.01f);

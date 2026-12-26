@@ -7,6 +7,7 @@ using System.Threading;
 using UnityEngine;
 using UnityEngine.UIElements;
 using ZombieSurvivor.Coeur;
+using ZombieSurvivor.Jeu;
 using ZombieSurvivor.VR;
 using Debug = UnityEngine.Debug;
 
@@ -41,19 +42,19 @@ namespace ZombieSurvivor.Interface
 
         IEnumerator Start()
         {
-            var menu = GetComponent<MenuPrincipal>();
+            var jeu = FindAnyObjectByType<MaitreDuJeu>();
             yield return new WaitForSecondsRealtime(2f);
             VerifierMenu();
             VerifierOpenXrAbsent();
 
             if (m_Arguments.Contient(ArgumentsLancement.TestVr))
             {
-                menu.BasculerVr();
-                while (menu.Session.Etat == EtatVr.Demarrage)
+                jeu.BasculerVr();
+                while (jeu.Session.Etat == EtatVr.Demarrage)
                     yield return null;
-                Debug.Log($"[TestDemarrage] VR : {menu.Session.Etat}");
+                Debug.Log($"[TestDemarrage] VR : {jeu.Session.Etat}");
                 if (m_Arguments.TryValeur(ArgumentsLancement.TestVr, out var attendu)
-                    && !attendu.Equals(menu.Session.Etat.ToString(), StringComparison.OrdinalIgnoreCase))
+                    && !attendu.Equals(jeu.Session.Etat.ToString(), StringComparison.OrdinalIgnoreCase))
                     Debug.LogError($"[TestDemarrage] État VR attendu : {attendu}");
                 yield return new WaitForSecondsRealtime(1f);
             }
@@ -68,11 +69,11 @@ namespace ZombieSurvivor.Interface
                     Debug.LogError($"[TestDemarrage] Capture absente : {chemin}");
             }
 
-            menu.Session.Arreter();
+            jeu.Session.Arreter();
             yield return null;
             Application.logMessageReceivedThreaded -= Compter;
             Debug.Log($"[TestDemarrage] Terminé, erreurs : {m_Erreurs}");
-            menu.Quitter(m_Erreurs == 0 ? 0 : 1);
+            jeu.QuitterLeJeu(m_Erreurs == 0 ? 0 : 1);
         }
 
         void OnDestroy() => Application.logMessageReceivedThreaded -= Compter;
@@ -81,7 +82,7 @@ namespace ZombieSurvivor.Interface
         void Expirer()
         {
             Debug.LogError($"[TestDemarrage] Pas terminé après {k_DelaiMaximal} s.");
-            GetComponent<MenuPrincipal>().Quitter(1);
+            FindAnyObjectByType<MaitreDuJeu>().QuitterLeJeu(1);
         }
 
         void VerifierMenu()

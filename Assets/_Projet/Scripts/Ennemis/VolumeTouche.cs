@@ -22,11 +22,12 @@ namespace ZombieSurvivor.Ennemis
         public ZoneCorps zone;
 
         /// <summary>Distance le long du rayon où la capsule est touchée, ou faux.</summary>
-        public bool Toucher(Vector3 origine, Vector3 direction, float portee, out float distance)
+        /// <param name="marge">Ajoutée au rayon de la capsule, en mètres : épaisseur d'une lame, geste imprécis.</param>
+        public bool Toucher(Vector3 origine, Vector3 direction, float portee, float marge, out float distance)
         {
             var a = os.TransformPoint(debut);
             var b = os.TransformPoint(fin);
-            return RayonCapsule(origine, direction, portee, a, b, rayon, out distance);
+            return RayonCapsule(origine, direction, portee, a, b, rayon + marge, out distance);
         }
 
         /// <summary>Rayon contre capsule. <paramref name="direction"/> est normalisée.</summary>

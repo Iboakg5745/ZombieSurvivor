@@ -61,6 +61,13 @@ namespace ZombieSurvivor.Partie
             return true;
         }
 
+        /// <summary>Dernier état reçu pour cette place, sans le retard d'affichage. À lire après <see cref="Lire"/>.</summary>
+        public EtatEnnemi Dernier(int id)
+        {
+            m_Places[id].Etats.Lire(double.MaxValue, out var etat);
+            return etat;
+        }
+
         /// <summary>État à afficher pour cette place, ou faux s'il n'y a pas d'ennemi vivant.</summary>
         /// <param name="heure">Heure affichée, déjà en retard sur celle du serveur.</param>
         public bool Lire(int id, double heure, out EtatEnnemi etat)

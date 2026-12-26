@@ -12,6 +12,7 @@ using UnityEngine.XR.Management;
 using UnityEngine.XR.OpenXR.Features.Mock;
 using UnityEngine.XR.OpenXR.NativeTypes;
 using ZombieSurvivor.Interface;
+using ZombieSurvivor.Jeu;
 using ZombieSurvivor.VR;
 using Object = UnityEngine.Object;
 
@@ -31,7 +32,7 @@ namespace ZombieSurvivor.Tests.PlayMode
             RuntimePerdu
         }
 
-        MenuPrincipal m_Menu;
+        MaitreDuJeu m_Jeu;
 
         static bool OpenXrCharge => XRGeneralSettings.Instance.Manager.activeLoader != null;
 
@@ -51,13 +52,13 @@ namespace ZombieSurvivor.Tests.PlayMode
 
             yield return SceneManager.LoadSceneAsync("Menu");
             yield return null;
-            m_Menu = Object.FindAnyObjectByType<MenuPrincipal>();
+            m_Jeu = Object.FindAnyObjectByType<MaitreDuJeu>();
         }
 
         [TearDown]
         public void Debrancher()
         {
-            m_Menu.Session.Arreter();
+            m_Jeu.Session.Arreter();
             MockRuntime.Instance.enabled = false;
         }
 
@@ -84,9 +85,9 @@ namespace ZombieSurvivor.Tests.PlayMode
 
         IEnumerator PasserEnVr()
         {
-            m_Menu.BasculerVr();
-            yield return AttendreTantQue(() => m_Menu.Session.Etat == EtatVr.Demarrage, "Démarrage de la VR trop long.");
-            Assert.AreEqual(EtatVr.Active, m_Menu.Session.Etat, m_Menu.Session.Message);
+            m_Jeu.BasculerVr();
+            yield return AttendreTantQue(() => m_Jeu.Session.Etat == EtatVr.Demarrage, "Démarrage de la VR trop long.");
+            Assert.AreEqual(EtatVr.Active, m_Jeu.Session.Etat, m_Jeu.Session.Message);
         }
 
         [UnityTest]
@@ -102,8 +103,8 @@ namespace ZombieSurvivor.Tests.PlayMode
                 Assert.AreEqual(TrackingOriginModeFlags.Floor, entrees[0].GetTrackingOriginMode(),
                     "La hauteur du joueur doit se mesurer depuis le sol.");
 
-                m_Menu.BasculerVr();
-                Assert.AreEqual(EtatVr.Arretee, m_Menu.Session.Etat);
+                m_Jeu.BasculerVr();
+                Assert.AreEqual(EtatVr.Arretee, m_Jeu.Session.Etat);
                 Assert.IsFalse(OpenXrCharge);
                 yield return null;
             }
@@ -128,10 +129,10 @@ namespace ZombieSurvivor.Tests.PlayMode
                     MockRuntime.CauseInstanceLoss();
                     break;
             }
-            yield return AttendreTantQue(() => m_Menu.Session.Etat == EtatVr.Active, "La coupure n'est pas détectée.");
+            yield return AttendreTantQue(() => m_Jeu.Session.Etat == EtatVr.Active, "La coupure n'est pas détectée.");
 
-            Assert.AreEqual(EtatVr.Echec, m_Menu.Session.Etat);
-            var etat = m_Menu.GetComponent<UIDocument>().rootVisualElement.Q<Label>("etat");
+            Assert.AreEqual(EtatVr.Echec, m_Jeu.Session.Etat);
+            var etat = m_Jeu.GetComponent<UIDocument>().rootVisualElement.Q<Label>("etat");
             Assert.AreEqual(SessionVr.MessageCoupure, etat.text);
             for (var i = 0; i < 10; i++)
                 yield return null; // le package décide de fermer le jeu quelques images plus tard

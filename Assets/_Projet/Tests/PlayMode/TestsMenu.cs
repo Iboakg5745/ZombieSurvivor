@@ -7,6 +7,7 @@ using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 using UnityEngine.XR.Management;
 using ZombieSurvivor.Interface;
+using ZombieSurvivor.Jeu;
 using ZombieSurvivor.VR;
 
 namespace ZombieSurvivor.Tests.PlayMode
@@ -31,7 +32,7 @@ namespace ZombieSurvivor.Tests.PlayMode
         }
 
         FauxMoteur m_Moteur;
-        MenuPrincipal m_Menu;
+        MaitreDuJeu m_Jeu;
         Button m_BoutonVr;
         Label m_Etat;
 
@@ -43,21 +44,22 @@ namespace ZombieSurvivor.Tests.PlayMode
             yield return SceneManager.LoadSceneAsync("Menu");
             yield return null;
 
-            m_Menu = Object.FindAnyObjectByType<MenuPrincipal>();
-            var racine = m_Menu.GetComponent<UIDocument>().rootVisualElement;
+            m_Jeu = Object.FindAnyObjectByType<MaitreDuJeu>();
+            var racine = Object.FindAnyObjectByType<MenuPrincipal>().GetComponent<UIDocument>().rootVisualElement;
             m_BoutonVr = racine.Q<Button>("boutonVr");
             m_Etat = racine.Q<Label>("etat");
-            Assert.AreEqual(EtatVr.Arretee, m_Menu.Session.Etat, "La VR ne doit pas démarrer seule.");
+            Assert.AreEqual(EtatVr.Arretee, m_Jeu.Session.Etat, "La VR ne doit pas démarrer seule.");
             Assert.IsNull(XRGeneralSettings.Instance.Manager.activeLoader, "OpenXR ne doit pas démarrer seul.");
 
             m_Moteur = new FauxMoteur();
-            m_Menu.UtiliserSession(new SessionVr(m_Moteur));
+            m_Jeu.UtiliserSession(new SessionVr(m_Moteur));
+            yield return null;
         }
 
         IEnumerator BasculerVr()
         {
-            m_Menu.BasculerVr();
-            while (m_Menu.Session.Etat == EtatVr.Demarrage)
+            m_Jeu.BasculerVr();
+            while (m_Jeu.Session.Etat == EtatVr.Demarrage)
                 yield return null;
         }
 
@@ -69,13 +71,14 @@ namespace ZombieSurvivor.Tests.PlayMode
             StringAssert.Contains("Joueur", racine.Q<Label>("identite").text);
             var position = Camera.main.transform.position;
 
-            m_Menu.BasculerVr();
+            m_Jeu.BasculerVr();
+            yield return null;
             Assert.IsFalse(m_BoutonVr.enabledSelf, "Pas de double démarrage.");
             StringAssert.Contains("Recherche", m_Etat.text);
-            while (m_Menu.Session.Etat == EtatVr.Demarrage)
+            while (m_Jeu.Session.Etat == EtatVr.Demarrage)
                 yield return null;
 
-            Assert.AreEqual(EtatVr.Echec, m_Menu.Session.Etat);
+            Assert.AreEqual(EtatVr.Echec, m_Jeu.Session.Etat);
             Assert.AreEqual(SessionVr.MessageAucunCasque, m_Etat.text);
             Assert.IsTrue(m_BoutonVr.enabledSelf, "On doit pouvoir réessayer.");
             Assert.AreSame(m_BoutonVr, Focus, "Le clavier et la manette doivent garder un bouton actif.");
@@ -93,7 +96,7 @@ namespace ZombieSurvivor.Tests.PlayMode
             Assert.IsFalse(suivi.enabled);
 
             yield return BasculerVr();
-            Assert.AreEqual(EtatVr.Active, m_Menu.Session.Etat);
+            Assert.AreEqual(EtatVr.Active, m_Jeu.Session.Etat);
             Assert.IsTrue(suivi.enabled);
             Assert.AreEqual("Revenir sur écran plat", m_BoutonVr.text);
 
@@ -102,7 +105,7 @@ namespace ZombieSurvivor.Tests.PlayMode
             if (fermeeDepuisLeCasque)
                 m_Moteur.Arreter();
             else
-                m_Menu.BasculerVr();
+                m_Jeu.BasculerVr();
             yield return null;
 
             Assert.IsFalse(suivi.enabled);
@@ -129,7 +132,7 @@ namespace ZombieSurvivor.Tests.PlayMode
                 valider.target = m_BoutonVr;
                 m_BoutonVr.SendEvent(valider);
             }
-            Assert.AreEqual(EtatVr.Demarrage, m_Menu.Session.Etat);
+            Assert.AreEqual(EtatVr.Demarrage, m_Jeu.Session.Etat);
         }
 
         void Naviguer(NavigationMoveEvent.Direction direction)

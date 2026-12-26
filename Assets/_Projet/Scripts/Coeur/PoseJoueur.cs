@@ -44,6 +44,13 @@ namespace ZombieSurvivor.Coeur
         public Vector3 MainDroite;
         public Quaternion RotationDroite;
 
+        /// <summary>
+        /// Écart entre les pieds et l'origine de l'arme tenue, dans le monde. Envoyé à part des mains : pendant
+        /// un rechargement, la main droite lâche la poignée et l'arme ne la suit plus. Sans arme en main, inutilisé.
+        /// </summary>
+        public Vector3 Arme;
+        public Quaternion RotationArme;
+
         public Posture Posture;
         public ObjetTenu TenuGauche;
         public ObjetTenu TenuDroite;
@@ -62,6 +69,7 @@ namespace ZombieSurvivor.Coeur
             message.Ecart(Tete).Rotation(RotationTete);
             message.Ecart(MainGauche).Rotation(RotationGauche);
             message.Ecart(MainDroite).Rotation(RotationDroite);
+            message.Ecart(Arme).Rotation(RotationArme);
             message.Octet((byte)Posture).Octet((byte)TenuGauche).Octet((byte)TenuDroite);
             message.Octet(Doigts(DoigtsGauche)).Octet(Doigts(DoigtsDroite));
         }
@@ -76,6 +84,8 @@ namespace ZombieSurvivor.Coeur
             RotationGauche = message.Rotation(),
             MainDroite = message.Ecart(),
             RotationDroite = message.Rotation(),
+            Arme = message.Ecart(),
+            RotationArme = message.Rotation(),
             Posture = (Posture)message.Octet(),
             TenuGauche = (ObjetTenu)message.Octet(),
             TenuDroite = (ObjetTenu)message.Octet(),
@@ -93,6 +103,8 @@ namespace ZombieSurvivor.Coeur
             RotationGauche = Quaternion.Slerp(a.RotationGauche, b.RotationGauche, part),
             MainDroite = Vector3.Lerp(a.MainDroite, b.MainDroite, part),
             RotationDroite = Quaternion.Slerp(a.RotationDroite, b.RotationDroite, part),
+            Arme = Vector3.Lerp(a.Arme, b.Arme, part),
+            RotationArme = Quaternion.Slerp(a.RotationArme, b.RotationArme, part),
             Posture = part < 0.5f ? a.Posture : b.Posture,
             TenuGauche = part < 0.5f ? a.TenuGauche : b.TenuGauche,
             TenuDroite = part < 0.5f ? a.TenuDroite : b.TenuDroite,

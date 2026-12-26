@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ZombieSurvivor.Coeur;
 using ZombieSurvivor.Jeu;
 using ZombieSurvivor.Joueur;
 using ZombieSurvivor.Partie;
@@ -13,11 +14,11 @@ namespace ZombieSurvivor.Interface
     /// </summary>
     public sealed class AffichageVr : MonoBehaviour
     {
-        const float k_EchelleMontre = 0.24f;
+        const float k_EchelleMontre = 0.2f;
         const float k_DistanceAnnonce = 1.9f;
         const float k_HauteurAnnonce = 0.28f;
         const float k_VitesseAnnonce = 3f;
-        const float k_DistanceAide = 0.35f;
+        const float k_DistanceAide = 0.5f;
 
         [SerializeField] MaitreDuJeu m_Jeu;
         [SerializeField] PanelSettings m_Panneau;
@@ -36,7 +37,7 @@ namespace ZombieSurvivor.Interface
 
         readonly List<Nom> m_Noms = new();
         PanneauMonde m_Montre, m_Aide, m_Annonce;
-        VisualElement m_PleinVie, m_ZoneReanimation, m_PleinReanimation;
+        VisualElement m_PleinVie, m_Munitions, m_ZoneReanimation, m_PleinReanimation;
         Label m_Points, m_Vie, m_Chargees, m_Reserve, m_Round;
         Label m_TexteAide, m_PrixAide, m_GesteAide, m_RefusAide;
         Label m_Titre, m_Detail, m_Refus, m_TexteReanimation;
@@ -44,6 +45,8 @@ namespace ZombieSurvivor.Interface
         JoueurLocal m_Joueur;
         InfosPartie m_Infos;
         float m_LacetAnnonce;
+        float m_TailleAnnonce = 1f;
+        bool m_MontreRetournee;
 
         void Start()
         {
@@ -53,6 +56,7 @@ namespace ZombieSurvivor.Interface
             m_Points = m_Montre.Racine.Q<Label>("points");
             m_Vie = m_Montre.Racine.Q<Label>("vie");
             m_PleinVie = m_Montre.Racine.Q("pleinVie");
+            m_Munitions = m_Montre.Racine.Q("munitions");
             m_Chargees = m_Montre.Racine.Q<Label>("chargees");
             m_Reserve = m_Montre.Racine.Q<Label>("reserve");
             m_Round = m_Montre.Racine.Q<Label>("round");
@@ -83,7 +87,7 @@ namespace ZombieSurvivor.Interface
 
             m_Infos.Avancer(m_Joueur, Time.timeAsDouble, Time.unscaledTime);
             var tete = m_Jeu.Origine.Camera.transform;
-            MontrerMontre();
+            MontrerMontre(tete);
             var aide = !m_Jeu.MenuOuvert && MontrerAide(tete.position);
             m_Aide.Montrer(aide);
             MontrerAnnonce(tete, aide);
@@ -109,15 +113,22 @@ namespace ZombieSurvivor.Interface
                 nom.Panneau.Montrer(false);
         }
 
-        void MontrerMontre()
+        void MontrerMontre(Transform tete)
         {
             var poignet = m_Joueur.Poignet;
-            var visible = poignet != null && m_Joueur.EnVie;
+            // Vue par derrière, à travers le bras, elle serait écrite à l'envers.
+            var visible = poignet != null && m_Joueur.EnVie && Vector3.Dot(poignet.forward, tete.position - poignet.position) > 0f;
             m_Montre.Montrer(visible);
             if (!visible)
                 return;
+
+            // Le haut du texte est du côté du pouce ou de l'autre, selon la façon de lever le bras. La marge évite
+            // que le texte se retourne sans arrêt quand le bras est entre les deux.
+            var haut = Vector3.Dot(poignet.up, tete.up);
+            if (Mathf.Abs(haut) > 0.2f)
+                m_MontreRetournee = haut < 0f;
             // Le texte d'un panneau se lit en regardant vers son +Z ; le +Z du poignet, lui, sort du bras.
-            m_Montre.Placer(poignet.position, poignet.rotation * Quaternion.Euler(0f, 180f, 0f), k_EchelleMontre);
+            m_Montre.Placer(poignet.position, poignet.rotation * Quaternion.Euler(0f, 180f, m_MontreRetournee ? 180f : 0f), k_EchelleMontre);
             m_Points.text = m_Infos.Points;
             m_Vie.text = m_Infos.Vie;
             Remplir(m_PleinVie, m_Infos.PartVie);
@@ -126,6 +137,7 @@ namespace ZombieSurvivor.Interface
             m_Reserve.text = m_Infos.Reserve;
             m_Chargees.EnableInClassList("munitions__chargees--peu", m_Infos.PeuChargee);
             m_Round.text = m_Infos.Round;
+            m_Munitions.EnableInClassList("cache", m_Infos.Arme.Length == 0);
         }
 
         bool MontrerAide(Vector3 tete)
@@ -142,8 +154,9 @@ namespace ZombieSurvivor.Interface
             // Entre l'objet et le joueur : la main qui se tend passe dessous.
             var vers = tete - point;
             var distance = vers.magnitude;
-            point += vers * Mathf.Min(k_DistanceAide / Mathf.Max(distance, 0.01f), 0.4f) + Vector3.up * 0.22f;
-            m_Aide.Regarder(point, tete, Mathf.Clamp(distance * 0.6f, 0.45f, 1.2f));
+            var avance = Mathf.Min(k_DistanceAide, distance * 0.4f);
+            point += vers * (avance / Mathf.Max(distance, 0.01f)) + Vector3.up * 0.22f;
+            m_Aide.Regarder(point, tete, Mathf.Clamp((distance - avance) * 0.75f, 0.4f, 1.2f));
             m_TexteAide.text = m_Infos.Aide;
             m_PrixAide.text = m_Infos.Prix;
             m_PrixAide.EnableInClassList("aide__prix--cher", m_Infos.TropCher);
@@ -187,7 +200,13 @@ namespace ZombieSurvivor.Interface
             if (!visible)
                 return;
             var sens = Quaternion.Euler(0f, m_LacetAnnonce, 0f);
-            m_Annonce.Placer(tete.position + sens * new Vector3(0f, k_HauteurAnnonce, k_DistanceAnnonce), sens, 1f);
+            // Un mur devant soi ne doit pas cacher le texte : il s'approche et rétrécit d'autant.
+            var vers = sens * new Vector3(0f, k_HauteurAnnonce, k_DistanceAnnonce);
+            var taille = Physics.SphereCast(tete.position, 0.25f, vers, out var mur, vers.magnitude, Couches.MasqueMap, QueryTriggerInteraction.Ignore)
+                ? Mathf.Max(0.35f, mur.distance / vers.magnitude)
+                : 1f;
+            m_TailleAnnonce = Mathf.MoveTowards(m_TailleAnnonce, taille, (taille < m_TailleAnnonce ? 4f : 0.8f) * Time.unscaledDeltaTime);
+            m_Annonce.Placer(tete.position + vers * m_TailleAnnonce, sens, m_TailleAnnonce);
             m_Titre.text = titre;
             m_Detail.text = detail;
             m_Refus.text = refus;

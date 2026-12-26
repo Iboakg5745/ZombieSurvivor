@@ -20,6 +20,9 @@ namespace ZombieSurvivor.Interface
         /// <summary>Le milieu du panneau est un peu sous les yeux : la nuque reste au repos.</summary>
         const float k_SousLesYeux = 0.12f;
 
+        /// <summary>Directions essayées quand le décor gêne, en degrés autour du regard.</summary>
+        static readonly float[] s_Ecarts = { 0f, -25f, 25f, -50f, 50f };
+
         static readonly int s_Image = Shader.PropertyToID("_BaseMap");
 
         [SerializeField] MaitreDuJeu m_Jeu;
@@ -87,7 +90,7 @@ namespace ZombieSurvivor.Interface
                     name = "Menus VR", useMipMap = true, autoGenerateMips = true, filterMode = FilterMode.Trilinear, anisoLevel = 8
                 };
                 m_Reglages.clearColor = true;
-                m_Reglages.colorClearValue = new Color(0.035f, 0.05f, 0.065f, 1f);
+                m_Reglages.colorClearValue = new Color(0.05f, 0.065f, 0.08f, 1f).linear; // la texture attend une couleur linéaire
                 m_Reglages.targetTexture = m_Texture;
                 m_Reglages.SetScreenToPanelSpaceFunction(_ => new Vector2(float.NaN, float.NaN)); // la souris du PC ne vise plus rien
                 m_Quad.material.SetTexture(s_Image, m_Texture);
@@ -133,14 +136,28 @@ namespace ZombieSurvivor.Interface
             if (devant == Vector3.zero)
                 devant = Vector3.ProjectOnPlane(tete.up, Vector3.up).normalized; // il regarde ses pieds
 
-            // Contre un mur, le panneau s'approche et rétrécit : il paraît toujours de la même taille.
-            var distance = k_Distance;
-            if (Physics.SphereCast(tete.position, 0.3f, devant, out var mur, k_Distance, Couches.MasqueMap, QueryTriggerInteraction.Ignore))
-                distance = Mathf.Max(k_DistanceMinimale, mur.distance);
+            // Près d'un mur, le panneau s'approche ou se décale. Il rétrécit d'autant : il paraît toujours de la même taille.
+            for (var distance = k_Distance; distance > k_DistanceMinimale; distance -= 0.1f)
+            {
+                foreach (var ecart in s_Ecarts)
+                {
+                    if (Essayer(tete.position, Quaternion.Euler(0f, ecart, 0f) * devant, distance))
+                        return;
+                }
+            }
+            Essayer(tete.position, devant, k_DistanceMinimale);
+        }
+
+        /// <summary>Pose le panneau. Faux si le décor le traverse ou le cache.</summary>
+        bool Essayer(Vector3 yeux, Vector3 devant, float distance)
+        {
             var taille = distance / k_Distance;
-            m_Quad.transform.SetPositionAndRotation(tete.position + devant * distance + Vector3.down * (k_SousLesYeux * taille),
-                Quaternion.LookRotation(devant));
+            var place = yeux + devant * distance + Vector3.down * (k_SousLesYeux * taille);
+            var sens = Quaternion.LookRotation(devant);
+            m_Quad.transform.SetPositionAndRotation(place, sens);
             m_Quad.transform.localScale = new Vector3(k_Largeur * taille, k_Hauteur * taille, 1f);
+            return !Physics.CheckBox(place, new Vector3(k_Largeur, k_Hauteur, 0.05f) * (taille * 0.5f), sens, Couches.MasqueMap, QueryTriggerInteraction.Ignore)
+                   && !Physics.Linecast(yeux, place, Couches.MasqueMap, QueryTriggerInteraction.Ignore);
         }
 
         void Pointer(bool montrer)

@@ -12,7 +12,7 @@
             </ui:VisualElement>
             <ui:Label name="vie" class="montre__vie" />
         </ui:VisualElement>
-        <ui:VisualElement class="montre__ligne montre__ligne--bas" picking-mode="Ignore">
+        <ui:VisualElement name="munitions" class="montre__ligne montre__ligne--bas" picking-mode="Ignore">
             <ui:Label name="chargees" class="montre__chargees gras" />
             <ui:Label text="/" class="montre__reserve" />
             <ui:Label name="reserve" class="montre__reserve" />

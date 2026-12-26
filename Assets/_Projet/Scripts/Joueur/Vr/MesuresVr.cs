@@ -61,6 +61,16 @@ namespace ZombieSurvivor.Joueur
         [Tooltip("Hauteur maximale de la main au-dessus de l'allié à terre.")]
         public float hauteurAllie = 1.25f;
 
+        [Header("Armes au sol")]
+        [Tooltip("Distance horizontale entre la main et l'arme au sol.")]
+        public float rayonAuSol = 0.5f;
+        [Tooltip("Hauteur maximale de la main au-dessus de l'arme : un bras baissé suffit, sans toucher le sol.")]
+        public float hauteurAuSol = 0.95f;
+        [Tooltip("Sous cette hauteur, la main cherche au sol même si elle n'est pas tendue : le joueur se penche.")]
+        public float mainBasse = 0.5f;
+        [Tooltip("Vitesse de la main, en m/s, à partir de laquelle lâcher une arme la jette au lieu de la ranger.")]
+        public float vitesseJet = 2f;
+
         [Header("Couteau")]
         [Tooltip("Vitesse minimale de la lame, en m/s, mesurée dans la pièce : marcher au joystick ne compte pas.")]
         public float vitesseLame = 2f;

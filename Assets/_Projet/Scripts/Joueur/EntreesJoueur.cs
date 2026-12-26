@@ -24,6 +24,9 @@ namespace ZombieSurvivor.Joueur
         public bool Recharger;
         public bool Couteau;
 
+        /// <summary>Jeter l'arme en main, pour un ami ou pour en prendre une autre.</summary>
+        public bool Jeter;
+
         /// <summary>Touche « utiliser » maintenue, et vrai seulement à l'image où elle est enfoncée.</summary>
         public bool Utiliser;
         public bool DebutUtiliser;

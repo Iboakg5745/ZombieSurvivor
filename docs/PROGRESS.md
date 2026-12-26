@@ -1,12 +1,14 @@
 # Avancement
 
-Mis à jour le 2026-12-26. **Phases 1 et 2 jouables et relues en entier. Tests de l'utilisateur à faire.**
+Mis à jour le 2026-12-26. **Phases 1 à 3 jouables, phase 4 en cours. Tests de l'utilisateur à faire.**
 
 ## Fait
 - **Parties** : jouer seul, créer une partie, ouvrir aux amis une partie solo, rejoindre par IP ou nom de domaine,
   salon, relance, départ de l'hôte, retour au menu avec la raison.
 - **Règles** : rounds, points, achats, porte, vie qui remonte, joueur à terre, réanimation, mort et retour au round suivant,
   reconnexion, fin de partie, réanimation limitée en solo, plafond de zombies réglable par l'hôte.
+- **Armes au sol** : jeter une arme, la ramasser ou l'échanger avec ses munitions. Elle disparaît après 30 s, comptées par
+  l'hôte, et clignote les 5 dernières. Jamais dupliquée : deux joueurs en même temps, départ, plantage, nouvelle partie.
 - **Écran plat** : marcher, courir, sauter, s'accroupir, viser, tirer, recharger, couteau, utiliser ; clavier, souris, manette,
   touches modifiables.
 - **VR** : joystick, rotation par crans ou continue, étuis, visée, rechargement à la main, couteau par vrai geste, achats, porte,
@@ -35,7 +37,9 @@ L'à-coup de 0,2 à 0,8 s de l'essai de charge est expliqué : il n'arrive que s
 sur le même PC. Avec un seul jeu affiché, il disparaît.
 
 ## Vérifié automatiquement
-- Compilation sans erreur. 200 tests EditMode et 87 tests PlayMode réussis, dans l'éditeur.
+- Compilation sans erreur. 214 tests EditMode et 92 tests PlayMode réussis, dans l'éditeur.
+- Armes au sol : 4 robots en réseau avec 100 ms de retard et 5 % de paquets perdus en ont jeté 6 et ramassé 6, avec le même
+  compte chez tous et aucune erreur.
 - Une vraie partie jouée par un robot : combat, achat, relance, retour au menu, abandon pendant le chargement.
 - Une vraie partie VR avec casque et manettes simulés : prendre le pistolet, tuer, passer sur écran plat et revenir.
 - Points d'apparition de la map : où que soit un joueur seul, au moins 3 sont cachés (9 porte ouverte). Aucun endroit

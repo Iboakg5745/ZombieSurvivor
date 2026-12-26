@@ -185,15 +185,10 @@ namespace ZombieSurvivor.Partie
             var numero = message.Court();
             var objet = message.Octet();
             var emplacement = message.Octet();
-            if ((short)(numero - joueur.DerniereDemande) <= 0)
-                return; // demande déjà traitée
-            joueur.DerniereDemande = numero;
-
+            if (!NouvelleDemande(joueur, numero))
+                return;
             var reponse = Utiliser(joueur, objet, ref emplacement);
-            if (joueur.Modifiee)
-                EnvoyerFiche(joueur); // avant la réponse : le joueur prend tout de suite en main ce qu'il vient d'acheter
-            Message(VersClient.Reponse).Octet((byte)reponse).Octet(objet).Octet(emplacement);
-            Envoyer(joueur, true);
+            Repondre(joueur, reponse, objet, emplacement);
         }
 
         ReponseServeur Utiliser(JoueurServeur joueur, int numero, ref byte emplacement)
@@ -202,24 +197,30 @@ namespace ZombieSurvivor.Partie
             if (joueur.Fiche.Situation != SituationJoueur.Debout || numero >= objets.Length)
                 return ReponseServeur.Impossible;
 
-            var portee = m_Reglages.porteeObjets + 1f; // le joueur a pu bouger pendant le trajet du message
-            var position = m_Map.PositionObjet(numero);
-            var ecart = position - joueur.Pose.Pieds;
-            ecart.y = Mathf.Max(0f, Mathf.Abs(ecart.y) - k_HauteurYeux);
-            if (ecart.sqrMagnitude > portee * portee)
+            if (!APortee(joueur, m_Map.PositionObjet(numero)))
                 return ReponseServeur.TropLoin;
 
             var objet = objets[numero];
             return objet.type switch
             {
-                ObjetMap.Porte => OuvrirPorte(joueur, numero, objet),
+                ObjetMap.Porte => OuvrirPorte(joueur, numero, objet, out emplacement),
                 ObjetMap.ArmeMurale => AcheterArme(joueur, objet, ref emplacement),
                 _ => ReponseServeur.Impossible
             };
         }
 
-        ReponseServeur OuvrirPorte(JoueurServeur joueur, int numero, ObjetMap porte)
+        /// <summary>Ce point est assez près pour s'en servir, à la main ou d'une touche.</summary>
+        bool APortee(JoueurServeur joueur, Vector3 position)
         {
+            var portee = m_Reglages.porteeObjets + 1f; // le joueur a pu bouger pendant le trajet du message
+            var ecart = position - joueur.Pose.Pieds;
+            ecart.y = Mathf.Max(0f, Mathf.Abs(ecart.y) - k_HauteurYeux);
+            return ecart.sqrMagnitude <= portee * portee;
+        }
+
+        ReponseServeur OuvrirPorte(JoueurServeur joueur, int numero, ObjetMap porte, out byte emplacement)
+        {
+            emplacement = Personne;
             if (m_ObjetsUtilises[numero])
                 return ReponseServeur.DejaOuvert;
             if (!Payer(joueur, porte.prix))
@@ -243,6 +244,7 @@ namespace ZombieSurvivor.Partie
             var place = joueur.Fiche.EmplacementDe(numero);
             if (place >= 0)
             {
+                emplacement = (byte)place;
                 ref var etat = ref joueur.Fiche.Armes[place];
                 if (etat.Reserve >= arme.reserveMaximale)
                     return ReponseServeur.MunitionsPleines;
@@ -252,16 +254,12 @@ namespace ZombieSurvivor.Partie
             }
             else
             {
-                place = joueur.Fiche.EmplacementLibre();
-                if (place < 0)
-                    place = emplacement; // l'arme en main est remplacée
-                if (place >= joueur.Fiche.EmplacementsOuverts)
+                if (!ChoisirPlace(joueur.Fiche, numero, ref emplacement))
                     return ReponseServeur.Impossible;
                 if (!Payer(joueur, objet.prix > 0 ? objet.prix : arme.prix))
                     return ReponseServeur.PointsInsuffisants;
-                joueur.Fiche.Armes[place] = Neuve(arme);
+                joueur.Fiche.Armes[emplacement] = Neuve(arme);
             }
-            emplacement = (byte)place;
             Changer(joueur, true);
             return ReponseServeur.Accepte;
         }

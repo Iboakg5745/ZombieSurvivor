@@ -63,6 +63,12 @@ namespace ZombieSurvivor.Partie
                     var numero = message.Octet();
                     RecevoirReanimer(joueur, numero, message.Booleen());
                     break;
+                case VersServeur.Jeter:
+                    RecevoirJeter(joueur, message);
+                    break;
+                case VersServeur.Ramasser:
+                    RecevoirRamasser(joueur, message);
+                    break;
             }
         }
 
@@ -171,6 +177,29 @@ namespace ZombieSurvivor.Partie
             m_Message.Octet((byte)m_ObjetsUtilises.Length);
             foreach (var utilise in m_ObjetsUtilises)
                 m_Message.Booleen(utilise);
+            m_Message.Octet((byte)m_AuSol.Count);
+            foreach (var chose in m_AuSol)
+                chose.Ecrire(m_Message);
+            Envoyer(joueur, true);
+        }
+
+        /// <summary>Faux si cette demande a déjà été traitée. Un achat ou un ramassage ne peut pas compter deux fois.</summary>
+        static bool NouvelleDemande(JoueurServeur joueur, ushort numero)
+        {
+            if ((short)(numero - joueur.DerniereDemande) <= 0)
+                return false;
+            joueur.DerniereDemande = numero;
+            return true;
+        }
+
+        /// <param name="objet">Objet de la map concerné, ou <see cref="Personne"/>.</param>
+        /// <param name="emplacement">Emplacement de l'arme à prendre en main si la réponse est oui, ou <see cref="Personne"/>.</param>
+        void Repondre(JoueurServeur joueur, ReponseServeur reponse, byte objet = Personne, byte emplacement = Personne)
+        {
+            if (joueur.Modifiee)
+                EnvoyerFiche(joueur); // avant la réponse : le joueur prend tout de suite en main ce qu'il vient de recevoir
+            Message(VersClient.Reponse).Octet((byte)reponse).Octet(objet)
+                .Octet(reponse == ReponseServeur.Accepte ? emplacement : Personne);
             Envoyer(joueur, true);
         }
 

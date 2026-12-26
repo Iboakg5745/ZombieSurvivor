@@ -147,7 +147,7 @@ namespace ZombieSurvivor.Interface
                 return false;
             Vector3 point;
             if (objet.Type != TypeInteraction.Reanimer)
-                point = m_Monde.Map.PositionObjet(objet.Numero);
+                point = objet.Position;
             else if (!m_Jeu.Autres.Sommet(objet.Numero, out point))
                 return false;
 
@@ -160,9 +160,12 @@ namespace ZombieSurvivor.Interface
             m_TexteAide.text = m_Infos.Aide;
             m_PrixAide.text = m_Infos.Prix;
             m_PrixAide.EnableInClassList("aide__prix--cher", m_Infos.TropCher);
-            m_GesteAide.text = objet.Type == TypeInteraction.Reanimer
-                ? "Approche la main et garde la poignée serrée"
-                : "Tends la main et serre la poignée";
+            m_GesteAide.text = objet.Type switch
+            {
+                TypeInteraction.Reanimer => "Approche la main et garde la poignée serrée",
+                TypeInteraction.ArmeAuSol => "Baisse la main vers elle et serre la poignée",
+                _ => "Tends la main et serre la poignée"
+            };
             m_RefusAide.text = m_Infos.Refus;
             return true;
         }

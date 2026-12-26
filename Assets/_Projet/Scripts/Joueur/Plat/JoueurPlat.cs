@@ -15,6 +15,7 @@ namespace ZombieSurvivor.Joueur
         const float k_PorteeCouteau = 1.7f;
         const float k_LargeurCouteau = 0.22f;
         const float k_FondDuMonde = -40f;
+        const float k_ElanJet = 4f;
 
         CharacterController m_Controleur;
         TenueArme m_Tenue;
@@ -94,11 +95,13 @@ namespace ZombieSurvivor.Joueur
             var entrees = !actif ? EntreesJoueur.Aucune : Source != null ? Source() : Monde.Commandes.Lire(Monde.Options, dt);
             Regarder(entrees, dt);
             SeDeplacer(entrees, dt);
+            var combat = EnVie && Monde.Client.Round.Phase != PhaseRound.Termine;
+            if (combat && entrees.Jeter && m_Vue != null && !m_Tenue.CouteauEnCours)
+                Monde.Client.Jeter(Emplacement, m_Vue.Modele.prise.position, Direction * k_ElanJet + Vector3.up * 1.5f + m_Vitesse);
             ChoisirArme(entrees);
 
             var origine = Yeux;
             Interaction = Actions.Chercher(Pieds, origine, Direction, heure);
-            var combat = EnVie && Monde.Client.Round.Phase != PhaseRound.Termine;
             // Sur manette, « utiliser » et « recharger » sont le même bouton : ce qui est devant soi passe avant.
             if (Interaction.Existe && entrees.DebutUtiliser)
             {

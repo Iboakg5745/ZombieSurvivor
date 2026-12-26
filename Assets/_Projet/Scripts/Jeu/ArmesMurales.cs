@@ -20,30 +20,8 @@ namespace ZombieSurvivor.Jeu
                 var modele = Object.Instantiate(donnees.prefab, ancre);
                 modele.MontrerChargeur(donnees.mecanisme == Mecanisme.ChargeurAmovible);
                 modele.MontrerCartouches(default);
-                modele.transform.localPosition = -Centre(modele, ancre);
+                modele.transform.localPosition = -modele.Bornes().center;
             }
-        }
-
-        /// <summary>Milieu du modèle dans le repère de l'ancre : la poignée d'une arme n'est jamais au milieu.</summary>
-        static Vector3 Centre(ModeleArme modele, Transform ancre)
-        {
-            var bornes = new Bounds();
-            var vide = true;
-            foreach (var filtre in modele.GetComponentsInChildren<MeshFilter>())
-            {
-                var maillage = filtre.sharedMesh.bounds;
-                for (var coin = 0; coin < 8; coin++)
-                {
-                    var signe = new Vector3((coin & 1) * 2 - 1, (coin & 2) - 1, (coin >> 2) * 2 - 1);
-                    var point = ancre.InverseTransformPoint(
-                        filtre.transform.TransformPoint(maillage.center + Vector3.Scale(maillage.extents, signe)));
-                    if (vide)
-                        bornes = new Bounds(point, Vector3.zero);
-                    vide = false;
-                    bornes.Encapsulate(point);
-                }
-            }
-            return bornes.center;
         }
     }
 }

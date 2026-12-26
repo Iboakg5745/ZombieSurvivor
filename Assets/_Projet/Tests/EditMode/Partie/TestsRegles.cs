@@ -443,7 +443,7 @@ namespace ZombieSurvivor.Tests.EditMode
             m_Partie.Avancer(0.2f);
             var poste = m_Partie.Postes[0];
             var recue = EtatArme.Aucune;
-            poste.Jeu.Reponse += (_, _, emplacement) => recue = poste.Jeu.Arme(emplacement);
+            poste.Jeu.Reponse += (_, _, emplacement) => recue = emplacement >= 0 ? poste.Jeu.Arme(emplacement) : recue;
             Acheter(poste, MapFactice.ArmeAuMur);
             Assert.AreEqual(1, recue.Arme, "L'arme doit être là avant la réponse : le joueur la prend en main à ce moment.");
             Assert.AreEqual(100, poste.Fiche.Points);

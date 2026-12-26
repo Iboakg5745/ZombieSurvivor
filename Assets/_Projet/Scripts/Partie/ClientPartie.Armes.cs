@@ -112,7 +112,7 @@ namespace ZombieSurvivor.Partie
         {
             var fiche = Moi;
             for (var i = 0; i < m_Armes.Length; i++)
-                m_Armes[i] = fiche.Armes[i];
+                m_Armes[i] = i == m_Jetee ? EtatArme.Aucune : fiche.Armes[i];
             while (m_EnRoute.Count > 0 && (short)(m_EnRoute.Peek().Numero - fiche.DernierGeste) <= 0)
                 m_EnRoute.Dequeue();
             foreach (var geste in m_EnRoute)

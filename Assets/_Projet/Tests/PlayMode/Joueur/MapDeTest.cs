@@ -63,6 +63,13 @@ namespace ZombieSurvivor.Tests.PlayMode
         public bool LigneDeVue(Vector3 de, Vector3 vers) =>
             !Physics.Linecast(de, vers, Couches.MasqueMap, QueryTriggerInteraction.Ignore);
 
+        public bool Obstacle(Vector3 de, Vector3 vers, out Vector3 point, out Vector3 normale)
+        {
+            var touche = Physics.Linecast(de, vers, out var decor, Couches.MasqueMap, QueryTriggerInteraction.Ignore);
+            (point, normale) = (decor.point, decor.normal);
+            return touche;
+        }
+
         public bool AuSol(Vector3 point, float distance, out Vector3 sol)
         {
             sol = new Vector3(point.x, 0f, point.z);

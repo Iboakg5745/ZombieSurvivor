@@ -53,6 +53,14 @@ namespace ZombieSurvivor.Tests.EditMode
 
         public bool LigneDeVue(Vector3 de, Vector3 vers) => !Rideau || de.z < 5f == vers.z < 5f;
 
+        /// <summary>Seulement le sol, à la hauteur zéro.</summary>
+        public bool Obstacle(Vector3 de, Vector3 vers, out Vector3 point, out Vector3 normale)
+        {
+            normale = Vector3.up;
+            point = Vector3.Lerp(de, vers, Mathf.InverseLerp(de.y, vers.y, 0f));
+            return de.y > 0f && vers.y <= 0f;
+        }
+
         public bool AuSol(Vector3 point, float distance, out Vector3 sol)
         {
             sol = new Vector3(point.x, 0f, point.z);

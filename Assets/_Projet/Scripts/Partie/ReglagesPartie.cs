@@ -91,6 +91,12 @@ namespace ZombieSurvivor.Partie
         [Tooltip("Distance maximale entre le joueur et l'ennemi, en mètres.")]
         [Min(0.5f)] public float porteeCouteau = 1.9f;
 
+        [Header("Armes au sol")]
+        [Tooltip("Secondes avant qu'une arme jetée disparaisse.")]
+        [Min(1f)] public float dureeAuSol = 30f;
+        [Tooltip("Elle clignote pendant ces dernières secondes.")]
+        [Min(0f)] public float alerteAuSol = 5f;
+
         [Header("Contrôles du serveur")]
         [Tooltip("Distance maximale pour utiliser une porte ou une arme murale, en mètres.")]
         [Min(0.5f)] public float porteeObjets = 2.5f;

@@ -170,10 +170,12 @@ namespace ZombieSurvivor.Interface
 
         void AvancerObjet(in Interaction objet, int points)
         {
-            if (m_Objet.Change((int)objet.Type << 24 | (objet.Munitions ? 1 << 23 : 0) | objet.Numero << 15 ^ objet.Prix))
+            var variante = objet.Munitions || objet.Echange ? 1 : 0;
+            if (m_Objet.Change(HashCode.Combine((int)objet.Type, objet.Numero, objet.Prix, variante)))
             {
                 Aide = Decrire(objet);
-                Prix = objet.Prix > 0 ? $"{Textes.Nombre(objet.Prix)} points" : string.Empty;
+                Prix = objet.Type == TypeInteraction.ArmeAuSol ? Cartouches(objet.Numero)
+                    : objet.Prix > 0 ? $"{Textes.Nombre(objet.Prix)} points" : string.Empty;
             }
             TropCher = objet.Existe && objet.Prix > points;
         }
@@ -183,9 +185,15 @@ namespace ZombieSurvivor.Interface
             TypeInteraction.Porte => "Ouvrir le passage",
             TypeInteraction.ArmeMurale when objet.Munitions => $"Munitions pour {m_Monde.Contenu.armes[objet.Arme].nom}",
             TypeInteraction.ArmeMurale => $"Acheter {m_Monde.Contenu.armes[objet.Arme].nom}",
+            TypeInteraction.ArmeAuSol when objet.Echange => $"Échanger contre {m_Monde.Contenu.armes[objet.Arme].nom}",
+            TypeInteraction.ArmeAuSol => $"Ramasser {m_Monde.Contenu.armes[objet.Arme].nom}",
             TypeInteraction.Reanimer => $"Réanimer {m_Client.Joueurs[objet.Numero].Pseudo}",
             _ => string.Empty
         };
+
+        string Cartouches(int numero) => m_Client.TrouverAuSol(numero, out var chose)
+            ? Textes.Compter(chose.Arme.Chargees + chose.Arme.Reserve, "cartouche", "cartouches")
+            : string.Empty;
 
         void AvancerReanimation(double serveur)
         {

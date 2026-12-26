@@ -7,7 +7,7 @@ using ZombieSurvivor.Partie;
 namespace ZombieSurvivor.Joueur
 {
     /// <summary>
-    /// Tirer, poignarder, acheter, réanimer : les actions du joueur de ce PC, communes à la VR et à l'écran plat.
+    /// Tirer, poignarder, acheter, ramasser, réanimer : les actions du joueur de ce PC, communes à la VR et à l'écran plat.
     /// L'effet se voit tout de suite, la demande part au serveur, qui décide.
     /// </summary>
     public sealed class ActionsJoueur
@@ -21,6 +21,8 @@ namespace ZombieSurvivor.Joueur
         /// <summary>Une porte est large et cache son propre centre. Une arme au mur doit être vraiment visible.</summary>
         const float k_MargePorte = 1.2f;
         const float k_MargeArme = 0.12f;
+        const float k_MargeSol = 0.25f;
+        const float k_HauteurAuSol = 0.1f;
         const float k_EcartVertical = 2f;
 
         readonly MondePartie m_Monde;
@@ -80,7 +82,7 @@ namespace ZombieSurvivor.Joueur
             return true;
         }
 
-        /// <summary>Cherche ce que le joueur peut utiliser : d'abord un allié à terre, puis une porte ou une arme murale.</summary>
+        /// <summary>Cherche ce que le joueur peut utiliser : d'abord un allié à terre, puis ce qui est le plus en face.</summary>
         /// <param name="origine">Yeux sur écran plat, main ou yeux en VR.</param>
         /// <param name="angle">Écart maximal avec la direction, en degrés.</param>
         public Interaction Chercher(Vector3 pieds, Vector3 origine, Vector3 direction, double heure, float angle = 55f)
@@ -93,39 +95,54 @@ namespace ZombieSurvivor.Joueur
             if (blesse >= 0)
                 return new Interaction { Type = TypeInteraction.Reanimer, Numero = blesse };
 
-            var meilleur = -1;
+            var trouvee = default(Interaction);
             var objets = m_Monde.Map.Definition.objets;
-            var portee = m_Monde.Contenu.reglages.porteeObjets;
             for (var i = 0; i < objets.Length; i++)
             {
                 var porte = objets[i].type == ObjetMap.Porte;
-                if (porte && client.EstUtilise(i))
-                    continue;
-                var vers = m_Monde.Map.PositionObjet(i) - origine;
-                var ecart = Vector3.Angle(direction, vers);
-                if (new Vector2(vers.x, vers.z).sqrMagnitude > portee * portee || Mathf.Abs(vers.y) > k_EcartVertical || ecart > angle)
-                    continue;
-                var distance = vers.magnitude;
-                if (EffetsTir.Arret(origine, vers / Mathf.Max(distance, 0.001f), distance, out _) < distance - (porte ? k_MargePorte : k_MargeArme))
-                    continue;
-                angle = ecart;
-                meilleur = i;
+                if ((!porte || !client.EstUtilise(i))
+                    && Devant(origine, direction, m_Monde.Map.PositionObjet(i), porte ? k_MargePorte : k_MargeArme, ref angle))
+                    trouvee = Decrire(i, objets[i]);
             }
-            return meilleur < 0 ? default : Decrire(meilleur, objets[meilleur]);
+            for (var i = 0; i < client.AuSol.Count; i++) // foreach allouerait à chaque image, à travers l'interface
+            {
+                if (Devant(origine, direction, client.AuSol[i].Position + Vector3.up * k_HauteurAuSol, k_MargeSol, ref angle))
+                    trouvee = Decrire(client.AuSol[i]);
+            }
+            return trouvee;
+        }
+
+        /// <summary>Ce point est à portée, visible, et plus en face que le précédent. L'écart devient alors le nouveau maximum.</summary>
+        bool Devant(Vector3 origine, Vector3 direction, Vector3 point, float marge, ref float angle)
+        {
+            var portee = m_Monde.Contenu.reglages.porteeObjets;
+            var vers = point - origine;
+            var ecart = Vector3.Angle(direction, vers);
+            if (new Vector2(vers.x, vers.z).sqrMagnitude > portee * portee || Mathf.Abs(vers.y) > k_EcartVertical || ecart > angle)
+                return false;
+            var distance = vers.magnitude;
+            if (EffetsTir.Arret(origine, vers / Mathf.Max(distance, 0.001f), distance, out _) < distance - marge)
+                return false;
+            angle = ecart;
+            return true;
         }
 
         /// <summary>
-        /// Demande d'ouvrir ou d'acheter. La réponse du serveur arrive par <see cref="ClientPartie.Reponse"/>.
+        /// Demande d'ouvrir, d'acheter ou de ramasser. La réponse du serveur arrive par <see cref="ClientPartie.Reponse"/>.
         /// Faux si rien n'est demandé : la demande précédente vient de partir ou attend encore sa réponse.
         /// </summary>
         /// <param name="emplacement">Arme en main, ou -1.</param>
         public bool Utiliser(in Interaction interaction, int emplacement, double heure)
         {
-            if (interaction.Type is not (TypeInteraction.Porte or TypeInteraction.ArmeMurale)
+            if (interaction.Type is TypeInteraction.Aucune or TypeInteraction.Reanimer
                 || m_Monde.Client.DemandeEnCours || heure < m_DernierAchat + k_EntreDeuxAchats)
                 return false;
             m_DernierAchat = heure;
-            m_Monde.Client.Utiliser(interaction.Numero, Mathf.Max(emplacement, 0));
+            emplacement = Mathf.Max(emplacement, 0);
+            if (interaction.Type == TypeInteraction.ArmeAuSol)
+                m_Monde.Client.Ramasser(interaction.Numero, emplacement);
+            else
+                m_Monde.Client.Utiliser(interaction.Numero, emplacement);
             return true;
         }
 
@@ -169,8 +186,9 @@ namespace ZombieSurvivor.Joueur
 
         Interaction Decrire(int numero, ObjetMap objet)
         {
+            var position = m_Monde.Map.PositionObjet(numero);
             if (objet.type == ObjetMap.Porte)
-                return new Interaction { Type = TypeInteraction.Porte, Numero = numero, Prix = objet.prix };
+                return new Interaction { Type = TypeInteraction.Porte, Numero = numero, Position = position, Prix = objet.prix };
 
             var arme = m_Monde.Contenu.armes.Numero(objet.arme);
             var donnees = m_Monde.Contenu.armes[arme];
@@ -179,9 +197,23 @@ namespace ZombieSurvivor.Joueur
             {
                 Type = TypeInteraction.ArmeMurale,
                 Numero = numero,
+                Position = position,
                 Arme = arme,
                 Munitions = munitions,
                 Prix = munitions ? donnees.prixMunitions : objet.prix > 0 ? objet.prix : donnees.prix
+            };
+        }
+
+        Interaction Decrire(in ChoseAuSol chose)
+        {
+            var moi = m_Monde.Client.Moi;
+            return new Interaction
+            {
+                Type = TypeInteraction.ArmeAuSol,
+                Numero = chose.Numero,
+                Position = chose.Position,
+                Arme = chose.Arme.Arme,
+                Echange = moi.EmplacementLibre() < 0 || moi.EmplacementDe(chose.Arme.Arme) >= 0
             };
         }
 

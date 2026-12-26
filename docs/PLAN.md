@@ -32,11 +32,11 @@ automatiques réussis, build Windows lancé, documents à jour, commit, push, li
 **Validé si** une partie complète est jouable et relançable, de manière stable (à confirmer par l'utilisateur).
 
 ## Phase 3 - Robustesse réseau
-- [ ] Arrivée en cours, spectateur, reconnexion par (matchId, playerId), ancienne connexion non expirée
-- [ ] Remise à zéro complète à chaque nouvelle partie
-- [ ] Objets au sol : 30 s côté serveur, sans duplication
-- [ ] Latence et perte de paquets simulées
-- [ ] Tests automatiques : reconnexion, remise à zéro, double achat, double ramassage
+- [x] Arrivée en cours, spectateur, reconnexion par (matchId, playerId), ancienne connexion non expirée
+- [x] Remise à zéro complète à chaque nouvelle partie
+- [x] Objets au sol : 30 s côté serveur, sans duplication
+- [x] Latence et perte de paquets simulées
+- [x] Tests automatiques : reconnexion, remise à zéro, double achat, double ramassage
 
 **Validé si** tous les cas de la section 4 passent.
 

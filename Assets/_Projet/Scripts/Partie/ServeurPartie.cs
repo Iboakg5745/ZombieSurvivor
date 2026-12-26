@@ -79,6 +79,7 @@ namespace ZombieSurvivor.Partie
                 Avancer(joueur, dt);
 
             AvancerRound();
+            AvancerSol();
             m_Ennemis.Avancer(heure, dt, Cibles());
             EnvoyerEtats();
         }

@@ -13,7 +13,9 @@ namespace ZombieSurvivor.Partie
         Tir,
         Couteau,
         Utiliser,
-        Reanimer
+        Reanimer,
+        Jeter,
+        Ramasser
     }
 
     /// <summary>Messages du serveur vers un joueur. Premier octet de chaque message.</summary>
@@ -30,7 +32,11 @@ namespace ZombieSurvivor.Partie
         Tir,
         Blessure,
         Placement,
-        Reponse
+        Reponse,
+
+        /// <summary>Une chose est tombée au sol, puis n'y est plus.</summary>
+        SolPose,
+        SolRetire
     }
 
     /// <summary>Réponse à une demande d'achat ou d'utilisation.</summary>
@@ -41,7 +47,10 @@ namespace ZombieSurvivor.Partie
         DejaOuvert,
         MunitionsPleines,
         TropLoin,
-        Impossible
+        Impossible,
+
+        /// <summary>Un autre joueur a été plus rapide, ou la chose a disparu.</summary>
+        DejaPris
     }
 
     public enum PhaseRound : byte
@@ -86,7 +95,7 @@ namespace ZombieSurvivor.Partie
     public sealed class DemandeConnexion
     {
         /// <summary>À augmenter à chaque changement des messages.</summary>
-        public const int Protocole = 1;
+        public const int Protocole = 2;
         public const int PseudoMaximum = 20;
 
         public string Version;

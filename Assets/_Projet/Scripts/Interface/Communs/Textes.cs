@@ -59,6 +59,7 @@ namespace ZombieSurvivor.Interface
             ReponseServeur.DejaOuvert => "Déjà ouvert",
             ReponseServeur.MunitionsPleines => "Munitions déjà au maximum",
             ReponseServeur.TropLoin => "Trop loin",
+            ReponseServeur.DejaPris => "Trop tard, il n'y a plus rien ici",
             _ => "Impossible maintenant"
         };
 

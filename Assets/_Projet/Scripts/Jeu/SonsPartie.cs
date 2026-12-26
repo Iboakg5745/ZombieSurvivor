@@ -32,13 +32,23 @@ namespace ZombieSurvivor.Jeu
                 m_Situations[fiche.Numero] = fiche.Situation;
             client.RoundChange += ChangerRound;
             client.ObjetUtilise += (objet, _) => Jouer(m_Sons.porte, monde.Map.PositionObjet(objet), k_PorteePorte);
-            client.Reponse += (reponse, _, _) =>
-                monde.Sons.JouerInterface(reponse == ReponseServeur.Accepte ? m_Sons.achat : m_Sons.refus, monde.Options.volumeInterface);
+            client.Reponse += Repondre;
             client.FicheChangee += ChangerFiche;
         }
 
         public void Avancer(float dt) =>
             m_Ambiance.volume = Mathf.MoveTowards(m_Ambiance.volume, m_Monde.Options.volumeAmbiance, dt * 0.5f);
+
+        /// <summary>Un achat tinte, une arme ramassée claque dans la main, une arme jetée ne s'entend qu'en tombant.</summary>
+        void Repondre(ReponseServeur reponse, int objet, int emplacement)
+        {
+            if (reponse != ReponseServeur.Accepte)
+                m_Monde.Sons.JouerInterface(m_Sons.refus, m_Monde.Options.volumeInterface);
+            else if (objet >= 0)
+                m_Monde.Sons.JouerInterface(m_Sons.achat, m_Monde.Options.volumeInterface);
+            else if (emplacement >= 0)
+                m_Monde.Sons.JouerInterface(m_Monde.Client.DonneesArme(emplacement).sonFermeture, m_Monde.Options.volumeInterface);
+        }
 
         void ChangerRound(EtatRound ancien)
         {

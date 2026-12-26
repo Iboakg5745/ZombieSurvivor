@@ -9,7 +9,8 @@ using ZombieSurvivor.Partie;
 namespace ZombieSurvivor.Jeu
 {
     /// <summary>
-    /// Joue à la place de quelqu'un, pour les essais automatiques : vise, tire, recharge, achète, ouvre, réanime, recule.
+    /// Joue à la place de quelqu'un, pour les essais automatiques : vise, tire, recharge, achète, ouvre, jette, ramasse,
+    /// réanime, recule.
     /// Il remplace seulement le clavier : ce qu'il réussit passe par le même chemin que les actions d'un vrai joueur.
     /// </summary>
     public sealed class Robot
@@ -21,6 +22,9 @@ namespace ZombieSurvivor.Jeu
         const float k_DistancePeur = 3.5f;
         const float k_DureeBut = 6f;
 
+        /// <summary>Un robot jette une de ses armes de temps en temps, en secondes : les autres la ramassent.</summary>
+        static readonly Vector2 k_EntreDeuxJets = new(12f, 35f);
+
         readonly MondePartie m_Monde;
         readonly JoueurPlat m_Joueur;
         readonly bool m_Combat;
@@ -30,6 +34,7 @@ namespace ZombieSurvivor.Jeu
         Vector3 m_But;
         Vector3 m_Etape;
         float m_FinBut;
+        float m_ProchainJet;
         bool m_Appuye;
 
         /// <param name="combat">Faux : il se promène sans se battre, pour garder un maximum d'ennemis en vie.</param>
@@ -38,6 +43,7 @@ namespace ZombieSurvivor.Jeu
             m_Monde = monde;
             m_Joueur = joueur;
             m_Combat = combat;
+            m_ProchainJet = Time.time + Random.Range(k_EntreDeuxJets.x, k_EntreDeuxJets.y);
         }
 
         public EntreesJoueur Decider()
@@ -122,8 +128,14 @@ namespace ZombieSurvivor.Jeu
         {
             var interaction = m_Joueur.Interaction;
             if (interaction.Type is TypeInteraction.Porte or TypeInteraction.ArmeMurale && interaction.Prix <= moi.Points
-                && Utile(interaction.Numero, moi) && !ennemi)
+                && Utile(interaction.Numero, moi) && !ennemi
+                || interaction.Type == TypeInteraction.ArmeAuSol && !interaction.Echange)
                 entrees.Utiliser = entrees.DebutUtiliser = Random.value < 0.05f; // pas à chaque image : la réponse met du temps
+            if (Time.time > m_ProchainJet && !ennemi)
+            {
+                m_ProchainJet = Time.time + Random.Range(k_EntreDeuxJets.x, k_EntreDeuxJets.y);
+                entrees.Jeter = moi.EmplacementLibre() < 0;
+            }
 
             if (Time.time > m_FinBut || (m_But - m_Joueur.Pieds).sqrMagnitude < 1f)
                 ChoisirBut(moi);
@@ -134,6 +146,12 @@ namespace ZombieSurvivor.Jeu
         {
             m_FinBut = Time.time + k_DureeBut;
             var map = m_Monde.Map.Definition;
+            var auSol = m_Monde.Client.AuSol;
+            if (auSol.Count > 0 && moi.EmplacementLibre() >= 0)
+            {
+                m_But = auSol[Random.Range(0, auSol.Count)].Position;
+                return;
+            }
             var objet = Random.Range(0, map.objets.Length);
             if (map.objets.Length > 0 && Prix(objet) <= moi.Points && Utile(objet, moi))
                 m_But = m_Monde.Map.PositionObjet(objet);

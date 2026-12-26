@@ -46,3 +46,14 @@ Toutes datées du 2026-12-25 sauf mention contraire.
 | Changement de mode | L'arme en main est gardée en passant de la VR à l'écran plat, et retour | On reprenait toujours la première arme. |
 | Mesures à plusieurs sur un seul PC | Un seul programme affiche le jeu, les autres tournent sans carte graphique | À 8 programmes affichés, l'hôte se fige 0,2 à 0,8 s quand les autres chargent la map. L'à-coup disparaît quand ils tournent sans affichage : il vient du partage du PC, pas du jeu. |
 | Option VR « Secousses » | Agit sur le recul de l'arme dans les mains et sur les marques de blessure. 100 % au départ | Elle était affichée mais ne faisait rien. La vue ne bouge jamais sans la tête. |
+
+## Phases 3 et 4 (26/12/2026)
+
+| Sujet | Choix | Raison |
+|---|---|---|
+| Enchaînement | Phases 3 et 4 faites à la suite, sans attendre les tests des phases 1 et 2 | Demandé par l'utilisateur. La phase 3 a sa propre version poussée. |
+| Arme au sol | Une arme est dans la fiche d'un joueur ou au sol, jamais aux deux. L'hôte la fait passer de l'un à l'autre dans une seule demande | C'est ce qui empêche toute perte ou copie, même si le jeu plante juste après. |
+| Point de chute | Calculé par l'hôte à partir de la main et du geste, puis ramené sur un sol où l'on peut marcher | Une arme ne doit jamais tomber dans un endroit inaccessible. |
+| Même arme en double | Impossible : ramasser une arme déjà possédée échange les deux | En VR, chaque arme a un seul modèle sur le joueur. |
+| Jeter en VR | Lâcher l'arme dans un geste de plus de 2 m/s vers l'extérieur. Sinon, elle retourne à son étui | Aucun bouton de plus, et peu de risque de jeter une arme sans le vouloir. |
+| Ramasser en VR | Main baissée à moins de 95 cm au-dessus de l'arme | Utilisable assis et sans se pencher jusqu'au sol. |

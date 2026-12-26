@@ -89,6 +89,41 @@ namespace ZombieSurvivor.Armes
                 chargeur.gameObject.SetActive(visible);
         }
 
+        /// <summary>Encombrement de ce qui est visible, dans le repère de l'arme. La poignée n'est jamais au milieu.</summary>
+        public Bounds Bornes()
+        {
+            var bornes = new Bounds();
+            var vide = true;
+            foreach (var filtre in GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (!Visible(filtre.transform))
+                    continue;
+                var maillage = filtre.sharedMesh.bounds;
+                for (var coin = 0; coin < 8; coin++)
+                {
+                    var signe = new Vector3((coin & 1) * 2 - 1, (coin & 2) - 1, (coin >> 2) * 2 - 1);
+                    var point = transform.InverseTransformPoint(
+                        filtre.transform.TransformPoint(maillage.center + Vector3.Scale(maillage.extents, signe)));
+                    if (vide)
+                        bornes = new Bounds(point, Vector3.zero);
+                    vide = false;
+                    bornes.Encapsulate(point);
+                }
+            }
+            return bornes;
+        }
+
+        /// <summary>Vrai si rien n'est caché entre cette pièce et la racine. La racine, elle, peut encore être éteinte.</summary>
+        bool Visible(Transform piece)
+        {
+            for (; piece != transform; piece = piece.parent)
+            {
+                if (!piece.gameObject.activeSelf)
+                    return false;
+            }
+            return true;
+        }
+
         /// <summary>Accorde les cartouches visibles avec les munitions. À appeler après chaque geste.</summary>
         public void MontrerCartouches(in EtatArme etat)
         {

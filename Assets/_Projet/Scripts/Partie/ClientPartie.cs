@@ -68,7 +68,7 @@ namespace ZombieSurvivor.Partie
         public FicheJoueur Moi => m_Fiches[Numero];
         public EnnemisVus Ennemis { get; } = new();
 
-        /// <summary>Une demande faite par <see cref="Utiliser"/> attend encore la réponse du serveur.</summary>
+        /// <summary>Une demande, par exemple un achat, attend encore la réponse du serveur.</summary>
         public bool DemandeEnCours { get; private set; }
 
         /// <summary>Le round a changé de numéro ou de phase. Reçoit l'état précédent.</summary>
@@ -87,7 +87,9 @@ namespace ZombieSurvivor.Partie
         public event Action<byte, TirJoueur> TirVu;
         public event Action<EnnemiTue> EnnemiMort;
 
-        /// <summary>Réponse à <see cref="Utiliser"/> : résultat, objet, emplacement de l'arme achetée.</summary>
+        /// <summary>
+        /// Réponse à une demande : résultat, objet de la map ou -1, emplacement de l'arme reçue ou -1.
+        /// </summary>
         public event Action<ReponseServeur, int, int> Reponse;
 
         /// <summary>Un objet de la map a servi, par exemple une porte ouverte : objet, joueur.</summary>
@@ -120,6 +122,8 @@ namespace ZombieSurvivor.Partie
             m_ObjetsUtilises = new bool[message.Octet()];
             for (var i = 0; i < m_ObjetsUtilises.Length; i++)
                 m_ObjetsUtilises[i] = message.Booleen();
+            for (int i = message.Octet(); i > 0; i--)
+                m_AuSol.Add(ChoseAuSol.Lire(message));
             Fiche(Numero);
             AccorderArmes();
         }
@@ -152,11 +156,14 @@ namespace ZombieSurvivor.Partie
 
         /// <summary>Demande d'utiliser une porte ou d'acheter une arme. La réponse arrive par <see cref="Reponse"/>.</summary>
         /// <param name="emplacement">Arme en main, remplacée si tous les emplacements sont pris.</param>
-        public void Utiliser(int objet, int emplacement)
+        public void Utiliser(int objet, int emplacement) =>
+            m_Lien.Envoyer(Demander(VersServeur.Utiliser).Octet((byte)objet).Octet((byte)emplacement), true);
+
+        /// <summary>Commence un message qui attend une réponse. Son numéro empêche le serveur de le traiter deux fois.</summary>
+        TamponEcriture Demander(VersServeur type)
         {
             DemandeEnCours = true;
-            m_Lien.Envoyer(Message(VersServeur.Utiliser)
-                .Court(++m_DerniereDemande).Octet((byte)objet).Octet((byte)emplacement), true);
+            return Message(type).Court(++m_DerniereDemande);
         }
 
         /// <summary>Commence ou arrête de réanimer un joueur à terre. Le serveur mesure la durée.</summary>
@@ -224,9 +231,22 @@ namespace ZombieSurvivor.Partie
                     break;
                 case VersClient.Reponse:
                     var reponse = (ReponseServeur)message.Octet();
-                    var utilise = message.Octet();
+                    int utilise = message.Octet();
+                    int emplacement = message.Octet();
                     DemandeEnCours = false;
-                    Reponse?.Invoke(reponse, utilise, message.Octet());
+                    if (m_Jetee >= 0)
+                    {
+                        m_Jetee = -1;
+                        AccorderArmes(); // refusée, l'arme revient dans la main
+                    }
+                    Reponse?.Invoke(reponse, utilise == ServeurPartie.Personne ? -1 : utilise,
+                        emplacement == ServeurPartie.Personne ? -1 : emplacement);
+                    break;
+                case VersClient.SolPose:
+                    RecevoirSol(message);
+                    break;
+                case VersClient.SolRetire:
+                    RecevoirSolRetire(message);
                     break;
             }
         }

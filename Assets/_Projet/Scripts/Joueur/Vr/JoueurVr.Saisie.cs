@@ -41,6 +41,9 @@ namespace ZombieSurvivor.Joueur
             for (var i = 0; i < m_Mains.Length; i++)
             {
                 m_Proches[i] = m_Mains[i].Libre && !m_Voile.Aveugle ? SousLaMain(m_Mains[i], regard, heure) : default;
+                // Une arme au sol ne gêne jamais la main qui va vers un étui ou vers l'arme tenue.
+                if (m_Proches[i].Type == TypeInteraction.ArmeAuSol && Chercher(m_Mains[i], out _) != Cible.Aucune)
+                    m_Proches[i] = default;
                 if (m_Proches[i].Existe)
                     Interaction = m_Proches[i];
             }
@@ -51,18 +54,23 @@ namespace ZombieSurvivor.Joueur
             if (regard.Type == TypeInteraction.Reanimer)
                 return PresDe(main, regard.Numero, heure) ? regard : default;
 
-            var vers = main.Monde.position - Tete.position;
-            if (new Vector2(vers.x, vers.z).magnitude < m_Mesures.mainTendue)
+            var position = main.Monde.position;
+            var vers = position - Tete.position;
+            var tendue = new Vector2(vers.x, vers.z).magnitude >= m_Mesures.mainTendue;
+            if (!tendue && position.y - Pieds.y > m_Mesures.mainBasse)
                 return default;
             var trouvee = Actions.Chercher(Pieds, Tete.position, vers.normalized, heure, k_AngleMainTendue);
             return trouvee.Type switch
             {
-                TypeInteraction.Porte => trouvee,
-                TypeInteraction.ArmeMurale when Vector3.Distance(main.Monde.position, Monde.Map.PositionObjet(trouvee.Numero))
-                    < m_Mesures.rayonArmeMurale => trouvee,
+                TypeInteraction.Porte when tendue => trouvee,
+                TypeInteraction.ArmeMurale when tendue && Vector3.Distance(position, trouvee.Position) < m_Mesures.rayonArmeMurale => trouvee,
+                TypeInteraction.ArmeAuSol when AuDessus(position - trouvee.Position) => trouvee,
                 _ => default
             };
         }
+
+        bool AuDessus(Vector3 ecart) =>
+            ecart.y < m_Mesures.hauteurAuSol && new Vector2(ecart.x, ecart.z).magnitude < m_Mesures.rayonAuSol;
 
         bool PresDe(MainVr main, int joueur, double heure)
         {
@@ -215,8 +223,11 @@ namespace ZombieSurvivor.Joueur
             switch (main.Tient)
             {
                 case PriseVr.Poignee or PriseVr.Avant:
-                    if (!m_Tenue.Lacher(main))
-                        m_Tenue.Ranger();
+                    if (m_Tenue.Lacher(main))
+                        break;
+                    if (Lancee(main, out var elan) && Monde.Client.Jeter(m_Tenue.Emplacement, m_Tenue.Racine.position, elan))
+                        Vibrations.Vibrer(main.Gauche, 0.5f, 0.05f);
+                    m_Tenue.Ranger();
                     break;
                 case PriseVr.Culasse or PriseVr.Munitions:
                     m_Manipulation.Lacher(main, m_Locomotion.Vitesse);
@@ -229,6 +240,19 @@ namespace ZombieSurvivor.Joueur
                     main.Tient = PriseVr.Rien;
                     break;
             }
+        }
+
+        /// <summary>
+        /// Lâchée dans un geste vif vers l'extérieur, l'arme est jetée. Sinon, elle retourne à son étui : une main qui revient
+        /// vers le corps ne jette jamais rien.
+        /// </summary>
+        bool Lancee(MainVr main, out Vector3 elan)
+        {
+            var geste = Origine.transform.rotation * main.Vitesse;
+            elan = geste + m_Locomotion.Vitesse;
+            var dehors = main.Monde.position - Tete.position;
+            dehors.y = 0f;
+            return geste.magnitude > m_Mesures.vitesseJet && Vector3.Dot(geste, dehors.normalized) > m_Mesures.vitesseJet * 0.6f;
         }
 
         void Utiliser(MainVr main, in Interaction interaction, double heure)
@@ -249,7 +273,7 @@ namespace ZombieSurvivor.Joueur
             m_AchatMunitions = interaction.Munitions;
         }
 
-        /// <summary>L'arme achetée arrive dans la main qui l'a décrochée du mur.</summary>
+        /// <summary>L'arme achetée ou ramassée arrive dans la main qui l'a prise.</summary>
         protected override void Prendre(int emplacement)
         {
             var main = m_MainAchat ?? MainArme;

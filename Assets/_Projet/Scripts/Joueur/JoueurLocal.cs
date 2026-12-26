@@ -1,6 +1,5 @@
 using UnityEngine;
 using ZombieSurvivor.Coeur;
-using ZombieSurvivor.Maps;
 using ZombieSurvivor.Partie;
 
 namespace ZombieSurvivor.Joueur
@@ -81,12 +80,12 @@ namespace ZombieSurvivor.Joueur
         public virtual void Blesser(int degats, Vector3 direction) =>
             Monde.Sons.Jouer(Monde.Contenu.sons.blessures, Pieds + Vector3.up * 1.4f, 0.8f);
 
-        /// <summary>Une arme vient d'être achetée : la prendre en main.</summary>
+        /// <summary>Une arme vient d'être achetée ou ramassée : la prendre en main.</summary>
         protected abstract void Prendre(int emplacement);
 
         void Repondre(ReponseServeur reponse, int objet, int emplacement)
         {
-            if (reponse == ReponseServeur.Accepte && Monde.Map.Definition.objets[objet].type == ObjetMap.ArmeMurale)
+            if (reponse == ReponseServeur.Accepte && emplacement >= 0)
                 Prendre(emplacement);
         }
     }

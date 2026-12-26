@@ -1,5 +1,14 @@
 # Tests manuels
 
+## Phase 3, armes au sol
+1. Écran plat, avec deux armes : jette celle en main (X, ou croix du bas à la manette). Elle vole devant toi et reste au sol.
+2. Regarde-la et ramasse-la (E). Tes munitions doivent être les mêmes. Laisse-en une 30 s : elle clignote, puis disparaît.
+3. À plusieurs : jette une arme, un ami la ramasse. Essayez aussi de la prendre en même temps : un seul doit l'avoir.
+4. À plusieurs : jette une arme puis quitte aussitôt. Elle reste au sol, et tu ne l'as plus en revenant.
+5. En VR : lance l'arme d'un geste vif vers l'avant en lâchant la poignée (ou en serrant la poignée si l'arme reste en main toute
+   seule). Un lâcher calme, ou vers ton corps, doit la ranger comme avant. Dis-moi si tu la jettes sans le vouloir.
+6. En VR : baisse la main au-dessus d'une arme au sol, sans toucher le sol, et serre la poignée.
+
 ## Phases 1 et 2
 Programme : `Builds/Windows/ZombieSurvivor.exe`. À me dire à chaque fois : le numéro de l'étape et ce que tu as vu.
 

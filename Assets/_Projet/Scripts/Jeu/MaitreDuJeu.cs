@@ -42,6 +42,7 @@ namespace ZombieSurvivor.Jeu
         MapChargee m_Map;
         ClientPartie m_Client;
         SonsPartie m_SonsPartie;
+        VueSol m_Sol;
         Coroutine m_Chargement;
         CameraClearFlags m_FondMenu;
         double m_ProchainePose;
@@ -250,6 +251,7 @@ namespace ZombieSurvivor.Jeu
             var dt = Time.deltaTime;
             Monde.Ennemis.Afficher(heure, m_Origine.Camera.transform.position, dt);
             Autres.Afficher(heure, dt);
+            m_Sol.Afficher(heure, dt);
             m_SonsPartie.Avancer(dt);
             var pose = Joueur.Montrer(heure, dt);
             Monde.Effets.SuivreLesCanons();
@@ -361,6 +363,7 @@ namespace ZombieSurvivor.Jeu
 
             Monde = monde;
             Autres = new VueJoueurs(monde, m_Racine);
+            m_Sol = new VueSol(monde, m_Racine);
             m_SonsPartie = new SonsPartie(monde, m_Racine);
             m_DecorMenu.SetActive(false);
             m_Origine.Camera.clearFlags = CameraClearFlags.Skybox; // le ciel de la map
@@ -451,6 +454,7 @@ namespace ZombieSurvivor.Jeu
             Monde = null;
             Joueur = null;
             Autres = null;
+            m_Sol = null;
             m_SonsPartie = null;
             m_Map = null;
             if (m_Racine != null)

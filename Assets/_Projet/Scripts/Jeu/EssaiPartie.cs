@@ -40,6 +40,8 @@ namespace ZombieSurvivor.Jeu
             public int reanimations;
             public int armes;
             public int portes;
+            public int armesJetees;
+            public int armesRamassees;
             public int tirsRefuses;
             public int ennemisMaximum;
             public int autresVisibles;
@@ -157,6 +159,8 @@ namespace ZombieSurvivor.Jeu
                     {
                         partie = m_Jeu.Monde.Client.Id;
                         m_Resultat.parties++;
+                        m_Jeu.Monde.Client.ChosePosee += _ => m_Resultat.armesJetees++;
+                        m_Jeu.Monde.Client.ChoseRetiree += (_, joueur) => m_Resultat.armesRamassees += joueur != ServeurPartie.Personne ? 1 : 0;
                     }
                     if (m_Jeu.Joueur is JoueurPlat { Source: null } joueur)
                         joueur.Source = new Robot(m_Jeu.Monde, joueur, m_Combat).Decider;

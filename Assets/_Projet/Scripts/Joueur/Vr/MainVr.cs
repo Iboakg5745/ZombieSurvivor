@@ -26,6 +26,7 @@ namespace ZombieSurvivor.Joueur
     public sealed class MainVr
     {
         const float k_Rattrapage = 0.15f;
+        const float k_SuiviVitesse = 30f;
 
         readonly MesuresVr m_Mesures;
         Pose m_Depart;
@@ -47,6 +48,9 @@ namespace ZombieSurvivor.Joueur
         /// <summary>Paume dans le repère de suivi, puis dans le monde, selon la convention de PoseJoueur.</summary>
         public Pose Locale { get; private set; } = Pose.identity;
         public Pose Monde { get; private set; } = Pose.identity;
+
+        /// <summary>Vitesse du bras dans la pièce, en m/s : marcher au joystick ne compte pas.</summary>
+        public Vector3 Vitesse { get; private set; }
 
         public bool Serree { get; private set; }
 
@@ -72,7 +76,11 @@ namespace ZombieSurvivor.Joueur
         /// <param name="dt">Temps réel : les mains suivent aussi pendant une pause.</param>
         public void Avancer(in EtatManette manette, in Pose tete, float lacet, float angleArme, float dt)
         {
+            var avant = Locale.position;
+            var connue = m_DejaVue && manette.Suivie;
             Situer(manette, tete, lacet, angleArme, dt);
+            if (dt > 0f)
+                Vitesse = Vector3.Lerp(Vitesse, connue ? (Locale.position - avant) / dt : Vector3.zero, 1f - Mathf.Exp(-k_SuiviVitesse * dt));
 
             // Manette éteinte ou menu du casque ouvert : tout serait lu comme relâché. La main garde ce qu'elle tient.
             var active = manette.Active;

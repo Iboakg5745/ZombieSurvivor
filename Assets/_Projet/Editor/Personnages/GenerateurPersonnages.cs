@@ -56,6 +56,17 @@ namespace ZombieSurvivor.Editeur.Personnages
             Zombies(session, modele, animations);
             Joueurs(session, modele, animations);
             AssetDatabase.SaveAssets();
+            RechargerMaillages();
+        }
+
+        /// <summary>
+        /// Un maillage remplacé garde ses anciens poids côté affichage jusqu'à son prochain chargement : les manches
+        /// paraîtraient déchirées dans l'éditeur.
+        /// </summary>
+        static void RechargerMaillages()
+        {
+            foreach (var guid in AssetDatabase.FindAssets("t:Mesh", new[] { k_Maillages.TrimEnd('/') }))
+                Resources.UnloadAsset(AssetDatabase.LoadAssetAtPath<Mesh>(AssetDatabase.GUIDToAssetPath(guid)));
         }
 
         static void Zombies(SessionGeneration session, ModelePersonnages modele, BanqueAnimations animations)

@@ -423,7 +423,7 @@ class Atelier:
         b = Piece("brassard", BRASSARD)
         trace = self.manches[1]
         boucle, v0 = None, 0.0
-        for part, ecart in ((0.0, 0.0015), (0.02, 0.0055), (1.05, 0.0055), (1.07, 0.0015)):
+        for part, ecart in ((0.0, 0.002), (0.02, 0.0095), (1.05, 0.0095), (1.07, 0.002)):
             c0, axe, bas = trace[0]
             c1, _, haut = trace[1]
             points = []

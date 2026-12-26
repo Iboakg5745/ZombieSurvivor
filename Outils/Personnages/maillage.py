@@ -119,16 +119,21 @@ class Piece:
 
     def bords(self, critere=lambda p: True):
         """Boucles de bord ordonnées, comme listes de sommets."""
-        libres = {e for e in self.bm.edges if e.is_boundary and all(critere(v.co) for v in e.verts)}
+        # Un dictionnaire garde l'ordre des arêtes : avec un ensemble, chaque lancement donnerait un autre modèle,
+        # qui ne correspondrait plus aux textures.
+        libres = {e: None for e in self.bm.edges if e.is_boundary and all(critere(v.co) for v in e.verts)}
         boucles = []
         while libres:
-            e = libres.pop()
-            boucle = [e.verts[0], e.verts[1]]
+            e = next(iter(libres))
+            del libres[e]
+            # Toujours à rebours de la face voisine : ce qu'on y ajoute est tourné du même côté, à gauche comme à droite.
+            coin = e.link_loops[0]
+            boucle = [coin.link_loop_next.vert, coin.vert]
             while True:
                 suite = next((x for x in boucle[-1].link_edges if x in libres), None)
                 if suite is None:
                     break
-                libres.discard(suite)
+                del libres[suite]
                 v = suite.other_vert(boucle[-1])
                 if v is boucle[0]:
                     break

@@ -25,6 +25,9 @@ namespace ZombieSurvivor.Joueur
         /// <summary>Hauteur des yeux assis au sol, à la taille du modèle.</summary>
         const float k_YeuxAuSol = 0.88f;
 
+        /// <summary>Son propre buste descend d'autant sous sa tête, assis au sol, pour dégager la vue.</summary>
+        const float k_EnfoncementAuSol = 0.16f;
+
         [SerializeField] BanqueAnimations m_Animations;
         [SerializeField] Transform m_Corps;
         [SerializeField] SkinnedMeshRenderer m_RenduCorps;
@@ -165,7 +168,7 @@ namespace ZombieSurvivor.Joueur
             var pDroite = versCorps * droite * echelle;
 
             var course = Mathf.Clamp(m_Jambes.Vitesse.y / 3f, -0.4f, 1f);
-            var recul = Reculer(rTete, dt);
+            var recul = Reculer(rTete, auSol, dt);
             m_Tronc.Resoudre(m_Pose, pTete + recul, rTete, pGauche, pDroite, course, auSol, dt);
             m_BrasGauche.Resoudre(m_Pose, pGauche, versCorps * rotationGauche, dt);
             m_BrasDroit.Resoudre(m_Pose, pDroite, versCorps * rotationDroite, dt);
@@ -216,9 +219,9 @@ namespace ZombieSurvivor.Joueur
 
         /// <summary>
         /// Pour soi seulement : le buste recule, davantage quand on baisse les yeux, pour ne pas boucher la vue ni
-        /// montrer l'intérieur du col.
+        /// montrer l'intérieur du col. Assis au sol, il s'enfonce aussi : les mains et l'arme restent devant le ventre.
         /// </summary>
-        Vector3 Reculer(in Quaternion rTete, float dt)
+        Vector3 Reculer(in Quaternion rTete, float auSol, float dt)
         {
             if (!m_Soi)
                 return Vector3.zero;
@@ -226,7 +229,8 @@ namespace ZombieSurvivor.Joueur
             var plat = avant - rTete * Vector3.up * avant.y;
             plat.y = 0f;
             m_Recul = Mathf.Lerp(m_Recul, 0.045f + 0.085f * MembreHumain.Doux(0.15f, 0.95f, -avant.y), MembreHumain.Suivre(12f, dt));
-            return plat.sqrMagnitude > 1e-6f ? plat.normalized * -m_Recul : Vector3.zero;
+            var recul = Vector3.down * (k_EnfoncementAuSol * auSol);
+            return plat.sqrMagnitude > 1e-6f ? recul - plat.normalized * m_Recul : recul;
         }
 
         void Ecrire(in Vector3 pieds, float taille, in Vector3 pTete, in Vector3 tete)
